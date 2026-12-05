@@ -46,8 +46,6 @@ jobs:
     steps:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - name: Download website artifact
         uses: actions/download-artifact@v4
         with:
