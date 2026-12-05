@@ -28,7 +28,7 @@ Open http://localhost:3000.
 - PDF-to-PNG export with adjustable render resolution (ZIP download)
 - Grayscale PDF and horizontal flip tools (rasterized page output)
 - 2-up PDF layout (two pages per landscape sheet)\n- PDF-to-Text export for selectable text layers\n- Split PDF into two equal page-count files\n- Alternate & Mix pages from two PDFs in alternating order
-- Visual PDF editor for click-to-place text and images, rectangles, circles, whiteout, replacement overlays and web links
+- Visual PDF editor for click-to-place text and images, rectangles, circles, whiteout, replacement overlays, web links and fillable text / checkbox / dropdown fields
 - Fill existing interactive PDF form text, checkbox, dropdown and radio fields
 - Add new text to a PDF page or all pages
 - Add a typed signature and date to a PDF page (not a certificate-based digital signature)
@@ -40,6 +40,7 @@ Open http://localhost:3000.
 - Split by text: starts a new output PDF when a selected phrase appears in page text. Scanned pages need OCR first.
 - Split by bookmarks: separates a document using destinations in its existing PDF outline.
 - Create bookmarks: adds a top-level PDF outline from page-number and title entries.
+- Visual form builder: places fillable text fields, checkboxes and dropdowns on a PDF page.
 - Split by size: creates page-preserving PDF parts with an approximate maximum size target; a single page can exceed the target.
 - Bates numbering: stamps sequential identifiers in the bottom-right of each page.
 - Remove annotations: removes page annotation dictionaries, including comments and links.
