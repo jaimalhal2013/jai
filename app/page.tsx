@@ -188,7 +188,7 @@ function estimateSkewAngle(source:HTMLCanvasElement):number{
   const rotated=document.createElement("canvas");rotated.width=w;rotated.height=h;const ctx=rotated.getContext("2d");if(!ctx)continue;ctx.translate(w/2,h/2);ctx.rotate(rad);ctx.drawImage(sample,-sample.width/2,-sample.height/2);
   const data=ctx.getImageData(0,0,w,h).data,hist=new Float64Array(h);
   for(let y=0;y<h;y++)for(let x=0;x<w;x+=2){const i=(y*w+x)*4;if(data[i]<150&&data[i+1]<150&&data[i+2]<150)hist[y]++;}
-  let mean=0;for(const v of hist)mean+=v;mean/=h;let score=0;for(const v of hist){const d=v-mean;score+=d*d;}score/=h;
+  let mean=0;for(let index=0;index<h;index++)mean+=hist[index];mean/=h;let score=0;for(let index=0;index<h;index++){const d=hist[index]-mean;score+=d*d;}score/=h;
   if(score>bestScore){bestScore=score;bestAngle=angle;}
  }
  return bestAngle;
