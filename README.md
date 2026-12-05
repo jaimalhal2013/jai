@@ -42,7 +42,7 @@ Open http://localhost:3000.
 - 2-up places two source pages side by side on each landscape sheet. It is intended for print/layout use and may change the page dimensions.
 
 ## Web deployment
-PDF page previews and PDF-to-JPG conversion use Mozilla PDF.js in the browser. Its matching worker file is copied into the static public assets before development and production builds.
+PDF page previews, PDF-to-JPG/PNG conversion, grayscale export and page flipping use Mozilla PDF.js in the browser. Its matching worker file is copied into the static public assets before development and production builds.
 
 The project uses Next.js static export (`out/`) and GitHub Pages. No application backend or server-side file storage is required.
 
