@@ -2,6 +2,9 @@
 
 A browser-first PDF utility workspace created for Jai Malhar Pratisthan. Supported document operations run locally in the browser; files are not uploaded to an application server.
 
+## Use the website
+Open the deployed website in any modern desktop or mobile browser. On Android, use your browser's **Add to Home screen** or **Install app** option for an app-like experience. No APK is required.
+
 ## Run locally
 ```bash
 npm install
@@ -21,15 +24,8 @@ Open http://localhost:3000.
 - Basic PDF re-save / object-stream optimization
 - Export PDF information report
 
-## Web and Android
-
-- The website is exported as a static site in `out/` and can be deployed to any static host.
-- The Android app uses Capacitor and packages the same locally running PDF workspace in an Android WebView.
-- Android file exports use the native share sheet so users can save or share processed files; web exports use the browser download flow.
-- Every push to `main` builds a debug APK in GitHub Actions. Download it from the workflow run under **Artifacts** (`jai-pdf-tools-android-debug`). The APK is a debug build, not a Play Store-signed release.
-
-## Stack
-Next.js 14, React 18, TypeScript, pdf-lib, JSZip and lucide-react.
+## Web deployment
+The project uses Next.js static export (`out/`). Deploy the generated `out/` directory to a static hosting provider such as GitHub Pages, Cloudflare Pages, Netlify, or another static host. No environment variables or application backend are required.
 
 ## Privacy and limitations
 PDF operations are client-side. Files are processed in the browser and are not sent to an application server. Avoid using shared or public devices for sensitive documents, and keep your own backups.
@@ -37,7 +33,4 @@ PDF operations are client-side. Files are processed in the browser and are not s
 OCR, PDF-to-Word/Excel conversion, password encryption/decryption, and true image recompression are not included. Basic re-saving does not guarantee a smaller file. Some encrypted, malformed, or unusually complex PDFs may not be supported by pdf-lib.
 
 ## Verification
-GitHub Actions currently verifies the project with `npm install`, `npm run lint`, and `npm run build`. The latest run on the `main` branch completed successfully.
-
-## Deployment
-Deploy to Vercel or another Node.js host. No environment variables are required.
+GitHub Actions verifies the project with `npm install`, `npm run lint`, and `npm run build`.
