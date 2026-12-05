@@ -24,13 +24,22 @@ Open http://localhost:3000.
 - Basic PDF re-save / object-stream optimization
 - Export PDF information report
 - Visual page organizer with thumbnails, drag-to-reorder, rotate, delete and undo
-- PDF-to-JPG export with adjustable render resolution (ZIP download)\n- PDF-to-Text export for selectable text layers\n- Split PDF into two equal page-count files\n- Alternate & Mix pages from two PDFs in alternating order
+- PDF-to-JPG export with adjustable render resolution (ZIP download)
+- PDF-to-PNG export with adjustable render resolution (ZIP download)
+- Grayscale PDF and horizontal flip tools (rasterized page output)
+- 2-up PDF layout (two pages per landscape sheet)\n- PDF-to-Text export for selectable text layers\n- Split PDF into two equal page-count files\n- Alternate & Mix pages from two PDFs in alternating order
 - Visual PDF editor for click-to-place text and images, rectangles, circles, whiteout, replacement overlays and web links
 - Fill existing interactive PDF form text, checkbox, dropdown and radio fields
 - Add new text to a PDF page or all pages
 - Add a typed signature and date to a PDF page (not a certificate-based digital signature)
 - Highlight a custom rectangular area on a PDF page
 - Crop page viewports by trimming margins
+
+## New page-layout and image tools
+
+- PDF-to-PNG exports each page as a lossless PNG in a ZIP archive.
+- Grayscale and horizontal flip render pages to images and rebuild the PDF. These operations flatten page content and do not preserve selectable text, links, form fields or vector objects.
+- 2-up places two source pages side by side on each landscape sheet. It is intended for print/layout use and may change the page dimensions.
 
 ## Web deployment
 PDF page previews and PDF-to-JPG conversion use Mozilla PDF.js in the browser. Its matching worker file is copied into the static public assets before development and production builds.
