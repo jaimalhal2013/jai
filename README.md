@@ -25,10 +25,12 @@ Open http://localhost:3000.
 Next.js 14, React 18, TypeScript, pdf-lib, JSZip and lucide-react.
 
 ## Privacy and limitations
-PDF operations are client-side. OCR, PDF-to-Word/Excel conversion, password encryption/decryption, and true image recompression are not included. Basic re-saving does not guarantee a smaller file.
+PDF operations are client-side. Files are processed in the browser and are not sent to an application server. Avoid using shared or public devices for sensitive documents, and keep your own backups.
+
+OCR, PDF-to-Word/Excel conversion, password encryption/decryption, and true image recompression are not included. Basic re-saving does not guarantee a smaller file. Some encrypted, malformed, or unusually complex PDFs may not be supported by pdf-lib.
 
 ## Verification
-Run `npm run lint` and `npm run build` before deployment. The current source package has not yet passed a full production build in this environment.
+GitHub Actions currently verifies the project with `npm install`, `npm run lint`, and `npm run build`. The latest run on the `main` branch completed successfully.
 
 ## Deployment
 Deploy to Vercel or another Node.js host. No environment variables are required.
