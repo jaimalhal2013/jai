@@ -167,3 +167,57 @@ aside button:hover,aside button.selected{background:#eaf4fb;color:#176fae}
 @media(max-width:1050px){.popular-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.landing-hero{gap:20px;padding:26px}.catalog-controls{align-items:flex-start;flex-direction:column}.catalog-controls .search{max-width:none;width:100%}}
 @media(max-width:650px){.topbar{height:60px}.layout>aside{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;border-bottom:1px solid #e9edf3}.main{padding:24px 14px}.landing-hero{grid-template-columns:1fr;padding:24px 19px 14px;gap:4px;min-height:0}.landing-copy h1{font-size:35px;letter-spacing:-1.3px}.landing-copy>p{font-size:13px}.landing-visual{height:220px}.visual-paper{width:150px;height:190px;padding:19px 16px}.visual-chip{padding:8px 10px;font-size:10px}.chip-edit{left:0;top:25px}.chip-safe{right:0;bottom:20px}.popular-section,.catalog-section{margin-top:32px}.catalog-heading{align-items:flex-start}.catalog-heading h2{font-size:20px}.popular-grid{grid-template-columns:1fr;gap:8px}.popular-tool{padding:12px}.category-tabs{width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}.category-tabs button{white-space:nowrap}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tool{min-height:142px;padding:12px}.tool p{font-size:10px}.banner{margin-top:20px}.text-link{white-space:nowrap;font-size:10px}}
 @media(min-width:651px) and (max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Sejda reference pass: centered landing, soft warm catalogue, grouped tools */
+.home-layout{display:block}
+.home-layout>aside{display:none}
+.home-layout .main{max-width:100%;padding:0 0 34px}
+.home-layout .sejda-home{max-width:none}
+.home-layout .landing-hero{position:relative;display:block;min-height:345px;padding:82px 20px 72px;border:0;border-radius:0;background:#fff;text-align:center;overflow:visible}
+.home-layout .landing-copy{max-width:760px;margin:0 auto;position:relative;z-index:1}
+.home-layout .landing-eyebrow{display:none}
+.home-layout .landing-copy h1{font-size:clamp(32px,3.4vw,44px);letter-spacing:-1.2px;margin:8px 0 5px;color:#30343b}
+.home-layout .landing-copy h1 em{display:none}
+.home-layout .landing-copy>p{font-size:20px;line-height:1.4;color:#13b995;margin:0 auto}
+.home-layout .landing-actions{justify-content:center;margin-top:86px}
+.home-layout .landing-primary{height:48px;padding:0 24px;background:#08b88d;border-color:#08b88d;border-radius:4px;font-size:14px;box-shadow:0 3px 7px #0b8c6d24}
+.home-layout .landing-primary:hover{background:#079c79}
+.home-layout .landing-secondary{display:none}
+.home-layout .landing-proof{display:none}
+.home-layout .landing-visual{display:none}
+.home-layout .landing-hero:before,.home-layout .landing-hero:after{content:"";position:absolute;top:0;width:90px;height:180px;opacity:.5;background-image:radial-gradient(#9ee4d7 2px,transparent 2px);background-size:12px 12px;pointer-events:none}
+.home-layout .landing-hero:before{left:0;mask-image:linear-gradient(90deg,#000,transparent)}
+.home-layout .landing-hero:after{right:0;mask-image:linear-gradient(270deg,#000,transparent)}
+.home-layout .popular-section,.home-layout .catalog-section{position:relative;max-width:1080px;margin:0 auto;padding:28px 20px}
+.home-layout .popular-section{max-width:none;padding:44px max(20px,calc((100% - 1080px)/2)) 36px;background:#f4e8dc}
+.home-layout .popular-section:before{content:"";position:absolute;left:0;right:0;top:-50px;height:80px;background:#f4e8dc;clip-path:polygon(0 42%,6% 58%,13% 36%,20% 54%,28% 24%,36% 62%,44% 38%,53% 68%,62% 42%,71% 64%,80% 26%,90% 58%,100% 40%,100% 100%,0 100%);z-index:0}
+.home-layout .popular-section>*{position:relative;z-index:1}
+.home-layout .popular-section .catalog-heading{margin-bottom:14px}
+.home-layout .popular-section .catalog-heading h2{font-size:0;margin:0}
+.home-layout .popular-section .catalog-heading h2:after{content:"MOST POPULAR";font-size:14px;font-weight:500;color:#2686bd;letter-spacing:0}
+.home-layout .popular-section .catalog-heading p,.home-layout .popular-section .catalog-heading .text-link{display:none}
+.home-layout .popular-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.home-layout .popular-tool{align-items:flex-start;min-height:84px;padding:14px;background:#fff;border-color:#eee4da;border-radius:10px;box-shadow:0 2px 5px #7a5b3b0b}
+.home-layout .popular-icon{width:30px;height:30px;flex-basis:30px;border-radius:50%;background:#dff3f5}
+.home-layout .popular-copy b{font-size:14px;font-weight:500;color:#222}
+.home-layout .popular-copy small{font-size:11px;color:#818181}
+.home-layout .popular-arrow{display:none}
+.home-layout .catalog-section{max-width:1080px;padding-top:34px}
+.home-layout .catalog-section .catalog-heading{margin-bottom:14px}
+.home-layout .catalog-section .catalog-heading h2{font-size:22px}
+.home-layout .catalog-section .catalog-heading .catalog-kicker{display:none}
+.home-layout .catalog-section .catalog-heading p{display:none}
+.home-layout .catalog-controls{margin-bottom:20px}
+.home-layout .catalog-controls .category-tabs{display:none}
+.home-layout .catalog-group{margin:24px 0 28px}
+.home-layout .catalog-group>h3{margin:0 0 12px;color:#25a77f;font-size:14px;font-weight:500}
+.home-layout .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.home-layout .tool{min-height:90px;padding:13px 12px;background:#fff;border:1px solid #ece5dc;border-radius:10px;box-shadow:0 2px 5px #6e553c0b}
+.home-layout .tool>span{width:29px;height:29px;border-radius:50%;background:#e0f3ed;color:#36a77d}
+.home-layout .tool b{font-size:14px;font-weight:500;color:#252525}
+.home-layout .tool b svg{display:none}
+.home-layout .tool p{font-size:11px;line-height:1.35;color:#858585;margin-top:7px}
+.home-layout .banner{max-width:1080px;margin:12px auto 28px}
+.home-layout footer{max-width:1080px;margin:0 auto}
+@media(max-width:900px){.home-layout .popular-grid,.home-layout .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.home-layout .landing-hero{min-height:300px;padding:68px 18px 48px}.home-layout .landing-copy h1{font-size:32px}.home-layout .landing-copy>p{font-size:17px}.home-layout .landing-actions{margin-top:65px}.home-layout .popular-section{padding:34px 14px 25px}.home-layout .popular-grid,.home-layout .grid{grid-template-columns:1fr}.home-layout .catalog-section{padding:25px 14px}.home-layout .catalog-group{margin:22px 0}.home-layout .tool{min-height:78px}.home-layout .banner{margin:12px 14px 24px}}
