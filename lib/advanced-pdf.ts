@@ -31,7 +31,7 @@ async function loadGoogleFontBytes(slug:string):Promise<Uint8Array>{
   if(!metadataResponse.ok)throw new Error("Could not read this Google Fonts family. Check your internet connection or upload a TTF/OTF file.");
   const metadata=await metadataResponse.text();
   const blocks:string[]=[];
-  const fontBlockPattern=/fonts\s*\{([^}]*)\}/gs;
+  const fontBlockPattern=/fonts\s*\{([^}]*)\}/g;
   let fontBlockMatch:RegExpExecArray|null;
   while((fontBlockMatch=fontBlockPattern.exec(metadata))!==null)blocks.push(fontBlockMatch[1]);
   const preferred=blocks.find(block=>/style:\s*"normal"/.test(block)&&/weight:\s*400/.test(block))||blocks.find(block=>/style:\s*"normal"/.test(block))||blocks[0];
