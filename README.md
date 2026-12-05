@@ -45,6 +45,13 @@ Open http://localhost:3000.
 - Bates numbering: stamps sequential identifiers in the bottom-right of each page.
 - Remove annotations: removes page annotation dictionaries, including comments and links.
 
+
+- PDF to CSV: exports selectable text grouped into page and line rows; complex tables are not reconstructed.
+- PDF to PowerPoint: creates one raster slide per PDF page to preserve appearance; slide contents are not individually editable.
+- Resize PDF: scales page content to A4, A3, A5, Letter, Legal or custom dimensions.
+- Header and footer: stamps custom text and `{page}` / `{pages}` placeholders.
+- Rename PDF: suggests a filename from metadata or first-page text without changing the source document.
+
 ## New page-layout and image tools
 
 - PDF-to-PNG exports each page as a lossless PNG in a ZIP archive.
