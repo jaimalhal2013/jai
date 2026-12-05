@@ -33,6 +33,9 @@ function parseRanges(value:string,total:number,keepOrder=false):number[]{
  return keepOrder?result:result.sort((a,b)=>a-b);
 }
 const base=(name:string)=>name.replace(/\.pdf$/i,"");
+const isPngFile=(file:File)=>file.type==="image/png"||/\.png$/i.test(file.name);
+const isJpegFile=(file:File)=>file.type==="image/jpeg"||/\.jpe?g$/i.test(file.name);
+const isSupportedImage=(file:File)=>isPngFile(file)||isJpegFile(file);
 async function download(bytes:Uint8Array,name:string,type="application/pdf"){
  const url=URL.createObjectURL(new Blob([bytes as BlobPart],{type}));
  const link=document.createElement("a");link.href=url;link.download=name;document.body.appendChild(link);link.click();link.remove();
@@ -44,11 +47,11 @@ export default function Home(){
  const fileRef=useRef<HTMLInputElement>(null);
  const selected=tools.find(t=>t.id===active);
  const visible=useMemo(()=>tools.filter(t=>(category==="All tools"||t.category===category)&&(`${t.name} ${t.description}`.toLowerCase().includes(search.toLowerCase()))),[category,search]);
- function choose(incoming:FileList|null){if(!incoming)return;const accepted=Array.from(incoming).filter(f=>{const name=f.name.toLowerCase();return active==="images"?((f.type==="image/jpeg"||f.type==="image/png")||/\.(jpe?g|png)$/i.test(name)):(f.type==="application/pdf"||/\.pdf$/i.test(name));});if(!accepted.length){setNotice(active==="images"?"Choose JPG or PNG images.":"Choose a PDF file.");return;}setFiles(prev=>active==="merge"||active==="images"?[...prev,...accepted]:accepted.slice(0,1));setNotice("");}
+ function choose(incoming:FileList|null){if(!incoming)return;const accepted=Array.from(incoming).filter(f=>{const name=f.name.toLowerCase();return active==="images"?isSupportedImage(f):(f.type==="application/pdf"||/\.pdf$/i.test(name));});if(!accepted.length){setNotice(active==="images"?"Choose JPG or PNG images.":"Choose a PDF file.");return;}setFiles(prev=>active==="merge"||active==="images"?[...prev,...accepted]:accepted.slice(0,1));setNotice("");}
  async function process(){
   if(!files.length)return;setBusy(true);setNotice("");
   try{
-   if(active==="images"){const doc=await PDFDocument.create();for(const f of files){const b=await f.arrayBuffer();const im=f.type==="image/png"?await doc.embedPng(b):await doc.embedJpg(b);const p=doc.addPage([im.width,im.height]);p.drawImage(im,{x:0,y:0,width:im.width,height:im.height});}await download(await doc.save(),"images-to-pdf.pdf");}
+   if(active==="images"){const doc=await PDFDocument.create();for(const f of files){const b=await f.arrayBuffer();const im=isPngFile(f)?await doc.embedPng(b):await doc.embedJpg(b);const p=doc.addPage([im.width,im.height]);p.drawImage(im,{x:0,y:0,width:im.width,height:im.height});}await download(await doc.save(),"images-to-pdf.pdf");}
    else if(active==="merge"){const out=await PDFDocument.create();for(const f of files){const src=await PDFDocument.load(await f.arrayBuffer());(await out.copyPages(src,src.getPageIndices())).forEach(p=>out.addPage(p));}await download(await out.save(),"merged.pdf");}
    else {const f=files[0];const doc=await PDFDocument.load(await f.arrayBuffer());const count=doc.getPageCount();const name=base(f.name);
     if(active==="info"){const p=doc.getPages()[0];const report=[`File: ${f.name}`,`Size: ${(f.size/1048576).toFixed(2)} MB`,`Pages: ${count}`,`Title: ${doc.getTitle()||""}`,`Author: ${doc.getAuthor()||""}`,`Subject: ${doc.getSubject()||""}`,`First page: ${p.getWidth().toFixed(1)} × ${p.getHeight().toFixed(1)} pt`].join("\n");await download(new TextEncoder().encode(report),name+"-info.txt","text/plain");}
