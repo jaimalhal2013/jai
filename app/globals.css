@@ -51,7 +51,7 @@ input,select{font-size:16px}
 .editor-preview-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:15px 0 10px;font-size:12px}
 .editor-preview-head small{color:#8e8d9f;font-size:10px}
 .editor-page-wrap{max-height:72vh;overflow:auto;background:#f0eff5;border:1px solid #e8e6ef;border-radius:8px;padding:10px;display:flex;flex-direction:column;align-items:center}
-.editor-page-wrap img{display:block;max-width:100%;height:auto;box-shadow:0 3px 14px #28243c25;cursor:crosshair;background:white}
+.editor-page-wrap img{display:block;max-width:100%;height:auto;box-shadow:0 3px 14px #28243c25;cursor:grab;background:white;touch-action:none}.editor-page-wrap img:active{cursor:grabbing}
 .editor-coord{margin-top:8px;font-size:10px;color:#6255bd;align-self:flex-start}
 .secondary-action{height:38px;border:1px solid #e2def5;background:#f8f7ff;color:#6152c5;border-radius:8px;padding:0 12px;font-size:11px;font-weight:700;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .editor-image-field{display:flex;flex-direction:column;gap:7px}
