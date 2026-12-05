@@ -24,7 +24,7 @@ Open http://localhost:3000.
 - Basic PDF re-save / object-stream optimization
 - Export PDF information report
 - Visual page organizer with thumbnails, drag-to-reorder, rotate, delete and undo
-- PDF-to-JPG export with adjustable render resolution (ZIP download)
+- PDF-to-JPG export with adjustable render resolution (ZIP download)\n- PDF-to-Text export for selectable text layers\n- Split PDF into two equal page-count files\n- Alternate & Mix pages from two PDFs in alternating order
 - Visual PDF editor for click-to-place text and images, rectangles, circles, whiteout, replacement overlays and web links
 - Fill existing interactive PDF form text, checkbox, dropdown and radio fields
 - Add new text to a PDF page or all pages
