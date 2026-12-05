@@ -24,3 +24,23 @@ input,select{font-size:16px}
 }
 
 .hint{display:block;color:#89889a;font-size:11px;line-height:1.55;margin-top:8px}.option-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.option-grid label{margin-top:12px}
+
+.organizer{margin-top:22px;border:1px solid #ecebf2;border-radius:12px;padding:14px;background:#fff}
+.organizer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.organizer-head>div{display:flex;flex-direction:column;gap:4px}
+.organizer-head b{font-size:13px}.organizer-head small{color:#9292a0;font-size:11px}
+.organizer-head button{border:1px solid #e6e3f2;background:#faf9ff;color:#6553cf;border-radius:7px;padding:7px 12px;font-size:11px;font-weight:700}
+.organizer-head button:disabled{opacity:.4}
+.organizer-loading{padding:34px 12px;text-align:center;color:#89889a;font-size:12px}
+.organizer-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.page-card{min-width:0;border:1px solid #e9e8ef;border-radius:9px;padding:8px;background:#fcfcfe;cursor:grab}
+.page-card:active{cursor:grabbing}
+.page-preview{height:144px;background:#f1f0f5;border-radius:5px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.page-preview img{max-width:90%;max-height:90%;object-fit:contain;box-shadow:0 2px 7px #25243a20;transition:transform .15s}
+.page-preview span{position:absolute;bottom:5px;left:6px;border-radius:4px;background:#25243acc;color:#fff;padding:3px 6px;font-size:9px}
+.page-actions{display:flex;justify-content:space-between;gap:3px;margin-top:7px}
+.page-actions button{min-width:25px;min-height:29px;border:1px solid #e9e7f0;border-radius:5px;background:#fff;color:#6157a8;font-weight:700}
+.page-actions button:disabled{opacity:.25}
+.panel textarea{min-height:80px;border:1px solid #e6e5ed;border-radius:8px;padding:10px;font:inherit;font-size:12px;resize:vertical}
+@media(max-width:900px){.organizer-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.organizer{padding:10px}.organizer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.page-preview{height:132px}.page-actions button{flex:1;min-width:0}}

@@ -23,12 +23,16 @@ Open http://localhost:3000.
 - Convert JPG/PNG images to PDF
 - Basic PDF re-save / object-stream optimization
 - Export PDF information report
+- Visual page organizer with thumbnails, drag-to-reorder, rotate, delete and undo
+- PDF-to-JPG export with adjustable render resolution (ZIP download)
 - Add new text to a PDF page or all pages
 - Add a typed signature and date to a PDF page (not a certificate-based digital signature)
 - Highlight a custom rectangular area on a PDF page
 - Crop page viewports by trimming margins
 
 ## Web deployment
+PDF page previews and PDF-to-JPG conversion use Mozilla PDF.js in the browser. Its matching worker file is copied into the static public assets before development and production builds.
+
 The project uses Next.js static export (`out/`). Deploy the generated `out/` directory to a static hosting provider such as GitHub Pages, Cloudflare Pages, Netlify, or another static host. No environment variables or application backend are required.
 
 ## Privacy and limitations

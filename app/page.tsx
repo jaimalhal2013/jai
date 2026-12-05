@@ -5,7 +5,7 @@ import { FileText, Files, Scissors, Zap, RotateCw, Trash2, FilePlus2, WandSparkl
 import { PDFDocument, StandardFonts, rgb, degrees } from "pdf-lib";
 import JSZip from "jszip";
 
-type ToolId = "merge"|"split"|"compress"|"rotate"|"delete"|"extract"|"watermark"|"page-numbers"|"images"|"reorder"|"metadata"|"flatten"|"info"|"edit"|"sign"|"crop"|"annotate";
+type ToolId = "merge"|"split"|"compress"|"rotate"|"delete"|"extract"|"watermark"|"page-numbers"|"images"|"reorder"|"metadata"|"flatten"|"info"|"edit"|"sign"|"crop"|"annotate"|"organize"|"pdf-to-jpg";
 type Tool = {id:ToolId;name:string;description:string;category:string;icon:typeof FileText};
 const tools:Tool[]=[
 {id:"merge",name:"Merge PDF",description:"Combine multiple PDFs into one document.",category:"Organize",icon:Files},
@@ -24,7 +24,9 @@ const tools:Tool[]=[
 {id:"edit",name:"Add text to PDF",description:"Place new text on selected pages.",category:"Edit",icon:PenLine},
 {id:"sign",name:"Sign PDF",description:"Add a typed signature to a page.",category:"Edit",icon:Signature},
 {id:"annotate",name:"Highlight area",description:"Mark an area of a page with a highlight.",category:"Edit",icon:Highlighter},
-{id:"crop",name:"Crop PDF",description:"Trim page margins with a custom crop.",category:"Organize",icon:Crop}
+{id:"crop",name:"Crop PDF",description:"Trim page margins with a custom crop.",category:"Organize",icon:Crop},
+{id:"organize",name:"Organize pages",description:"Preview, reorder, rotate and remove pages visually.",category:"Organize",icon:Files},
+{id:"pdf-to-jpg",name:"PDF to JPG",description:"Convert every PDF page into high-quality JPG images.",category:"Convert",icon:ImageIcon}
 ];
 const groups=["All tools","Organize","Optimize","Edit","Convert"];
 function parseRanges(value:string,total:number,keepOrder=false):number[]{
@@ -37,6 +39,56 @@ function parseRanges(value:string,total:number,keepOrder=false):number[]{
  return keepOrder?result:result.sort((a,b)=>a-b);
 }
 const base=(name:string)=>name.replace(/\.pdf$/i,"");
+type OrganizedPage = { id:string; index:number; rotation:number; preview:string };
+
+async function loadPdfJs(){
+ const pdfjs = await import("pdfjs-dist");
+ pdfjs.GlobalWorkerOptions.workerSrc = "/jai/pdf.worker.min.mjs";
+ return pdfjs;
+}
+
+async function renderPdfPage(file:File,pageNumber:number,scale:number){
+ const pdfjs = await loadPdfJs();
+ const task = pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false});
+ try{
+  const pdf = await task.promise;
+  try{
+   const page = await pdf.getPage(pageNumber);
+   const viewport = page.getViewport({scale});
+   const canvas = document.createElement("canvas");
+   canvas.width = Math.ceil(viewport.width);
+   canvas.height = Math.ceil(viewport.height);
+   const context = canvas.getContext("2d");
+   if(!context) throw new Error("This browser could not create an image canvas.");
+   await page.render({canvasContext:context,viewport}).promise;
+   return {canvas,dataUrl:canvas.toDataURL("image/jpeg",0.86)};
+  }finally{await pdf.destroy();}
+ }catch(error){await task.destroy();throw error;}
+}
+
+async function createOrganizerPages(file:File):Promise<OrganizedPage[]>{
+ const pdfjs = await loadPdfJs();
+ const task = pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false});
+ try{
+  const pdf = await task.promise;
+  try{
+   if(pdf.numPages>120) throw new Error("This visual organizer currently supports up to 120 pages per file. Use Split PDF for larger documents.");
+   const pages:OrganizedPage[]=[];
+   for(let i=1;i<=pdf.numPages;i++){
+    const page=await pdf.getPage(i);
+    const viewport=page.getViewport({scale:0.34});
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+    const context=canvas.getContext("2d");
+    if(!context) throw new Error("This browser could not create page previews.");
+    await page.render({canvasContext:context,viewport}).promise;
+    pages.push({id:`page-${i}-${Date.now()}`,index:i-1,rotation:0,preview:canvas.toDataURL("image/jpeg",0.78)});
+    page.cleanup();
+   }
+   return pages;
+  }finally{await pdf.destroy();}
+ }catch(error){await task.destroy();throw error;}
+}
 const isPngFile=(file:File)=>file.type==="image/png"||/\.png$/i.test(file.name);
 const isJpegFile=(file:File)=>file.type==="image/jpeg"||/\.jpe?g$/i.test(file.name);
 const isSupportedImage=(file:File)=>isPngFile(file)||isJpegFile(file);
@@ -47,15 +99,22 @@ async function download(bytes:Uint8Array,name:string,type="application/pdf"){
 }
 export default function Home(){
  useEffect(()=>{if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").then(async()=>{const registration=await navigator.serviceWorker.ready;const urls=performance.getEntriesByType("resource").map(entry=>entry.name).filter(url=>url.startsWith(window.location.origin+"/_next/static/"));registration.active?.postMessage({type:"CACHE_URLS",urls});}).catch(error=>console.error("Service worker registration failed:",error));}},[]);
- const [active,setActive]=useState<ToolId|"home">("home"),[category,setCategory]=useState("All tools"),[files,setFiles]=useState<File[]>([]),[search,setSearch]=useState(""),[range,setRange]=useState("1-2"),[rotation,setRotation]=useState("90"),[watermark,setWatermark]=useState("Jai PDF Tools"),[title,setTitle]=useState(""),[author,setAuthor]=useState(""),[subject,setSubject]=useState(""),[editText,setEditText]=useState(""),[signature,setSignature]=useState(""),[targetPage,setTargetPage]=useState("1"),[fontSize,setFontSize]=useState("18"),[cropMargin,setCropMargin]=useState("24"),[markX,setMarkX]=useState("50"),[markY,setMarkY]=useState("50"),[markWidth,setMarkWidth]=useState("180"),[markHeight,setMarkHeight]=useState("45"),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false);
+ const [active,setActive]=useState<ToolId|"home">("home"),[category,setCategory]=useState("All tools"),[files,setFiles]=useState<File[]>([]),[search,setSearch]=useState(""),[range,setRange]=useState("1-2"),[rotation,setRotation]=useState("90"),[watermark,setWatermark]=useState("Jai PDF Tools"),[title,setTitle]=useState(""),[author,setAuthor]=useState(""),[subject,setSubject]=useState(""),[editText,setEditText]=useState(""),[signature,setSignature]=useState(""),[targetPage,setTargetPage]=useState("1"),[fontSize,setFontSize]=useState("18"),[cropMargin,setCropMargin]=useState("24"),[markX,setMarkX]=useState("50"),[markY,setMarkY]=useState("50"),[markWidth,setMarkWidth]=useState("180"),[markHeight,setMarkHeight]=useState("45"),[organizedPages,setOrganizedPages]=useState<OrganizedPage[]>([]),[pageHistory,setPageHistory]=useState<OrganizedPage[][]>([]),[dragPageId,setDragPageId]=useState<string|null>(null),[organizeLoading,setOrganizeLoading]=useState(false),[jpgScale,setJpgScale]=useState("1.5"),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false);
  const fileRef=useRef<HTMLInputElement>(null);
  const selected=tools.find(t=>t.id===active);
  const visible=useMemo(()=>tools.filter(t=>(category==="All tools"||t.category===category)&&(`${t.name} ${t.description}`.toLowerCase().includes(search.toLowerCase()))),[category,search]);
- function choose(incoming:FileList|null){if(!incoming)return;const accepted=Array.from(incoming).filter(f=>{const name=f.name.toLowerCase();return active==="images"?isSupportedImage(f):(f.type==="application/pdf"||/\.pdf$/i.test(name));});if(!accepted.length){setNotice(active==="images"?"Choose JPG or PNG images.":"Choose a PDF file.");return;}setFiles(prev=>active==="merge"||active==="images"?[...prev,...accepted]:accepted.slice(0,1));setNotice("");}
+ async function choose(incoming:FileList|null){if(!incoming)return;const accepted=Array.from(incoming).filter(f=>{const name=f.name.toLowerCase();return active==="images"?isSupportedImage(f):(f.type==="application/pdf"||/\.pdf$/i.test(name));});if(!accepted.length){setNotice(active==="images"?"Choose JPG or PNG images.":"Choose a PDF file.");return;}const chosen=active==="merge"||active==="images"?accepted:accepted.slice(0,1);setFiles(prev=>active==="merge"||active==="images"?[...prev,...chosen]:chosen);setNotice("");if(active==="organize"){setOrganizedPages([]);setPageHistory([]);setOrganizeLoading(true);try{const previews=await createOrganizerPages(chosen[0]);setOrganizedPages(previews);setNotice("");}catch(e){setNotice(e instanceof Error?e.message:"Could not preview this PDF.");}finally{setOrganizeLoading(false);}}}
+ function savePageChange(next:OrganizedPage[]){setPageHistory(prev=>[...prev,organizedPages]);setOrganizedPages(next);}
+ function moveOrganizedPage(fromId:string,toIndex:number){const from=organizedPages.findIndex(p=>p.id===fromId);if(from<0||toIndex<0||toIndex>=organizedPages.length||from===toIndex)return;const next=[...organizedPages];const [item]=next.splice(from,1);next.splice(toIndex,0,item);savePageChange(next);}
+ function rotateOrganizedPage(id:string){savePageChange(organizedPages.map(p=>p.id===id?{...p,rotation:(p.rotation+90)%360}:p));}
+ function deleteOrganizedPage(id:string){if(organizedPages.length<=1){setNotice("A PDF must contain at least one page.");return;}savePageChange(organizedPages.filter(p=>p.id!==id));}
+ function undoPageChange(){const previous=pageHistory[pageHistory.length-1];if(!previous)return;setOrganizedPages(previous);setPageHistory(history=>history.slice(0,-1));setNotice("");}
  async function process(){
   if(!files.length)return;setBusy(true);setNotice("");
   try{
-   if(active==="images"){const doc=await PDFDocument.create();for(const f of files){const b=await f.arrayBuffer();const im=isPngFile(f)?await doc.embedPng(b):await doc.embedJpg(b);const p=doc.addPage([im.width,im.height]);p.drawImage(im,{x:0,y:0,width:im.width,height:im.height});}await download(await doc.save(),"images-to-pdf.pdf");}
+   if(active==="organize"){if(!organizedPages.length)throw Error("Add a PDF and keep at least one page.");const source=await PDFDocument.load(await files[0].arrayBuffer());const output=await PDFDocument.create();for(const item of organizedPages){const [copy]=await output.copyPages(source,[item.index]);copy.setRotation(degrees((copy.getRotation().angle+item.rotation)%360));output.addPage(copy);}await download(await output.save(),base(files[0].name)+"-organized.pdf");}
+   else if(active==="pdf-to-jpg"){const zip=new JSZip();const scale=Math.max(.75,Math.min(3,Number(jpgScale)||1.5));for(let i=1;i<=1;i++){const pdfjs=await loadPdfJs();const task=pdfjs.getDocument({data:new Uint8Array(await files[0].arrayBuffer()),isEvalSupported:false});try{const pdf=await task.promise;try{for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){const page=await pdf.getPage(pageNo);const viewport=page.getViewport({scale});const canvas=document.createElement("canvas");canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);const context=canvas.getContext("2d");if(!context)throw Error("This browser could not create an image canvas.");await page.render({canvasContext:context,viewport}).promise;const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(Error("Could not encode a JPG image.")),"image/jpeg",.9));zip.file(`page-${String(pageNo).padStart(3,"0")}.jpg`,blob);page.cleanup();}}finally{await pdf.destroy();}}catch(error){await task.destroy();throw error;}}await download(await zip.generateAsync({type:"uint8array"}),base(files[0].name)+"-jpg.zip","application/zip");}
+   else if(active==="images"){const doc=await PDFDocument.create();for(const f of files){const b=await f.arrayBuffer();const im=isPngFile(f)?await doc.embedPng(b):await doc.embedJpg(b);const p=doc.addPage([im.width,im.height]);p.drawImage(im,{x:0,y:0,width:im.width,height:im.height});}await download(await doc.save(),"images-to-pdf.pdf");}
    else if(active==="merge"){const out=await PDFDocument.create();for(const f of files){const src=await PDFDocument.load(await f.arrayBuffer());(await out.copyPages(src,src.getPageIndices())).forEach(p=>out.addPage(p));}await download(await out.save(),"merged.pdf");}
    else {const f=files[0];const doc=await PDFDocument.load(await f.arrayBuffer());const count=doc.getPageCount();const name=base(f.name);
     if(active==="info"){const p=doc.getPages()[0];const report=[`File: ${f.name}`,`Size: ${(f.size/1048576).toFixed(2)} MB`,`Pages: ${count}`,`Title: ${doc.getTitle()||""}`,`Author: ${doc.getAuthor()||""}`,`Subject: ${doc.getSubject()||""}`,`First page: ${p.getWidth().toFixed(1)} × ${p.getHeight().toFixed(1)} pt`].join("\n");await download(new TextEncoder().encode(report),name+"-info.txt","text/plain");}
@@ -74,12 +133,12 @@ export default function Home(){
    setNotice("Done — your processed file has been downloaded.");
   }catch(e){setNotice(e instanceof Error?e.message:"Could not process this file. It may be encrypted or malformed.");}finally{setBusy(false);}
  }
- function open(id:ToolId){setActive(id);setFiles([]);setRange("1-2");setNotice("");}
+ function open(id:ToolId){setActive(id);setFiles([]);setRange("1-2");setOrganizedPages([]);setPageHistory([]);setNotice("");}
  return <main className="shell">
   <header className="topbar"><button className="brand" onClick={()=>setActive("home")}><span className="mark"><FileText/></span>jai<span>pdf</span><small>TOOLS</small></button><nav><button onClick={()=>{setActive("home");setCategory("All tools")}}>All tools</button><button onClick={()=>open("merge")}>Merge PDF</button><button onClick={()=>open("compress")}>Optimize PDF</button></nav><div className="privacy"><ShieldCheck size={16}/> Files stay on your device</div></header>
   <div className="layout"><aside><b>WORKSPACE</b><button onClick={()=>{setActive("home");setCategory("All tools")}}>Dashboard</button><b>PDF TOOLS</b>{groups.map(g=><button className={category===g?"selected":""} key={g} onClick={()=>{setCategory(g);setActive("home")}}>{g}</button>)}<div className="side-note"><ShieldCheck/>Your files stay private. PDF operations run locally in your browser.</div></aside>
    <section className="main">
-    {active==="home"?<><div className="hero"><div><small>✦ YOUR PDF WORKSPACE</small><h1>Make PDFs work <em>for you.</em></h1><p>Everything you need to work with PDF files. Simple, secure, and right in your browser.</p></div><div className="hero-icon"><FileText size={72}/></div></div><div className="search"><Search/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search for a PDF tool..."/></div><div className="section-title"><div><h2>{category==="All tools"?"Popular PDF tools":category}</h2><p>Pick a tool to get started</p></div><small>{visible.length} tools</small></div><div className="grid">{visible.map(t=>{const Icon=t.icon;return <button className="tool" key={t.id} onClick={()=>open(t.id)}><span><Icon size={21}/></span><b>{t.name} ↗</b><p>{t.description}</p></button>})}</div><div className="banner"><ShieldCheck/> <div><b>Privacy comes standard.</b><p>Your documents never leave your device. All supported processing happens locally.</p></div></div></>:<div className="workspace"><button className="back" onClick={()=>setActive("home")}>← All tools</button><h1>{selected?.name}</h1><p>{selected?.description}</p><div className="panel"><h3>1. Add your files</h3><div className="drop" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();choose(e.dataTransfer.files)}}><Upload size={30}/><b>Drop files here</b><span>or browse from your device</span><button onClick={()=>fileRef.current?.click()}><FolderOpen size={16}/> Choose files</button><input ref={fileRef} hidden type="file" multiple accept={active==="images"?"image/jpeg,image/png":"application/pdf"} onChange={e=>{choose(e.target.files);e.currentTarget.value="";}}/><small>{active==="merge"?"Select multiple PDFs":active==="images"?"JPG and PNG supported":"Select one PDF · Files stay on your device"}</small></div>
+    {active==="home"?<><div className="hero"><div><small>✦ YOUR PDF WORKSPACE</small><h1>Make PDFs work <em>for you.</em></h1><p>Everything you need to work with PDF files. Simple, secure, and right in your browser.</p></div><div className="hero-icon"><FileText size={72}/></div></div><div className="search"><Search/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search for a PDF tool..."/></div><div className="section-title"><div><h2>{category==="All tools"?"Popular PDF tools":category}</h2><p>Pick a tool to get started</p></div><small>{visible.length} tools</small></div><div className="grid">{visible.map(t=>{const Icon=t.icon;return <button className="tool" key={t.id} onClick={()=>open(t.id)}><span><Icon size={21}/></span><b>{t.name} ↗</b><p>{t.description}</p></button>})}</div><div className="banner"><ShieldCheck/> <div><b>Privacy comes standard.</b><p>Your documents never leave your device. All supported processing happens locally.</p></div></div></>:<div className="workspace"><button className="back" onClick={()=>setActive("home")}>← All tools</button><h1>{selected?.name}</h1><p>{selected?.description}</p><div className="panel"><h3>1. Add your files</h3><div className="drop" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();void choose(e.dataTransfer.files)}}><Upload size={30}/><b>Drop files here</b><span>or browse from your device</span><button onClick={()=>fileRef.current?.click()}><FolderOpen size={16}/> Choose files</button><input ref={fileRef} hidden type="file" multiple={active==="merge"||active==="images"} accept={active==="images"?"image/jpeg,image/png":"application/pdf"} onChange={e=>{void choose(e.target.files);e.currentTarget.value="";}}/><small>{active==="merge"?"Select multiple PDFs":active==="images"?"JPG and PNG supported":active==="organize"?"Select one PDF · Preview pages and drag to reorder":"Select one PDF · Files stay on your device"}</small></div>
     {files.map((f,i)=><div className="file" key={i}><FileText size={17}/>{f.name} <small>{(f.size/1048576).toFixed(2)} MB</small><button aria-label={`Remove ${f.name}`} onClick={()=>setFiles(prev=>prev.filter((_,n)=>n!==i))}><X size={16}/></button></div>)}
     {["split","delete","extract","reorder"].includes(active)&&<label>{active==="split"?"Output page ranges":active==="reorder"?"New page order":"Page numbers or ranges"}<input value={range} onChange={e=>setRange(e.target.value)} placeholder="e.g. 1-3,4-6"/></label>}
     {active==="metadata"&&<><label>Title<input value={title} onChange={e=>setTitle(e.target.value)}/></label><label>Author<input value={author} onChange={e=>setAuthor(e.target.value)}/></label><label>Subject<input value={subject} onChange={e=>setSubject(e.target.value)}/></label></>}
@@ -89,7 +148,9 @@ export default function Home(){
     {active==="sign"&&<><label>Signature text<input value={signature} onChange={e=>setSignature(e.target.value)} placeholder="Type your name"/></label><label>Place on page<input type="number" min="1" value={targetPage} onChange={e=>setTargetPage(e.target.value)}/></label><small className="hint">Adds a stylized typed signature and today’s date. This is not a certificate-based digital signature.</small></>}
     {active==="annotate"&&<><label>Page number<input type="number" min="1" value={targetPage} onChange={e=>setTargetPage(e.target.value)}/></label><div className="option-grid"><label>Left (pt)<input type="number" value={markX} onChange={e=>setMarkX(e.target.value)}/></label><label>Bottom (pt)<input type="number" value={markY} onChange={e=>setMarkY(e.target.value)}/></label><label>Width (pt)<input type="number" value={markWidth} onChange={e=>setMarkWidth(e.target.value)}/></label><label>Height (pt)<input type="number" value={markHeight} onChange={e=>setMarkHeight(e.target.value)}/></label></div><small className="hint">Adds a translucent yellow highlight rectangle using PDF point coordinates.</small></>}
     {active==="crop"&&<label>Crop margin on each edge (points)<input type="number" min="0" value={cropMargin} onChange={e=>setCropMargin(e.target.value)}/></label>}
-    <h3>2. Process your PDF</h3><button className="process" disabled={!files.length||busy} onClick={process}>{busy?"Processing...":"Process PDF"} <ArrowRight size={17}/></button>{notice&&<div className="notice">{notice}</div>}<div className="local"><ShieldCheck size={15}/> Secure processing — your files are not uploaded.</div>
+    {active==="pdf-to-jpg"&&<label>Image resolution<select value={jpgScale} onChange={e=>setJpgScale(e.target.value)}><option value="1">Standard · 72 DPI</option><option value="1.5">High · 108 DPI</option><option value="2">Print · 144 DPI</option><option value="3">Very high · 216 DPI</option></select></label>}
+    {active==="organize"&&<section className="organizer"><div className="organizer-head"><div><b>Page organizer</b><small>{organizedPages.length} pages · Drag to change order</small></div><button type="button" disabled={!pageHistory.length} onClick={undoPageChange}>Undo</button></div>{organizeLoading?<div className="organizer-loading">Creating page previews…</div>:organizedPages.length>0?<div className="organizer-grid">{organizedPages.map((p,index)=><div className="page-card" key={p.id} draggable onDragStart={()=>setDragPageId(p.id)} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(dragPageId)moveOrganizedPage(dragPageId,index);setDragPageId(null);}} onDragEnd={()=>setDragPageId(null)}><div className="page-preview"><img src={p.preview} alt={`Preview of page ${p.index+1}`} style={{transform:`rotate(${p.rotation}deg)`}}/><span>{index+1}</span></div><div className="page-actions"><button type="button" title="Move page left" disabled={index===0} onClick={()=>moveOrganizedPage(p.id,index-1)}>←</button><button type="button" title="Rotate page" onClick={()=>rotateOrganizedPage(p.id)}>↻</button><button type="button" title="Delete page" onClick={()=>deleteOrganizedPage(p.id)}>×</button><button type="button" title="Move page right" disabled={index===organizedPages.length-1} onClick={()=>moveOrganizedPage(p.id,index+1)}>→</button></div></div>)}</div>:<div className="organizer-loading">Choose a PDF to load its page previews.</div>}</section>}
+    <h3>2. Process your PDF</h3><button className="process" disabled={!files.length||busy||organizeLoading||(active==="organize"&&!organizedPages.length)} onClick={process}>{busy?"Processing...":active==="organize"?"Apply page changes":active==="pdf-to-jpg"?"Convert to JPG":"Process PDF"} <ArrowRight size={17}/></button>{notice&&<div className="notice">{notice}</div>}<div className="local"><ShieldCheck size={15}/> Secure processing — your files are not uploaded.</div>
    </div></div>}
     <footer>© 2026 Jai PDF Tools · Made for simpler document workflows · Privacy-first</footer>
    </section>
