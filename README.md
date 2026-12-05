@@ -3,7 +3,7 @@
 A browser-first PDF utility workspace created for Jai Malhar Pratisthan. Supported document operations run locally in the browser; files are not uploaded to an application server.
 
 ## Use the website
-Open the deployed website in any modern desktop or mobile browser. On Android, use your browser's **Add to Home screen** or **Install app** option for an app-like experience. No APK is required.
+Open the deployed website in any modern desktop or mobile browser. On Android, use your browser's **Add to Home screen** or **Install app** option for an app-like experience. No APK is required. After the first successful online visit, the app shell and static assets are cached for offline reopening.
 
 ## Run locally
 ```bash
@@ -28,7 +28,7 @@ Open http://localhost:3000.
 The project uses Next.js static export (`out/`). Deploy the generated `out/` directory to a static hosting provider such as GitHub Pages, Cloudflare Pages, Netlify, or another static host. No environment variables or application backend are required.
 
 ## Privacy and limitations
-PDF operations are client-side. Files are processed in the browser and are not sent to an application server. Avoid using shared or public devices for sensitive documents, and keep your own backups.
+PDF operations are client-side. Files are processed in the browser and are not sent to an application server. The service worker caches the app shell and static assets so the interface can reopen offline after an initial online visit; user-selected PDFs and generated downloads are not stored for offline use. Avoid using shared or public devices for sensitive documents, and keep your own backups.
 
 OCR, PDF-to-Word/Excel conversion, password encryption/decryption, and true image recompression are not included. Basic re-saving does not guarantee a smaller file. Some encrypted, malformed, or unusually complex PDFs may not be supported by pdf-lib.
 
