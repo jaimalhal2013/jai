@@ -104,3 +104,8 @@ The searchable catalogue is generated from 1,996 families in the Google Fonts Op
 
 ## Image extraction notes
 - Embedded-image extraction exports supported RGB and RGBA raster image objects as PNG files. It does not export vector artwork, image masks, or every color-space variant.
+
+
+### Visual editor history and image extraction
+
+The visual editor provides undo and redo for the selected placement point before the PDF is generated. This history does not reverse changes to an already downloaded file or yet provide full object-level drag/resize history. Embedded-image extraction exports supported RGB/RGBA raster image objects as PNG files in a ZIP; vector artwork, image masks, and other image encodings may be skipped. All PDF processing remains in the browser.
