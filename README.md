@@ -72,7 +72,7 @@ The project uses Next.js static export (`out/`) and GitHub Pages. No application
 ## Privacy and limitations
 PDF operations are client-side. Files are processed in the browser and are not sent to an application server. The service worker caches the app shell and static assets so the interface can reopen offline after an initial online visit; user-selected PDFs and generated downloads are not stored for offline use. Avoid using shared or public devices for sensitive documents, and keep your own backups.
 
-The visual editor can cover text and add a replacement overlay, but this is not secure redaction because the original underlying text may remain in the PDF. It supports existing interactive AcroForm text, checkbox, dropdown and radio fields; scanned or flattened forms need manual overlays. The text tool adds new text overlays; the signature tool creates a typed visual signature, not a certificate-based digital signature. Basic re-saving does not guarantee a smaller file. Some encrypted, malformed, or unusually complex PDFs may not be supported by pdf-lib.
+The visual editor can cover text and add a replacement overlay, but this is not secure redaction because the original underlying text may remain in the PDF. It supports existing interactive AcroForm text, checkbox, dropdown and radio fields; scanned or flattened forms need manual overlays. The text tool adds new text overlays; the signature tool supports a drawn transparent PNG signature or typed visual signature, not a certificate-based digital signature. The editor undo/redo controls restore the selected placement point; they do not reverse an already downloaded PDF. Basic re-saving does not guarantee a smaller file. Some encrypted, malformed, or unusually complex PDFs may not be supported by pdf-lib.
 
 ## Verification
 GitHub Actions verifies the project with `npm install`, `npm run lint`, and `npm run build`.
@@ -84,6 +84,7 @@ GitHub Actions verifies the project with `npm install`, `npm run lint`, and `npm
 - Image-based PDF compression with resolution and JPEG quality settings.
 - OCR for English, Hindi and Marathi with a searchable PDF and text export.
 - PDF text extraction to DOCX and XLSX; basic DOCX/XLSX/CSV to PDF conversion.
+- Embedded raster-image extraction to PNG files in a ZIP archive, plus undo/redo for the selected editor placement point.
 - Raster-burned redaction and PKCS#12 (.p12/.pfx) certificate-based PDF signing.
 
 ## Important limitations
@@ -99,3 +100,7 @@ GitHub Actions verifies the project with `npm install`, `npm run lint`, and `npm
 ## Font catalogue and embedding
 
 The searchable catalogue is generated from 1,996 families in the Google Fonts Open Font Library. Font metadata is checked on selection to report Latin and Devanagari coverage. The selected TTF/OTF is fetched on demand and embedded in the PDF. For reliable Hindi and Marathi glyph coverage, choose one of the curated Devanagari families. Complex Indic shaping should be reviewed in the target PDF reader.
+
+
+## Image extraction notes
+- Embedded-image extraction exports supported RGB and RGBA raster image objects as PNG files. It does not export vector artwork, image masks, or every color-space variant.

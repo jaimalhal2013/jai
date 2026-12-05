@@ -234,3 +234,5 @@ aside button:hover,aside button.selected{background:#eaf4fb;color:#176fae}
 .home-layout .tool:hover{border-color:#d9bfa8;box-shadow:0 5px 14px #75563c14}
 
 
+
+.editor-history-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}.editor-history-controls button:disabled{opacity:.45;cursor:not-allowed}.editor-history-controls small{color:#718096;font-size:11px}
