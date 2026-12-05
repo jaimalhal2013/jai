@@ -117,3 +117,8 @@ The visual editor's page preview supports pointer dragging (mouse, touch, or sty
 ### Fine-tune editor placement
 
 In the visual editor, drag the page to position the current edit anchor, or focus the page preview and use the arrow keys for 1 pt adjustments. Hold Shift with an arrow key for 10 pt adjustments. Undo/redo and Clear placement affect the pending anchor only; they do not reverse edits in a PDF that has already been exported.
+
+
+### Secure redaction placement
+
+The secure redaction preview uses the same PDF-coordinate placement state as the visual editor. Clicking the page sets the redaction anchor; undo/redo and keyboard fine-tuning are available through the editor placement controls when shown. Redaction is applied only when you run the redaction action.
