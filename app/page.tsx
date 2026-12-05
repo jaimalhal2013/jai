@@ -39,7 +39,7 @@ const base=(name:string)=>name.replace(/\.pdf$/i,"");
 async function download(bytes:Uint8Array,name:string,type="application/pdf"){
  if(Capacitor.isNativePlatform()){
   let binary="";const chunkSize=0x8000;
-  for(let i=0;i<bytes.length;i+=chunkSize)binary+=String.fromCharCode(...bytes.subarray(i,i+chunkSize));
+  for(let i=0;i<bytes.length;i+=chunkSize){const chunk=bytes.subarray(i,i+chunkSize);for(let j=0;j<chunk.length;j++)binary+=String.fromCharCode(chunk[j]);}
   const saved=await Filesystem.writeFile({path:name,data:btoa(binary),directory:Directory.Cache,recursive:true});
   await Share.share({title:"Save "+name,text:"Created with Jai PDF Tools",url:saved.uri,dialogTitle:"Save or share your file"});
   return;
