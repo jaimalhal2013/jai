@@ -112,3 +112,8 @@ The visual editor provides undo and redo for the selected placement point before
 
 
 The visual editor's page preview supports pointer dragging (mouse, touch, or stylus) to reposition the pending edit anchor. Undo/redo records the anchor before each drag; it does not yet select or resize already-created PDF objects.
+
+
+### Fine-tune editor placement
+
+In the visual editor, drag the page to position the current edit anchor, or focus the page preview and use the arrow keys for 1 pt adjustments. Hold Shift with an arrow key for 10 pt adjustments. Undo/redo and Clear placement affect the pending anchor only; they do not reverse edits in a PDF that has already been exported.
