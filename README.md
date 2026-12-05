@@ -28,7 +28,7 @@ Open http://localhost:3000.
 - PDF-to-PNG export with adjustable render resolution (ZIP download)
 - Grayscale PDF and horizontal flip tools (rasterized page output)
 - 2-up PDF layout (two pages per landscape sheet)\n- PDF-to-Text export for selectable text layers\n- Split PDF into two equal page-count files\n- Alternate & Mix pages from two PDFs in alternating order
-- Visual PDF editor for click-to-place text and images, rectangles, circles, whiteout, replacement overlays, web links and fillable text / checkbox / dropdown fields
+- Visual PDF editor for click-to-place text and images, rectangles, circles, whiteout, replacement overlays, web links and fillable text / checkbox / dropdown fields; includes a mouse, touch and stylus signature pad that embeds a transparent PNG signature
 - Fill existing interactive PDF form text, checkbox, dropdown and radio fields
 - Add new text to a PDF page or all pages
 - Add a typed signature and date to a PDF page (not a certificate-based digital signature)
