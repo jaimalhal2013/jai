@@ -30,7 +30,10 @@ async function loadGoogleFontBytes(slug:string):Promise<Uint8Array>{
   const metadataResponse=await fetch("https://raw.githubusercontent.com/google/fonts/main/ofl/"+slug+"/METADATA.pb");
   if(!metadataResponse.ok)throw new Error("Could not read this Google Fonts family. Check your internet connection or upload a TTF/OTF file.");
   const metadata=await metadataResponse.text();
-  const blocks=[...metadata.matchAll(/fonts\s*\{([^}]*)\}/gs)].map(match=>match[1]);
+  const blocks:string[]=[];
+  const fontBlockPattern=/fonts\s*\{([^}]*)\}/gs;
+  let fontBlockMatch:RegExpExecArray|null;
+  while((fontBlockMatch=fontBlockPattern.exec(metadata))!==null)blocks.push(fontBlockMatch[1]);
   const preferred=blocks.find(block=>/style:\s*"normal"/.test(block)&&/weight:\s*400/.test(block))||blocks.find(block=>/style:\s*"normal"/.test(block))||blocks[0];
   const filename=preferred?.match(/filename:\s*"([^"]+\.(?:ttf|otf))"/i)?.[1];
   if(!filename)throw new Error("No embeddable TTF/OTF file was found for this font family.");

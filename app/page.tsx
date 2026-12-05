@@ -169,7 +169,10 @@ export default function Home(){
    if(cancelled)return;
    const familyName=metadata.match(/^name:\s*"([^"]+)"/m)?.[1];
    if(!familyName)throw new Error("Font family name could not be read.");
-   const subsets=[...metadata.matchAll(/^subsets:\s*"([^"]+)"/gm)].map(match=>match[1]);
+   const subsets:string[]=[];
+   const subsetPattern=/^subsets:\s*"([^"]+)"/gm;
+   let subsetMatch:RegExpExecArray|null;
+   while((subsetMatch=subsetPattern.exec(metadata))!==null)subsets.push(subsetMatch[1]);
    const supported=[subsets.includes("latin")?"Latin":null,subsets.includes("devanagari")?"Devanagari (Hindi / Marathi)":null].filter(Boolean);
    setGoogleFontPreviewName(familyName);
    setGoogleFontPreviewScript(supported.length?supported.join(" + "):"Other scripts; check glyph coverage");
