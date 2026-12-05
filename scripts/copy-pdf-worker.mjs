@@ -21,7 +21,23 @@ const fonts = [
   ["Baloo2.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/baloo2/Baloo2%5Bwght%5D.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/baloo2/OFL.txt", "OFL-Baloo2.txt"],
   ["Roboto.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/roboto/Roboto%5Bwdth%2Cwght%5D.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/roboto/OFL.txt", "OFL-Roboto.txt"],
   ["Montserrat.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/Montserrat%5Bwght%5D.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/OFL.txt", "OFL-Montserrat.txt"],
-  ["Lato-Regular.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/lato/Lato-Regular.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/lato/OFL.txt", "OFL-Lato.txt"]
+  ["Lato-Regular.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/lato/Lato-Regular.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/lato/OFL.txt", "OFL-Lato.txt"],
+  ["AnekDevanagari.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/anekdevanagari/AnekDevanagari%5Bwdth%2Cwght%5D.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/anekdevanagari/OFL.txt", "OFL-AnekDevanagari.txt"],
+  ["Akshar.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/akshar/Akshar%5BCTRS%2Cwght%5D.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/akshar/OFL.txt", "OFL-Akshar.txt"],
+  ["Khand-Regular.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/khand/Khand-Regular.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/khand/OFL.txt", "OFL-Khand.txt"],
+  ["Martel-Regular.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/martel/Martel-Regular.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/martel/OFL.txt", "OFL-Martel.txt"],
+  ["MartelSans-Regular.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/martelsans/MartelSans-Regular.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/martelsans/OFL.txt", "OFL-MartelSans.txt"],
+  ["Sarpanch-Regular.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/sarpanch/Sarpanch-Regular.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/sarpanch/OFL.txt", "OFL-Sarpanch.txt"],
+  ["Sarala-Regular.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/sarala/Sarala-Regular.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/sarala/OFL.txt", "OFL-Sarala.txt"],
+  ["Sahitya-Regular.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/sahitya/Sahitya-Regular.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/sahitya/OFL.txt", "OFL-Sahitya.txt"],
+  ["Sumana-Regular.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/sumana/Sumana-Regular.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/sumana/OFL.txt", "OFL-Sumana.txt"],
+  ["RozhaOne-Regular.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/rozhaone/RozhaOne-Regular.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/rozhaone/OFL.txt", "OFL-RozhaOne.txt"],
+  ["YatraOne-Regular.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/yatraone/YatraOne-Regular.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/yatraone/OFL.txt", "OFL-YatraOne.txt"],
+  ["Biryani-Regular.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/biryani/Biryani-Regular.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/biryani/OFL.txt", "OFL-Biryani.txt"],
+  ["Gotu-Regular.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/gotu/Gotu-Regular.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/gotu/OFL.txt", "OFL-Gotu.txt"],
+  ["Kalam-Regular.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/kalam/Kalam-Regular.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/kalam/OFL.txt", "OFL-Kalam.txt"],
+  ["Eczar.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/eczar/Eczar%5Bwght%5D.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/eczar/OFL.txt", "OFL-Eczar.txt"],
+  ["Arya-Regular.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/arya/Arya-Regular.ttf", "https://raw.githubusercontent.com/google/fonts/main/ofl/arya/OFL.txt", "OFL-Arya.txt"]
 ];
 async function downloadAsset(fileName, url) {
   const destination = resolve(fontDirectory, fileName);

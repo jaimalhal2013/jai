@@ -4,13 +4,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { FileText, Files, Scissors, Zap, RotateCw, Trash2, FilePlus2, WandSparkles, Image as ImageIcon, GripVertical, Check, Search, ShieldCheck, Upload, X, ArrowRight, FolderOpen, PenLine, Signature, Crop, Highlighter } from "lucide-react";
 import { PDFDocument, StandardFonts, rgb, degrees, PDFName, PDFString } from "pdf-lib";
 import JSZip from "jszip";
+import googleFontFamilies from "../data/google-fonts.json";
 
 type ToolId = "merge"|"split"|"compress"|"rotate"|"delete"|"extract"|"watermark"|"page-numbers"|"images"|"reorder"|"metadata"|"flatten"|"info"|"edit"|"sign"|"crop"|"annotate"|"organize"|"pdf-to-jpg"|"editor"|"fill"|"protect"|"unlock"|"ocr"|"pdf-to-word"|"pdf-to-excel"|"word-to-pdf"|"excel-to-pdf"|"redact"|"certificate-sign";
 type Tool = {id:ToolId;name:string;description:string;category:string;icon:typeof FileText};
 const tools:Tool[]=[
 {id:"merge",name:"Merge PDF",description:"Combine multiple PDFs into one document.",category:"Organize",icon:Files},
 {id:"split",name:"Split PDF",description:"Create separate PDFs from page ranges.",category:"Organize",icon:Scissors},
-{id:"compress",name:"Optimize PDF",description:"Re-save with optimized object streams.",category:"Optimize",icon:Zap},
+{id:"compress",name:"PDF compression",description:"Reduce file size with adjustable page resolution and JPEG quality.",category:"Optimize",icon:Zap},
 {id:"rotate",name:"Rotate PDF",description:"Rotate every page by 90, 180 or 270 degrees.",category:"Organize",icon:RotateCw},
 {id:"delete",name:"Delete pages",description:"Remove selected pages from a document.",category:"Organize",icon:Trash2},
 {id:"extract",name:"Extract pages",description:"Save selected pages as a new PDF.",category:"Organize",icon:FilePlus2},
@@ -40,7 +41,7 @@ const tools:Tool[]=[
 {id:"certificate-sign",name:"Digital certificate signature",description:"Sign a PDF using a PKCS#12 .p12 or .pfx certificate.",category:"Edit",icon:Signature}
 ];
 const groups=["All tools","Organize","Optimize","Edit","Convert"];
-const fontCatalog=[
+const builtInFontCatalog=[
  {id:"helvetica",name:"Helvetica",family:"Arial, sans-serif",script:"English"},
  {id:"times-roman",name:"Times Roman",family:"Georgia, serif",script:"English"},
  {id:"courier",name:"Courier",family:"monospace",script:"English"},
@@ -51,9 +52,32 @@ const fontCatalog=[
  {id:"noto-serif-devanagari",name:"Noto Serif Devanagari",family:"Noto Serif Devanagari, serif",script:"Hindi · Marathi · English"},
  {id:"hind",name:"Hind",family:"Hind, sans-serif",script:"Hindi · Marathi · English"},
  {id:"mukta",name:"Mukta",family:"Mukta, sans-serif",script:"Hindi · Marathi · English"},
- {id:"tiro",name:"Tiro Devanagari Hindi",family:"Tiro Devanagari Hindi, serif",script:"Hindi · Marathi"},
- {id:"baloo",name:"Baloo 2",family:"Baloo 2, sans-serif",script:"Hindi · Marathi · English"}
+ {id:"tiro",name:"Tiro Devanagari Hindi",family:"Tiro Devanagari Hindi, serif",script:"Hindi · Marathi · English"},
+ {id:"baloo",name:"Baloo 2",family:"Baloo 2, sans-serif",script:"Hindi · Marathi · English"},
+ {id:"anek-devanagari",name:"Anek Devanagari",family:"Anek Devanagari, sans-serif",script:"Hindi · Marathi · English"},
+ {id:"akshar",name:"Akshar",family:"Akshar, sans-serif",script:"Hindi · Marathi · English"},
+ {id:"khand",name:"Khand",family:"Khand, sans-serif",script:"Hindi · Marathi · English"},
+ {id:"martel",name:"Martel",family:"Martel, serif",script:"Hindi · Marathi · English"},
+ {id:"martel-sans",name:"Martel Sans",family:"Martel Sans, sans-serif",script:"Hindi · Marathi · English"},
+ {id:"sarpanch",name:"Sarpanch",family:"Sarpanch, sans-serif",script:"Hindi · Marathi · English"},
+ {id:"sarala",name:"Sarala",family:"Sarala, sans-serif",script:"Hindi · Marathi · English"},
+ {id:"sahitya",name:"Sahitya",family:"Sahitya, serif",script:"Hindi · Marathi · English"},
+ {id:"sumana",name:"Sumana",family:"Sumana, serif",script:"Hindi · Marathi · English"},
+ {id:"rozha-one",name:"Rozha One",family:"Rozha One, serif",script:"Hindi · Marathi · English"},
+ {id:"yatra-one",name:"Yatra One",family:"Yatra One, serif",script:"Hindi · Marathi · English"},
+ {id:"biryani",name:"Biryani",family:"Biryani, sans-serif",script:"Hindi · Marathi · English"},
+ {id:"gotu",name:"Gotu",family:"Gotu, sans-serif",script:"Hindi · Marathi · English"},
+ {id:"kalam",name:"Kalam",family:"Kalam, cursive",script:"Hindi · Marathi · English"},
+ {id:"eczar",name:"Eczar",family:"Eczar, serif",script:"Hindi · Marathi · English"},
+ {id:"arya",name:"Arya",family:"Arya, sans-serif",script:"Hindi · Marathi · English"}
 ];
+function googleFontLabel(slug:string):string{
+ const tokens=["notosans","notoserif","anek","devanagari","sansserif","sans","serif","mono","display","handwriting","script","slab","condensed","rounded","gothic","grotesk","variable","one","pro"];
+ let label=slug.toLowerCase();
+ for(const token of tokens)label=label.replace(new RegExp(token,"g")," "+token+" ");
+ return label.replace(/([a-z])([0-9])/g,"$1 $2").replace(/\s+/g," ").trim().split(" ").map(word=>word?word[0].toUpperCase()+word.slice(1):"").join(" ");
+}
+const fontCatalog=[...builtInFontCatalog,...googleFontFamilies.map(slug=>({id:"google:"+slug,name:googleFontLabel(slug),family:"sans-serif",script:"Google Fonts · script coverage varies"}))];
 function parseRanges(value:string,total:number,keepOrder=false):number[]{
  const result:number[]=[];
  for(const raw of value.split(",")){const part=raw.trim();if(!part)continue;const match=part.match(/^(\d+)\s*-\s*(\d+)$/);
@@ -126,12 +150,44 @@ async function download(bytes:Uint8Array,name:string,type="application/pdf"){
 }
 export default function Home(){
  useEffect(()=>{if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").then(async()=>{const registration=await navigator.serviceWorker.ready;const urls=performance.getEntriesByType("resource").map(entry=>entry.name).filter(url=>url.startsWith(window.location.origin+"/_next/static/"));registration.active?.postMessage({type:"CACHE_URLS",urls});}).catch(error=>console.error("Service worker registration failed:",error));}},[]);
- const [active,setActive]=useState<ToolId|"home">("home"),[category,setCategory]=useState("All tools"),[files,setFiles]=useState<File[]>([]),[search,setSearch]=useState(""),[range,setRange]=useState("1-2"),[rotation,setRotation]=useState("90"),[watermark,setWatermark]=useState("Jai PDF Tools"),[title,setTitle]=useState(""),[author,setAuthor]=useState(""),[subject,setSubject]=useState(""),[editText,setEditText]=useState(""),[signature,setSignature]=useState(""),[targetPage,setTargetPage]=useState("1"),[fontSize,setFontSize]=useState("18"),[cropMargin,setCropMargin]=useState("24"),[markX,setMarkX]=useState("50"),[markY,setMarkY]=useState("50"),[markWidth,setMarkWidth]=useState("180"),[markHeight,setMarkHeight]=useState("48"),[organizedPages,setOrganizedPages]=useState<OrganizedPage[]>([]),[pageHistory,setPageHistory]=useState<OrganizedPage[][]>([]),[dragPageId,setDragPageId]=useState<string|null>(null),[organizeLoading,setOrganizeLoading]=useState(false),[jpgScale,setJpgScale]=useState("1.5"),[editorPage,setEditorPage]=useState(1),[editorPageCount,setEditorPageCount]=useState(0),[editorPreview,setEditorPreview]=useState(""),[editorPlacement,setEditorPlacement]=useState<{x:number;y:number}|null>(null),[editorPreviewLoading,setEditorPreviewLoading]=useState(false),[editorMode,setEditorMode]=useState("text"),[editorText,setEditorText]=useState(""),[editorFontSize,setEditorFontSize]=useState("18"),[editorImage,setEditorImage]=useState<File|null>(null),[editorColor,setEditorColor]=useState("#fff176"),[editorWidth,setEditorWidth]=useState("160"),[editorHeight,setEditorHeight]=useState("48"),[editorLink,setEditorLink]=useState("https://"),[formFields,setFormFields]=useState<FormFieldState[]>([]),[formLoading,setFormLoading]=useState(false),[editorFont,setEditorFont]=useState("noto-sans-devanagari"),[fontSearch,setFontSearch]=useState(""),[customFontFile,setCustomFontFile]=useState<File|null>(null),[compressScale,setCompressScale]=useState("1"),[compressQuality,setCompressQuality]=useState("0.62"),[password,setPassword]=useState(""),[passwordConfirm,setPasswordConfirm]=useState(""),[ocrLanguage,setOcrLanguage]=useState("eng+hin+mar"),[certificateFile,setCertificateFile]=useState<File|null>(null),[certificatePassphrase,setCertificatePassphrase]=useState(""),[signerName,setSignerName]=useState(""),[signReason,setSignReason]=useState(""),[processProgress,setProcessProgress]=useState(0),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false);
+ const [active,setActive]=useState<ToolId|"home">("home"),[category,setCategory]=useState("All tools"),[files,setFiles]=useState<File[]>([]),[search,setSearch]=useState(""),[range,setRange]=useState("1-2"),[rotation,setRotation]=useState("90"),[watermark,setWatermark]=useState("Jai PDF Tools"),[title,setTitle]=useState(""),[author,setAuthor]=useState(""),[subject,setSubject]=useState(""),[editText,setEditText]=useState(""),[signature,setSignature]=useState(""),[targetPage,setTargetPage]=useState("1"),[fontSize,setFontSize]=useState("18"),[cropMargin,setCropMargin]=useState("24"),[markX,setMarkX]=useState("50"),[markY,setMarkY]=useState("50"),[markWidth,setMarkWidth]=useState("180"),[markHeight,setMarkHeight]=useState("48"),[organizedPages,setOrganizedPages]=useState<OrganizedPage[]>([]),[pageHistory,setPageHistory]=useState<OrganizedPage[][]>([]),[dragPageId,setDragPageId]=useState<string|null>(null),[organizeLoading,setOrganizeLoading]=useState(false),[jpgScale,setJpgScale]=useState("1.5"),[editorPage,setEditorPage]=useState(1),[editorPageCount,setEditorPageCount]=useState(0),[editorPreview,setEditorPreview]=useState(""),[editorPlacement,setEditorPlacement]=useState<{x:number;y:number}|null>(null),[editorPreviewLoading,setEditorPreviewLoading]=useState(false),[editorMode,setEditorMode]=useState("text"),[editorText,setEditorText]=useState(""),[editorFontSize,setEditorFontSize]=useState("18"),[editorImage,setEditorImage]=useState<File|null>(null),[editorColor,setEditorColor]=useState("#fff176"),[editorWidth,setEditorWidth]=useState("160"),[editorHeight,setEditorHeight]=useState("48"),[editorLink,setEditorLink]=useState("https://"),[formFields,setFormFields]=useState<FormFieldState[]>([]),[formLoading,setFormLoading]=useState(false),[editorFont,setEditorFont]=useState("noto-sans-devanagari"),[fontSearch,setFontSearch]=useState(""),[googleFontPreviewName,setGoogleFontPreviewName]=useState(""),[googleFontPreviewScript,setGoogleFontPreviewScript]=useState(""),[customFontFile,setCustomFontFile]=useState<File|null>(null),[customFontPreview,setCustomFontPreview]=useState(false),[compressScale,setCompressScale]=useState("1"),[compressQuality,setCompressQuality]=useState("0.62"),[password,setPassword]=useState(""),[passwordConfirm,setPasswordConfirm]=useState(""),[ocrLanguage,setOcrLanguage]=useState("eng+hin+mar"),[certificateFile,setCertificateFile]=useState<File|null>(null),[certificatePassphrase,setCertificatePassphrase]=useState(""),[signerName,setSignerName]=useState(""),[signReason,setSignReason]=useState(""),[processProgress,setProcessProgress]=useState(0),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false);
  const fileRef=useRef<HTMLInputElement>(null);
  const imageRef=useRef<HTMLInputElement>(null);
  const certificateRef=useRef<HTMLInputElement>(null);
  const customFontRef=useRef<HTMLInputElement>(null);
  const editorViewportRef=useRef<any>(null);
+
+ useEffect(()=>{
+  if(!editorFont.startsWith("google:")){setGoogleFontPreviewName("");setGoogleFontPreviewScript("");return;}
+  let cancelled=false;
+  let stylesheet:HTMLLinkElement|undefined;
+  const slug=editorFont.slice("google:".length);
+  fetch("https://raw.githubusercontent.com/google/fonts/main/ofl/"+slug+"/METADATA.pb").then(response=>{
+   if(!response.ok)throw new Error("Font metadata is not available.");
+   return response.text();
+  }).then(metadata=>{
+   if(cancelled)return;
+   const familyName=metadata.match(/^name:\s*"([^"]+)"/m)?.[1];
+   if(!familyName)throw new Error("Font family name could not be read.");
+   const subsets=[...metadata.matchAll(/^subsets:\s*"([^"]+)"/gm)].map(match=>match[1]);
+   const supported=[subsets.includes("latin")?"Latin":null,subsets.includes("devanagari")?"Devanagari (Hindi / Marathi)":null].filter(Boolean);
+   setGoogleFontPreviewName(familyName);
+   setGoogleFontPreviewScript(supported.length?supported.join(" + "):"Other scripts; check glyph coverage");
+   const query=new URLSearchParams({family:familyName,display:"swap"});
+   stylesheet=document.createElement("link");stylesheet.rel="stylesheet";stylesheet.href="https://fonts.googleapis.com/css2?"+query.toString();
+   document.head.appendChild(stylesheet);
+  }).catch(()=>{if(!cancelled){setGoogleFontPreviewName("");setGoogleFontPreviewScript("Preview unavailable; check glyph coverage.");}});
+  return()=>{cancelled=true;stylesheet?.remove();};
+ },[editorFont]);
+
+ useEffect(()=>{
+  if(!customFontFile){setCustomFontPreview(false);return;}
+  const objectUrl=URL.createObjectURL(customFontFile);
+  const face=new FontFace("JaiCustomFont","url("+JSON.stringify(objectUrl)+")");
+  let mounted=true;
+  face.load().then(loaded=>{if(mounted){document.fonts.add(loaded);setCustomFontPreview(true);}}).catch(()=>{if(mounted)setCustomFontPreview(false);});
+  return()=>{mounted=false;document.fonts.delete(face);URL.revokeObjectURL(objectUrl);};
+ },[customFontFile]);
 
  useEffect(()=>{
   if(!["editor","redact"].includes(active)||!files[0])return;
@@ -215,7 +271,7 @@ export default function Home(){
    }
    else if(active==="ocr"){
     const advanced=await import("../lib/advanced-pdf");
-    const result=await advanced.ocrPdf(files[0],ocrLanguage,editorFont,(value,message)=>{setProcessProgress(value);setNotice(message);});
+    const result=await advanced.ocrPdf(files[0],ocrLanguage,editorFont,(value,message)=>{setProcessProgress(value);setNotice(message);},customFontFile);
     await download(result.pdfBytes,base(files[0].name)+"-searchable.pdf");
     await download(new TextEncoder().encode(result.text),base(files[0].name)+"-ocr.txt","text/plain");
     setNotice("OCR complete. Searchable PDF and extracted text downloaded. Tesseract runtime and language data are fetched on first use; the PDF stays in this browser.");
@@ -311,7 +367,7 @@ if(!organizedPages.length)throw Error("Add a PDF and keep at least one page.");c
     else if(active==="annotate"){const page=doc.getPages()[Math.max(0,Math.min(count-1,Number(targetPage)-1))];page.drawRectangle({x:Number(markX)||0,y:Number(markY)||0,width:Math.max(1,Number(markWidth)||1),height:Math.max(1,Number(markHeight)||1),color:rgb(1,.88,.18),opacity:.32,borderColor:rgb(.9,.68,.05),borderWidth:1});await download(await doc.save(),name+"-annotated.pdf");}
     else if(active==="crop"){const margin=Math.max(0,Number(cropMargin)||0);doc.getPages().forEach(p=>{const size=p.getSize();const x=Math.min(margin,size.width/3),y=Math.min(margin,size.height/3);p.setCropBox(x,y,Math.max(1,size.width-2*x),Math.max(1,size.height-2*y));});await download(await doc.save(),name+"-cropped.pdf");}
     else if(active==="flatten"){doc.getForm().flatten();await download(await doc.save(),name+"-flattened.pdf");}
-    else if(active==="compress"){await download(await doc.save({useObjectStreams:true,addDefaultPage:false}),name+"-optimized.pdf");}
+
     else if(active==="rotate"){const deg=Number(rotation);doc.getPages().forEach(p=>p.setRotation(degrees((p.getRotation().angle+deg)%360)));await download(await doc.save(),name+"-rotated.pdf");}
     else if(active==="split"){const groups=range.split(",").map(s=>parseRanges(s,count)).filter(a=>a.length);if(!groups.length)throw Error("Enter page ranges such as 1-3,4-6.");const zip=new JSZip();for(let i=0;i<groups.length;i++){const part=await PDFDocument.create();(await part.copyPages(doc,groups[i])).forEach(p=>part.addPage(p));zip.file(`${name}-part-${i+1}.pdf`,await part.save());}const blob=await zip.generateAsync({type:"uint8array"});await download(blob,name+"-split.zip","application/zip");}
     else if(active==="delete"||active==="extract"||active==="reorder"){const chosen=parseRanges(range,count,active==="reorder");if(active==="reorder"&&(chosen.length!==count||new Set(chosen).size!==count))throw Error(`Enter every page exactly once in the desired order (1-${count}).`);const indices=active==="delete"?doc.getPageIndices().filter(i=>!chosen.includes(i)):chosen;if(!indices.length)throw Error("You cannot remove every page.");const out=await PDFDocument.create();(await out.copyPages(doc,indices)).forEach(p=>out.addPage(p));await download(await out.save(),name+`-${active}.pdf`);}
@@ -341,7 +397,7 @@ if(!organizedPages.length)throw Error("Add a PDF and keep at least one page.");c
     {active==="ocr"&&<label>OCR language<select value={ocrLanguage} onChange={e=>setOcrLanguage(e.target.value)}><option value="eng">English</option><option value="hin">Hindi</option><option value="mar">Marathi</option><option value="eng+hin">English + Hindi</option><option value="eng+mar">English + Marathi</option><option value="eng+hin+mar">English + Hindi + Marathi</option></select></label>}
     {active==="certificate-sign"&&<><label>PKCS#12 certificate (.p12 or .pfx)<button type="button" className="secondary-action" onClick={()=>certificateRef.current?.click()}>{certificateFile?certificateFile.name:"Choose certificate file"}</button><input ref={certificateRef} hidden type="file" accept=".p12,.pfx,application/x-pkcs12" onChange={e=>setCertificateFile(e.target.files?.[0]||null)}/></label><label>Certificate password<input type="password" autoComplete="off" value={certificatePassphrase} onChange={e=>setCertificatePassphrase(e.target.value)} placeholder="Certificate passphrase"/></label><label>Signer name<input value={signerName} onChange={e=>setSignerName(e.target.value)} placeholder="Name on the certificate"/></label><label>Signing reason<input value={signReason} onChange={e=>setSignReason(e.target.value)} placeholder="e.g. Approved by signer"/></label><small className="hint">Your private key and certificate password are used in this browser. The signature does not automatically establish certificate trust or check revocation. Signing already-signed PDFs may invalidate earlier signatures.</small></>}
     {active==="pdf-to-jpg"&&<label>Image resolution<select value={jpgScale} onChange={e=>setJpgScale(e.target.value)}><option value="1">Standard · 72 DPI</option><option value="1.5">High · 108 DPI</option><option value="2">Print · 144 DPI</option><option value="3">Very high · 216 DPI</option></select></label>}
-    {["edit","editor","watermark","ocr","word-to-pdf","excel-to-pdf"].includes(active)&&<section className="font-library"><div className="section-title"><div><b>Multilingual font library</b><p>12 curated fonts · English, Hindi and Marathi</p></div><small>Searchable</small></div><label>Search fonts<input value={fontSearch} onChange={e=>setFontSearch(e.target.value)} placeholder="Search by font name or language"/></label><label>Font family<select value={editorFont} onChange={e=>setEditorFont(e.target.value)}>{fontCatalog.filter(font=>(font.name+" "+font.script).toLowerCase().includes(fontSearch.toLowerCase())).map(font=><option key={font.id} value={font.id}>{font.name} · {font.script}</option>)}</select></label><button type="button" className="secondary-action" onClick={()=>customFontRef.current?.click()}>{customFontFile?customFontFile.name:"Upload custom TTF / OTF font"}</button><input ref={customFontRef} hidden type="file" accept=".ttf,.otf,font/ttf,font/otf" onChange={e=>setCustomFontFile(e.target.files?.[0]||null)}/><div className="font-sample" style={{fontFamily:fontCatalog.find(font=>font.id===editorFont)?.family||"sans-serif"}}>English text · नमस्ते · मराठी अक्षरे</div><small className="hint">Custom fonts are embedded from your device. Devanagari fonts cover Hindi and Marathi glyphs; complex conjunct shaping can vary. Use valid TTF/OTF files with a Unicode character map.</small></section>}
+    {["edit","editor","watermark","ocr","word-to-pdf","excel-to-pdf"].includes(active)&&<section className="font-library"><div className="section-title"><div><b>Multilingual font library</b><p>{googleFontFamilies.length.toLocaleString()} Google Fonts families + 28 bundled English / Devanagari fonts</p></div><small>Searchable</small></div><label>Search fonts<input value={fontSearch} onChange={e=>setFontSearch(e.target.value)} placeholder="Search font, Hindi, Marathi or Devanagari"/></label><label>Font family<select value={editorFont} onChange={e=>setEditorFont(e.target.value)}>{fontCatalog.filter(font=>(font.name+" "+font.script+" "+font.id).toLowerCase().includes(fontSearch.toLowerCase())).map(font=><option key={font.id} value={font.id}>{font.name} · {font.script}</option>)}</select></label><button type="button" className="secondary-action" onClick={()=>customFontRef.current?.click()}>{customFontFile?customFontFile.name:"Upload custom TTF / OTF font"}</button><input ref={customFontRef} hidden type="file" accept=".ttf,.otf,font/ttf,font/otf" onChange={e=>setCustomFontFile(e.target.files?.[0]||null)}/><div className="font-sample" style={{fontFamily:customFontPreview?"JaiCustomFont":googleFontPreviewName?'"'+googleFontPreviewName+'", sans-serif':fontCatalog.find(font=>font.id===editorFont)?.family||"sans-serif"}}>English text · नमस्ते · मराठी अक्षरे</div>{editorFont.startsWith("google:")&&googleFontPreviewName&&<small className="hint">Selected: {googleFontPreviewName} · Script coverage: {googleFontPreviewScript}</small>}<small className="hint">Browse the Google Fonts catalogue and embed the selected TTF/OTF in the PDF on demand. For Hindi and Marathi, choose a bundled Devanagari family or check the selected family's script coverage. Custom fonts can be uploaded from your device. Complex Indic conjunct shaping can vary between PDF readers.</small></section>}
     {active==="editor"&&<section className="visual-editor">
       <div className="editor-toolbar">
        <label>Editing tool<select value={editorMode} onChange={e=>setEditorMode(e.target.value)}><option value="text">Add text</option><option value="image">Add image</option><option value="rectangle">Rectangle</option><option value="ellipse">Circle / ellipse</option><option value="link">Add hyperlink</option><option value="whiteout">Whiteout</option><option value="replace">Cover and replace text</option></select></label>

@@ -14,9 +14,35 @@ const FONT_FILES:Record<string,string>={
  "noto-sans-devanagari":"NotoSansDevanagari.ttf",
  "noto-serif-devanagari":"NotoSerifDevanagari.ttf",
  hind:"Hind-Regular.ttf",mukta:"Mukta-Regular.ttf",tiro:"TiroDevanagariHindi-Regular.ttf",
- baloo:"Baloo2.ttf",roboto:"Roboto.ttf",montserrat:"Montserrat.ttf",lato:"Lato-Regular.ttf"
+ baloo:"Baloo2.ttf",roboto:"Roboto.ttf",montserrat:"Montserrat.ttf",lato:"Lato-Regular.ttf",
+ "anek-devanagari":"AnekDevanagari.ttf",akshar:"Akshar.ttf",khand:"Khand-Regular.ttf",
+ martel:"Martel-Regular.ttf","martel-sans":"MartelSans-Regular.ttf",sarpanch:"Sarpanch-Regular.ttf",
+ sarala:"Sarala-Regular.ttf",sahitya:"Sahitya-Regular.ttf",sumana:"Sumana-Regular.ttf",
+ "rozha-one":"RozhaOne-Regular.ttf","yatra-one":"YatraOne-Regular.ttf",biryani:"Biryani-Regular.ttf",
+ gotu:"Gotu-Regular.ttf",kalam:"Kalam-Regular.ttf",eczar:"Eczar.ttf",arya:"Arya-Regular.ttf"
 };
 const STANDARD_FONTS:Record<string,any>={helvetica:StandardFonts.Helvetica,"times-roman":StandardFonts.TimesRoman,courier:StandardFonts.Courier};
+const googleFontByteCache=new Map<string,Promise<Uint8Array>>();
+async function loadGoogleFontBytes(slug:string):Promise<Uint8Array>{
+ if(!/^[a-z0-9]+$/.test(slug))throw new Error("The selected Google Fonts family is invalid.");
+ const cached=googleFontByteCache.get(slug);if(cached)return cached;
+ const pending=(async()=>{
+  const metadataResponse=await fetch("https://raw.githubusercontent.com/google/fonts/main/ofl/"+slug+"/METADATA.pb");
+  if(!metadataResponse.ok)throw new Error("Could not read this Google Fonts family. Check your internet connection or upload a TTF/OTF file.");
+  const metadata=await metadataResponse.text();
+  const blocks=[...metadata.matchAll(/fonts\s*\{([^}]*)\}/gs)].map(match=>match[1]);
+  const preferred=blocks.find(block=>/style:\s*"normal"/.test(block)&&/weight:\s*400/.test(block))||blocks.find(block=>/style:\s*"normal"/.test(block))||blocks[0];
+  const filename=preferred?.match(/filename:\s*"([^"]+\.(?:ttf|otf))"/i)?.[1];
+  if(!filename)throw new Error("No embeddable TTF/OTF file was found for this font family.");
+  const fontResponse=await fetch("https://raw.githubusercontent.com/google/fonts/main/ofl/"+slug+"/"+encodeURIComponent(filename));
+  if(!fontResponse.ok)throw new Error("The selected font file could not be downloaded. Try another family or upload a local font.");
+  const bytes=new Uint8Array(await fontResponse.arrayBuffer());
+  if(!bytes.byteLength||bytes.byteLength>15*1024*1024)throw new Error("This Google font file is empty or larger than the 15 MB embedding limit.");
+  return bytes;
+ })();
+ googleFontByteCache.set(slug,pending);
+ try{return await pending;}catch(error){googleFontByteCache.delete(slug);throw error;}
+}
 let encryptionConfigured=false;
 function configureEncryption(){if(!encryptionConfigured){configure(pdfLib as any);encryptionConfigured=true;}}
 const bufferGlobal=globalThis as typeof globalThis & {Buffer?:typeof Buffer};
@@ -36,6 +62,8 @@ export async function embedDocumentFont(document:PDFDocument,fontId:string,custo
   catch{throw new Error("This custom font could not be embedded. Use a valid TTF/OTF font with a Unicode character map.");}
  }
  if(STANDARD_FONTS[fontId])return document.embedFont(STANDARD_FONTS[fontId]);
+ document.registerFontkit(fontkit);
+ if(fontId.startsWith("google:"))return document.embedFont(await loadGoogleFontBytes(fontId.slice("google:".length)),{subset:true});
  const file=FONT_FILES[fontId];
  if(!file)throw new Error("Choose a font from the library.");
  document.registerFontkit(fontkit);
@@ -104,7 +132,7 @@ export async function redactPdf(file:File,pageNumber:number,rectangle:{x:number;
  }finally{await source.destroy();}
 }
 
-export async function ocrPdf(file:File,language:string,fontId:string,progress?:Progress):Promise<{pdfBytes:Uint8Array;text:string}>{
+export async function ocrPdf(file:File,language:string,fontId:string,progress?:Progress,customFont?:File|null):Promise<{pdfBytes:Uint8Array;text:string}>{
  const pdfjs=await getPdfJs(),task=pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false});
  const source=await task.promise,output=await PDFDocument.create();
  if(source.numPages>100){await source.destroy();throw new Error("OCR is limited to 100 pages per run. Split larger documents first.");}
@@ -116,7 +144,7 @@ export async function ocrPdf(file:File,language:string,fontId:string,progress?:P
  } as any);
  const pageTexts:string[]=[];
  try{
-  const font=await embedDocumentFont(output,fontId);
+  const font=await embedDocumentFont(output,fontId,customFont);
   for(let number=1;number<=source.numPages;number++){
    progress?.((number-1)/source.numPages,"Rendering page "+number+" of "+source.numPages);
    const sourcePage=await source.getPage(number),scale=1.8,viewport=sourcePage.getViewport({scale});

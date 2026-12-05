@@ -76,3 +76,19 @@ input,select{font-size:16px}
 .progress-bar{height:100%;background:#6b57e4;border-radius:99px;transition:width .2s}
 .warning-hint{color:#996018}
 @media(max-width:650px){.font-library,.redact-editor{padding:10px}.font-sample{font-size:17px}}
+@font-face{font-family:'Anek Devanagari';src:url('/jai/fonts/AnekDevanagari.ttf') format('truetype');font-display:swap}
+@font-face{font-family:Akshar;src:url('/jai/fonts/Akshar.ttf') format('truetype');font-display:swap}
+@font-face{font-family:Khand;src:url('/jai/fonts/Khand-Regular.ttf') format('truetype');font-display:swap}
+@font-face{font-family:Martel;src:url('/jai/fonts/Martel-Regular.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'Martel Sans';src:url('/jai/fonts/MartelSans-Regular.ttf') format('truetype');font-display:swap}
+@font-face{font-family:Sarpanch;src:url('/jai/fonts/Sarpanch-Regular.ttf') format('truetype');font-display:swap}
+@font-face{font-family:Sarala;src:url('/jai/fonts/Sarala-Regular.ttf') format('truetype');font-display:swap}
+@font-face{font-family:Sahitya;src:url('/jai/fonts/Sahitya-Regular.ttf') format('truetype');font-display:swap}
+@font-face{font-family:Sumana;src:url('/jai/fonts/Sumana-Regular.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'Rozha One';src:url('/jai/fonts/RozhaOne-Regular.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'Yatra One';src:url('/jai/fonts/YatraOne-Regular.ttf') format('truetype');font-display:swap}
+@font-face{font-family:Biryani;src:url('/jai/fonts/Biryani-Regular.ttf') format('truetype');font-display:swap}
+@font-face{font-family:Gotu;src:url('/jai/fonts/Gotu-Regular.ttf') format('truetype');font-display:swap}
+@font-face{font-family:Kalam;src:url('/jai/fonts/Kalam-Regular.ttf') format('truetype');font-display:swap}
+@font-face{font-family:Eczar;src:url('/jai/fonts/Eczar.ttf') format('truetype');font-display:swap}
+@font-face{font-family:Arya;src:url('/jai/fonts/Arya-Regular.ttf') format('truetype');font-display:swap}
