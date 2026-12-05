@@ -22,3 +22,5 @@ input,select{font-size:16px}
  .file small{white-space:nowrap}
  footer{padding-bottom:env(safe-area-inset-bottom)}
 }
+
+.hint{display:block;color:#89889a;font-size:11px;line-height:1.55;margin-top:8px}.option-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.option-grid label{margin-top:12px}

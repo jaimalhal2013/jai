@@ -23,6 +23,10 @@ Open http://localhost:3000.
 - Convert JPG/PNG images to PDF
 - Basic PDF re-save / object-stream optimization
 - Export PDF information report
+- Add new text to a PDF page or all pages
+- Add a typed signature and date to a PDF page (not a certificate-based digital signature)
+- Highlight a custom rectangular area on a PDF page
+- Crop page viewports by trimming margins
 
 ## Web deployment
 The project uses Next.js static export (`out/`). Deploy the generated `out/` directory to a static hosting provider such as GitHub Pages, Cloudflare Pages, Netlify, or another static host. No environment variables or application backend are required.
@@ -30,7 +34,7 @@ The project uses Next.js static export (`out/`). Deploy the generated `out/` dir
 ## Privacy and limitations
 PDF operations are client-side. Files are processed in the browser and are not sent to an application server. The service worker caches the app shell and static assets so the interface can reopen offline after an initial online visit; user-selected PDFs and generated downloads are not stored for offline use. Avoid using shared or public devices for sensitive documents, and keep your own backups.
 
-OCR, PDF-to-Word/Excel conversion, password encryption/decryption, and true image recompression are not included. Basic re-saving does not guarantee a smaller file. Some encrypted, malformed, or unusually complex PDFs may not be supported by pdf-lib.
+OCR, PDF-to-Word/Excel conversion, password encryption/decryption, true image recompression, and direct editing of existing PDF text are not included. The text tool adds new text overlays; the signature tool creates a typed visual signature, not a certificate-based digital signature. Basic re-saving does not guarantee a smaller file. Some encrypted, malformed, or unusually complex PDFs may not be supported by pdf-lib.
 
 ## Verification
 GitHub Actions verifies the project with `npm install`, `npm run lint`, and `npm run build`.

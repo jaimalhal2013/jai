@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FileText, Files, Scissors, Zap, RotateCw, Trash2, FilePlus2, WandSparkles, Image as ImageIcon, GripVertical, Check, Search, ShieldCheck, Upload, X, ArrowRight, FolderOpen } from "lucide-react";
+import { FileText, Files, Scissors, Zap, RotateCw, Trash2, FilePlus2, WandSparkles, Image as ImageIcon, GripVertical, Check, Search, ShieldCheck, Upload, X, ArrowRight, FolderOpen, PenLine, Signature, Crop, Highlighter } from "lucide-react";
 import { PDFDocument, StandardFonts, rgb, degrees } from "pdf-lib";
 import JSZip from "jszip";
 
-type ToolId = "merge"|"split"|"compress"|"rotate"|"delete"|"extract"|"watermark"|"page-numbers"|"images"|"reorder"|"metadata"|"flatten"|"info";
+type ToolId = "merge"|"split"|"compress"|"rotate"|"delete"|"extract"|"watermark"|"page-numbers"|"images"|"reorder"|"metadata"|"flatten"|"info"|"edit"|"sign"|"crop"|"annotate";
 type Tool = {id:ToolId;name:string;description:string;category:string;icon:typeof FileText};
 const tools:Tool[]=[
 {id:"merge",name:"Merge PDF",description:"Combine multiple PDFs into one document.",category:"Organize",icon:Files},
@@ -20,7 +20,11 @@ const tools:Tool[]=[
 {id:"reorder",name:"Reorder pages",description:"Arrange pages in a custom sequence.",category:"Organize",icon:GripVertical},
 {id:"metadata",name:"Edit PDF details",description:"Change title, author and subject.",category:"Edit",icon:FileText},
 {id:"flatten",name:"Flatten forms",description:"Flatten interactive PDF form fields.",category:"Edit",icon:Check},
-{id:"info",name:"PDF information",description:"Export page count and document metadata.",category:"Organize",icon:FileText}
+{id:"info",name:"PDF information",description:"Export page count and document metadata.",category:"Organize",icon:FileText},
+{id:"edit",name:"Add text to PDF",description:"Place new text on selected pages.",category:"Edit",icon:PenLine},
+{id:"sign",name:"Sign PDF",description:"Add a typed signature to a page.",category:"Edit",icon:Signature},
+{id:"annotate",name:"Highlight area",description:"Mark an area of a page with a highlight.",category:"Edit",icon:Highlighter},
+{id:"crop",name:"Crop PDF",description:"Trim page margins with a custom crop.",category:"Organize",icon:Crop}
 ];
 const groups=["All tools","Organize","Optimize","Edit","Convert"];
 function parseRanges(value:string,total:number,keepOrder=false):number[]{
@@ -43,7 +47,7 @@ async function download(bytes:Uint8Array,name:string,type="application/pdf"){
 }
 export default function Home(){
  useEffect(()=>{if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").then(async()=>{const registration=await navigator.serviceWorker.ready;const urls=performance.getEntriesByType("resource").map(entry=>entry.name).filter(url=>url.startsWith(window.location.origin+"/_next/static/"));registration.active?.postMessage({type:"CACHE_URLS",urls});}).catch(error=>console.error("Service worker registration failed:",error));}},[]);
- const [active,setActive]=useState<ToolId|"home">("home"),[category,setCategory]=useState("All tools"),[files,setFiles]=useState<File[]>([]),[search,setSearch]=useState(""),[range,setRange]=useState("1-2"),[rotation,setRotation]=useState("90"),[watermark,setWatermark]=useState("Jai PDF Tools"),[title,setTitle]=useState(""),[author,setAuthor]=useState(""),[subject,setSubject]=useState(""),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false);
+ const [active,setActive]=useState<ToolId|"home">("home"),[category,setCategory]=useState("All tools"),[files,setFiles]=useState<File[]>([]),[search,setSearch]=useState(""),[range,setRange]=useState("1-2"),[rotation,setRotation]=useState("90"),[watermark,setWatermark]=useState("Jai PDF Tools"),[title,setTitle]=useState(""),[author,setAuthor]=useState(""),[subject,setSubject]=useState(""),[editText,setEditText]=useState(""),[signature,setSignature]=useState(""),[targetPage,setTargetPage]=useState("1"),[fontSize,setFontSize]=useState("18"),[cropMargin,setCropMargin]=useState("24"),[markX,setMarkX]=useState("50"),[markY,setMarkY]=useState("50"),[markWidth,setMarkWidth]=useState("180"),[markHeight,setMarkHeight]=useState("45"),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false);
  const fileRef=useRef<HTMLInputElement>(null);
  const selected=tools.find(t=>t.id===active);
  const visible=useMemo(()=>tools.filter(t=>(category==="All tools"||t.category===category)&&(`${t.name} ${t.description}`.toLowerCase().includes(search.toLowerCase()))),[category,search]);
@@ -56,6 +60,10 @@ export default function Home(){
    else {const f=files[0];const doc=await PDFDocument.load(await f.arrayBuffer());const count=doc.getPageCount();const name=base(f.name);
     if(active==="info"){const p=doc.getPages()[0];const report=[`File: ${f.name}`,`Size: ${(f.size/1048576).toFixed(2)} MB`,`Pages: ${count}`,`Title: ${doc.getTitle()||""}`,`Author: ${doc.getAuthor()||""}`,`Subject: ${doc.getSubject()||""}`,`First page: ${p.getWidth().toFixed(1)} × ${p.getHeight().toFixed(1)} pt`].join("\n");await download(new TextEncoder().encode(report),name+"-info.txt","text/plain");}
     else if(active==="metadata"){doc.setTitle(title);doc.setAuthor(author);doc.setSubject(subject);doc.setProducer("Jai PDF Tools");doc.setModificationDate(new Date());await download(await doc.save(),name+"-metadata.pdf");}
+    else if(active==="edit"){if(!editText.trim())throw Error("Enter the text you want to add.");const font=await doc.embedFont(StandardFonts.Helvetica);const size=Math.max(6,Math.min(96,Number(fontSize)||18));const pages=targetPage==="all"?doc.getPages():[doc.getPages()[Math.max(0,Math.min(count-1,Number(targetPage)-1))]];pages.forEach(p=>p.drawText(editText,{x:48,y:48,size,font,color:rgb(.12,.12,.16),maxWidth:p.getWidth()-96}));await download(await doc.save(),name+"-edited.pdf");}
+    else if(active==="sign"){if(!signature.trim())throw Error("Enter the signature text.");const font=await doc.embedFont(StandardFonts.TimesRomanItalic);const page=doc.getPages()[Math.max(0,Math.min(count-1,Number(targetPage)-1))];page.drawText(signature,{x:48,y:72,size:28,font,color:rgb(.12,.16,.35)});page.drawText(new Date().toLocaleDateString(),{x:48,y:52,size:9,font:await doc.embedFont(StandardFonts.Helvetica),color:rgb(.4,.4,.45)});await download(await doc.save(),name+"-signed.pdf");}
+    else if(active==="annotate"){const page=doc.getPages()[Math.max(0,Math.min(count-1,Number(targetPage)-1))];page.drawRectangle({x:Number(markX)||0,y:Number(markY)||0,width:Math.max(1,Number(markWidth)||1),height:Math.max(1,Number(markHeight)||1),color:rgb(1,.88,.18),opacity:.32,borderColor:rgb(.9,.68,.05),borderWidth:1});await download(await doc.save(),name+"-annotated.pdf");}
+    else if(active==="crop"){const margin=Math.max(0,Number(cropMargin)||0);doc.getPages().forEach(p=>{const size=p.getSize();const x=Math.min(margin,size.width/3),y=Math.min(margin,size.height/3);p.setCropBox(x,y,Math.max(1,size.width-2*x),Math.max(1,size.height-2*y));});await download(await doc.save(),name+"-cropped.pdf");}
     else if(active==="flatten"){doc.getForm().flatten();await download(await doc.save(),name+"-flattened.pdf");}
     else if(active==="compress"){await download(await doc.save({useObjectStreams:true,addDefaultPage:false}),name+"-optimized.pdf");}
     else if(active==="rotate"){const deg=Number(rotation);doc.getPages().forEach(p=>p.setRotation(degrees((p.getRotation().angle+deg)%360)));await download(await doc.save(),name+"-rotated.pdf");}
@@ -77,6 +85,10 @@ export default function Home(){
     {active==="metadata"&&<><label>Title<input value={title} onChange={e=>setTitle(e.target.value)}/></label><label>Author<input value={author} onChange={e=>setAuthor(e.target.value)}/></label><label>Subject<input value={subject} onChange={e=>setSubject(e.target.value)}/></label></>}
     {active==="rotate"&&<label>Rotation<select value={rotation} onChange={e=>setRotation(e.target.value)}><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label>}
     {active==="watermark"&&<label>Watermark text<input value={watermark} onChange={e=>setWatermark(e.target.value)}/></label>}
+    {active==="edit"&&<><label>Text to add<textarea value={editText} onChange={e=>setEditText(e.target.value)} placeholder="Type the text to place on the PDF"/></label><label>Page number or all pages<input value={targetPage} onChange={e=>setTargetPage(e.target.value)} placeholder="1 or all"/></label><label>Font size<input type="number" min="6" max="96" value={fontSize} onChange={e=>setFontSize(e.target.value)}/></label><small className="hint">New text is placed near the lower-left corner of the selected page.</small></>}
+    {active==="sign"&&<><label>Signature text<input value={signature} onChange={e=>setSignature(e.target.value)} placeholder="Type your name"/></label><label>Place on page<input type="number" min="1" value={targetPage} onChange={e=>setTargetPage(e.target.value)}/></label><small className="hint">Adds a stylized typed signature and today’s date. This is not a certificate-based digital signature.</small></>}
+    {active==="annotate"&&<><label>Page number<input type="number" min="1" value={targetPage} onChange={e=>setTargetPage(e.target.value)}/></label><div className="option-grid"><label>Left (pt)<input type="number" value={markX} onChange={e=>setMarkX(e.target.value)}/></label><label>Bottom (pt)<input type="number" value={markY} onChange={e=>setMarkY(e.target.value)}/></label><label>Width (pt)<input type="number" value={markWidth} onChange={e=>setMarkWidth(e.target.value)}/></label><label>Height (pt)<input type="number" value={markHeight} onChange={e=>setMarkHeight(e.target.value)}/></label></div><small className="hint">Adds a translucent yellow highlight rectangle using PDF point coordinates.</small></>}
+    {active==="crop"&&<label>Crop margin on each edge (points)<input type="number" min="0" value={cropMargin} onChange={e=>setCropMargin(e.target.value)}/></label>}
     <h3>2. Process your PDF</h3><button className="process" disabled={!files.length||busy} onClick={process}>{busy?"Processing...":"Process PDF"} <ArrowRight size={17}/></button>{notice&&<div className="notice">{notice}</div>}<div className="local"><ShieldCheck size={15}/> Secure processing — your files are not uploaded.</div>
    </div></div>}
     <footer>© 2026 Jai PDF Tools · Made for simpler document workflows · Privacy-first</footer>
