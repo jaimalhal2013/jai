@@ -4,9 +4,6 @@ import { useMemo, useRef, useState } from "react";
 import { FileText, Files, Scissors, Zap, RotateCw, Trash2, FilePlus2, WandSparkles, Image as ImageIcon, GripVertical, Check, Search, ShieldCheck, Upload, X, ArrowRight, FolderOpen } from "lucide-react";
 import { PDFDocument, StandardFonts, rgb, degrees } from "pdf-lib";
 import JSZip from "jszip";
-import { Capacitor } from "@capacitor/core";
-import { Directory, Filesystem } from "@capacitor/filesystem";
-import { Share } from "@capacitor/share";
 
 type ToolId = "merge"|"split"|"compress"|"rotate"|"delete"|"extract"|"watermark"|"page-numbers"|"images"|"reorder"|"metadata"|"flatten"|"info";
 type Tool = {id:ToolId;name:string;description:string;category:string;icon:typeof FileText};
@@ -37,13 +34,6 @@ function parseRanges(value:string,total:number,keepOrder=false):number[]{
 }
 const base=(name:string)=>name.replace(/\.pdf$/i,"");
 async function download(bytes:Uint8Array,name:string,type="application/pdf"){
- if(Capacitor.isNativePlatform()){
-  let binary="";const chunkSize=0x8000;
-  for(let i=0;i<bytes.length;i+=chunkSize){const chunk=bytes.subarray(i,i+chunkSize);for(let j=0;j<chunk.length;j++)binary+=String.fromCharCode(chunk[j]);}
-  const saved=await Filesystem.writeFile({path:name,data:btoa(binary),directory:Directory.Cache,recursive:true});
-  await Share.share({title:"Save "+name,text:"Created with Jai PDF Tools",url:saved.uri,dialogTitle:"Save or share your file"});
-  return;
- }
  const url=URL.createObjectURL(new Blob([bytes as BlobPart],{type}));
  const link=document.createElement("a");link.href=url;link.download=name;document.body.appendChild(link);link.click();link.remove();
  window.setTimeout(()=>URL.revokeObjectURL(url),1500);
