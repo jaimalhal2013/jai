@@ -178,7 +178,7 @@ const isSupportedImage=(file:File)=>isPngFile(file)||isJpegFile(file);
 function encodeTiff(canvas:HTMLCanvasElement):Uint8Array{
  const width=canvas.width,height=canvas.height,rgba=canvas.getContext("2d")?.getImageData(0,0,width,height).data;
  if(!rgba)throw Error("Could not read rendered page pixels.");
- const ifdOffset=8,bitsOffset=134,xresOffset=140,yresOffset=148,pixelsOffset=156,pixelBytes=width*height*3;
+ const ifdOffset=8,bitsOffset=146,xresOffset=152,yresOffset=160,pixelsOffset=168,pixelBytes=width*height*3;
  const buffer=new ArrayBuffer(pixelsOffset+pixelBytes),view=new DataView(buffer),bytes=new Uint8Array(buffer);
  bytes[0]=0x49;bytes[1]=0x49;view.setUint16(2,42,true);view.setUint32(4,ifdOffset,true);view.setUint16(ifdOffset,10,true);
  const entries:[number,number,number,number][]=[
