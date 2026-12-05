@@ -2,6 +2,7 @@
 const nextConfig = {
   output: "export",
   trailingSlash: true,
+  basePath: "/jai",
   images: { unoptimized: true },
   poweredByHeader: false
 };

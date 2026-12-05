@@ -1,17 +1,17 @@
 {
-  "id": "/",
+  "id": "/jai/",
   "name": "Jai PDF Tools",
   "short_name": "Jai PDF",
   "description": "Private, browser-based PDF tools by Jai Malhar Pratisthan.",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "/jai/",
+  "scope": "/jai/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#fafafd",
   "theme_color": "#6b57e4",
   "icons": [
     {
-      "src": "/icon.svg",
+      "src": "/jai/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"

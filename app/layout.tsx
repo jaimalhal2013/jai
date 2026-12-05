@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: "Jai PDF Tools — Simple PDF tools, right in your browser",
   description: "Merge, split, optimize, rotate, organize and edit PDF files privately in your browser on desktop and mobile.",
   applicationName: "Jai PDF Tools",
-  manifest: "/manifest.webmanifest",
+  manifest: "/jai/manifest.webmanifest",
   appleWebApp: { capable: true, statusBarStyle: "default", title: "Jai PDF Tools" },
   formatDetection: { telephone: false }
 };

@@ -1,5 +1,7 @@
-const CACHE_NAME = "jai-pdf-tools-v2";
-const APP_SHELL = ["/", "/manifest.webmanifest", "/icon.svg"];
+const CACHE_NAME = "jai-pdf-tools-v3";
+const BASE_PATH = "/jai";
+const HOME_URL = BASE_PATH + "/";
+const APP_SHELL = [HOME_URL, BASE_PATH + "/manifest.webmanifest", BASE_PATH + "/icon.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -27,17 +29,17 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  if (request.mode === "navigate") {
+  if (request.mode === "navigate" && url.pathname.startsWith(BASE_PATH + "/")) {
     event.respondWith(
       fetch(request)
         .then(async (response) => {
-          if (response.ok) {
+          if (response.ok && url.pathname === HOME_URL) {
             const cache = await caches.open(CACHE_NAME);
-            await cache.put("/", response.clone());
+            await cache.put(HOME_URL, response.clone());
           }
           return response;
         })
-        .catch(async () => (await caches.match("/")) || Response.error())
+        .catch(async () => (await caches.match(HOME_URL)) || Response.error())
     );
     return;
   }
@@ -46,9 +48,9 @@ self.addEventListener("fetch", (event) => {
     request.destination === "style" ||
     request.destination === "image" ||
     request.destination === "font" ||
-    url.pathname.startsWith("/_next/static/");
+    url.pathname.startsWith(BASE_PATH + "/_next/static/");
 
-  if (!isAppAsset) return;
+  if (!isAppAsset || !url.pathname.startsWith(BASE_PATH + "/")) return;
 
   event.respondWith(
     caches.match(request).then((cached) => {
@@ -71,7 +73,7 @@ self.addEventListener("message", (event) => {
       event.data.urls
         .filter((value) => typeof value === "string")
         .map((value) => new URL(value, self.location.origin))
-        .filter((url) => url.origin === self.location.origin && url.pathname.startsWith("/_next/static/"))
+        .filter((url) => url.origin === self.location.origin && url.pathname.startsWith(BASE_PATH + "/_next/static/"))
         .map((url) => cache.add(url.href).catch(() => undefined))
     ))
   );
