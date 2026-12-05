@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { FileText, Files, Scissors, Zap, RotateCw, Trash2, FilePlus2, WandSparkles, Image as ImageIcon, GripVertical, Check, Search, ShieldCheck, Upload, X, ArrowRight, FolderOpen } from "lucide-react";
 import { PDFDocument, StandardFonts, rgb, degrees } from "pdf-lib";
 import JSZip from "jszip";
@@ -39,6 +39,7 @@ async function download(bytes:Uint8Array,name:string,type="application/pdf"){
  window.setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
 export default function Home(){
+ useEffect(()=>{if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(error=>console.error("Service worker registration failed:",error));}},[]);
  const [active,setActive]=useState<ToolId|"home">("home"),[category,setCategory]=useState("All tools"),[files,setFiles]=useState<File[]>([]),[search,setSearch]=useState(""),[range,setRange]=useState("1-2"),[rotation,setRotation]=useState("90"),[watermark,setWatermark]=useState("Jai PDF Tools"),[title,setTitle]=useState(""),[author,setAuthor]=useState(""),[subject,setSubject]=useState(""),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false);
  const fileRef=useRef<HTMLInputElement>(null);
  const selected=tools.find(t=>t.id===active);
