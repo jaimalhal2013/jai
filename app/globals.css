@@ -59,3 +59,20 @@ input,select{font-size:16px}
 .form-field small{font-size:10px;color:#9b9aa8;font-weight:400}
 .visual-editor input[type=color]{width:100%;height:40px;padding:3px;border:1px solid #e6e5ed;border-radius:8px;background:white}
 @media(max-width:650px){.visual-editor,.form-editor{padding:10px}.editor-toolbar{grid-template-columns:minmax(0,1fr) 90px}.editor-preview-head{align-items:flex-start;flex-direction:column}.editor-page-wrap{max-height:62vh}}
+
+@font-face{font-family:Roboto;src:url('/jai/fonts/Roboto.ttf') format('truetype');font-display:swap}
+@font-face{font-family:Montserrat;src:url('/jai/fonts/Montserrat.ttf') format('truetype');font-display:swap}
+@font-face{font-family:Lato;src:url('/jai/fonts/Lato-Regular.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'Noto Sans Devanagari';src:url('/jai/fonts/NotoSansDevanagari.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'Noto Serif Devanagari';src:url('/jai/fonts/NotoSerifDevanagari.ttf') format('truetype');font-display:swap}
+@font-face{font-family:Hind;src:url('/jai/fonts/Hind-Regular.ttf') format('truetype');font-display:swap}
+@font-face{font-family:Mukta;src:url('/jai/fonts/Mukta-Regular.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'Tiro Devanagari Hindi';src:url('/jai/fonts/TiroDevanagariHindi-Regular.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'Baloo 2';src:url('/jai/fonts/Baloo2.ttf') format('truetype');font-display:swap}
+.font-library,.redact-editor{margin-top:20px;padding:14px;border:1px solid #ecebf2;border-radius:12px;background:#fff}
+.font-library .section-title{margin:0 0 10px}.font-library .section-title b{font-size:13px}
+.font-sample{padding:12px;border:1px solid #ecebf2;border-radius:8px;margin-top:12px;background:#faf9ff;font-size:20px;line-height:1.8}
+.progress-wrap{height:5px;background:#eceaf6;border-radius:99px;overflow:hidden;margin-top:12px}
+.progress-bar{height:100%;background:#6b57e4;border-radius:99px;transition:width .2s}
+.warning-hint{color:#996018}
+@media(max-width:650px){.font-library,.redact-editor{padding:10px}.font-sample{font-size:17px}}

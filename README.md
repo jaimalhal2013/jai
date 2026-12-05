@@ -44,3 +44,21 @@ OCR, PDF-to-Word/Excel conversion, password encryption/decryption, true image re
 
 ## Verification
 GitHub Actions verifies the project with `npm install`, `npm run lint`, and `npm run build`.
+
+
+## New editing, security and conversion tools
+- Built-in English and Devanagari font set for English, Hindi and Marathi text, plus custom TTF/OTF font upload.
+- AES-256 PDF open-password protection and supported-password removal.
+- Image-based PDF compression with resolution and JPEG quality settings.
+- OCR for English, Hindi and Marathi with a searchable PDF and text export.
+- PDF text extraction to DOCX and XLSX; basic DOCX/XLSX/CSV to PDF conversion.
+- Raster-burned redaction and PKCS#12 (.p12/.pfx) certificate-based PDF signing.
+
+## Important limitations
+- The bundled font library contains 12 curated font choices, not hundreds of thousands of preloaded files. Upload compatible TTF/OTF fonts to use additional families. Devanagari glyph coverage is provided by the included Indian-script fonts; complex conjunct shaping may vary between PDF readers.
+- Compression rasterizes pages and removes selectable text, links, form fields and vector elements. It may not shrink every PDF.
+- PDF-to-Word and PDF-to-Excel extract text into an editable document or page/line worksheet; they do not reproduce complex layouts or reconstruct tables. Word/Excel-to-PDF reflows document text or spreadsheet cells and may omit advanced formatting, charts or images.
+- OCR downloads its runtime and requested language data from public CDNs on first use. Documents stay in the browser. Review recognition accuracy and Hindi/Marathi shaping before relying on the output.
+- Secure redaction rasterizes every page and burns the selected area into the page image. This removes underlying page objects but also flattens all pages, removes selectable text, links, forms and vectors.
+- Password unlock supports AES-256 and older RC4 files; AES-128 and some compressed-object-stream PDFs are not supported by the selected browser library. Unlock only PDFs you are authorized to access.
+- Certificate signing uses a supplied PKCS#12 certificate and its private key in the browser. It creates a cryptographic PDF signature but does not establish a trusted certificate chain or check revocation status. Signing previously signed PDFs may invalidate earlier signatures.
