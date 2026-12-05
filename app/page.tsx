@@ -97,8 +97,7 @@ const builtInFontCatalog=[
  {id:"sumana",name:"Sumana",family:"Sumana, serif",script:"Hindi · Marathi · English"},
  {id:"rozha-one",name:"Rozha One",family:"Rozha One, serif",script:"Hindi · Marathi · English"},
  {id:"yatra-one",name:"Yatra One",family:"Yatra One, serif",script:"Hindi · Marathi · English"},
- {id:"biryani",name:"Biryani",family:"Biryani, sans-serif",script:"Hindi · Marathi · English"},
- {id:"gotu",name:"Gotu",family:"Gotu, sans-serif",script:"Hindi · Marathi · English"},
+ {id:"biryani",name:"Biryani",family:"Biryani, sans-serif",script:"Hindi · Marathi · English"}, {id:"gotu",name:"Gotu",family:"Gotu, sans-serif",script:"Hindi · Marathi · English"},
  {id:"kalam",name:"Kalam",family:"Kalam, cursive",script:"Hindi · Marathi · English"},
  {id:"eczar",name:"Eczar",family:"Eczar, serif",script:"Hindi · Marathi · English"},
  {id:"arya",name:"Arya",family:"Arya, sans-serif",script:"Hindi · Marathi · English"}
@@ -197,8 +196,7 @@ function estimateSkewAngle(source:HTMLCanvasElement):number{
 function encodeTiff(canvas:HTMLCanvasElement):Uint8Array{
  const width=canvas.width,height=canvas.height,rgba=canvas.getContext("2d")?.getImageData(0,0,width,height).data;
  if(!rgba)throw Error("Could not read rendered page pixels.");
- const ifdOffset=8,bitsOffset=146,xresOffset=152,yresOffset=160,pixelsOffset=168,pixelBytes=width*height*3;
- const buffer=new ArrayBuffer(pixelsOffset+pixelBytes),view=new DataView(buffer),bytes=new Uint8Array(buffer);
+ const ifdOffset=8,bitsOffset=146,xresOffset=152,yresOffset=160,pixelsOffset=168,pixelBytes=width*height*3; const buffer=new ArrayBuffer(pixelsOffset+pixelBytes),view=new DataView(buffer),bytes=new Uint8Array(buffer);
  bytes[0]=0x49;bytes[1]=0x49;view.setUint16(2,42,true);view.setUint32(4,ifdOffset,true);view.setUint16(ifdOffset,10,true);
  const entries:[number,number,number,number][]=[
  [256,4,1,width],[257,4,1,height],[258,3,3,bitsOffset],[259,3,1,1],[262,3,1,2],
@@ -220,9 +218,32 @@ async function download(bytes:Uint8Array,name:string,type="application/pdf"){
  const link=document.createElement("a");link.href=url;link.download=name;document.body.appendChild(link);link.click();link.remove();
  window.setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
+function SignaturePad({onChange}:{onChange:(value:string)=>void}){
+ const canvasRef=useRef<HTMLCanvasElement>(null);
+ const drawingRef=useRef(false);
+ function point(event:React.PointerEvent<HTMLCanvasElement>){
+  const canvas=canvasRef.current;if(!canvas)return null;
+  const rect=canvas.getBoundingClientRect();
+  return{x:(event.clientX-rect.left)*canvas.width/rect.width,y:(event.clientY-rect.top)*canvas.height/rect.height};
+ }
+ function start(event:React.PointerEvent<HTMLCanvasElement>){
+  const canvas=canvasRef.current,ctx=canvas?.getContext("2d"),p=point(event);if(!canvas||!ctx||!p)return;
+  drawingRef.current=true;canvas.setPointerCapture(event.pointerId);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineCap="round";ctx.lineJoin="round";ctx.lineWidth=3;ctx.strokeStyle="#18243a";
+ }
+ function move(event:React.PointerEvent<HTMLCanvasElement>){
+  if(!drawingRef.current)return;const ctx=canvasRef.current?.getContext("2d"),p=point(event);if(!ctx||!p)return;
+  ctx.lineTo(p.x,p.y);ctx.stroke();
+ }
+ function finish(){
+  const canvas=canvasRef.current;if(!canvas||!drawingRef.current)return;drawingRef.current=false;onChange(canvas.toDataURL("image/png"));
+ }
+ function clear(){const canvas=canvasRef.current;if(!canvas)return;canvas.getContext("2d")?.clearRect(0,0,canvas.width,canvas.height);onChange("");}
+ return <div className="signature-pad"><div className="signature-pad-head"><b>Draw your signature</b><button type="button" className="secondary-action" onClick={clear}>Clear</button></div><canvas ref={canvasRef} width={720} height={180} aria-label="Draw signature here" onPointerDown={start} onPointerMove={move} onPointerUp={finish} onPointerCancel={finish}/><small>Use your mouse, finger or stylus. Your signature stays in this browser.</small></div>;
+}
+
 export default function Home(){
  useEffect(()=>{if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").then(async()=>{const registration=await navigator.serviceWorker.ready;const urls=performance.getEntriesByType("resource").map(entry=>entry.name).filter(url=>url.startsWith(window.location.origin+"/_next/static/"));registration.active?.postMessage({type:"CACHE_URLS",urls});}).catch(error=>console.error("Service worker registration failed:",error));}},[]);
- const [active,setActive]=useState<ToolId|"home">("home"),[category,setCategory]=useState("All tools"),[files,setFiles]=useState<File[]>([]),[search,setSearch]=useState(""),[range,setRange]=useState("1-2"),[rotation,setRotation]=useState("90"),[watermark,setWatermark]=useState("Jai PDF Tools"),[title,setTitle]=useState(""),[author,setAuthor]=useState(""),[subject,setSubject]=useState(""),[editText,setEditText]=useState(""),[signature,setSignature]=useState(""),[targetPage,setTargetPage]=useState("1"),[fontSize,setFontSize]=useState("18"),[cropMargin,setCropMargin]=useState("24"),[markX,setMarkX]=useState("50"),[markY,setMarkY]=useState("50"),[markWidth,setMarkWidth]=useState("180"),[markHeight,setMarkHeight]=useState("48"),[organizedPages,setOrganizedPages]=useState<OrganizedPage[]>([]),[pageHistory,setPageHistory]=useState<OrganizedPage[][]>([]),[dragPageId,setDragPageId]=useState<string|null>(null),[organizeLoading,setOrganizeLoading]=useState(false),[jpgScale,setJpgScale]=useState("1.5"),[editorPage,setEditorPage]=useState(1),[editorPageCount,setEditorPageCount]=useState(0),[editorPreview,setEditorPreview]=useState(""),[editorPlacement,setEditorPlacement]=useState<{x:number;y:number}|null>(null),[editorPreviewLoading,setEditorPreviewLoading]=useState(false),[editorMode,setEditorMode]=useState("text"),[editorZoom,setEditorZoom]=useState(1),[editorText,setEditorText]=useState(""),[editorFontSize,setEditorFontSize]=useState("18"),[editorImage,setEditorImage]=useState<File|null>(null),[editorColor,setEditorColor]=useState("#fff176"),[editorWidth,setEditorWidth]=useState("160"),[editorHeight,setEditorHeight]=useState("48"),[editorLink,setEditorLink]=useState("https://"),[formFields,setFormFields]=useState<FormFieldState[]>([]),[formLoading,setFormLoading]=useState(false),[editorFont,setEditorFont]=useState("noto-sans-devanagari"),[fontSearch,setFontSearch]=useState(""),[googleFontPreviewName,setGoogleFontPreviewName]=useState(""),[googleFontPreviewScript,setGoogleFontPreviewScript]=useState(""),[customFontFile,setCustomFontFile]=useState<File|null>(null),[customFontPreview,setCustomFontPreview]=useState(false),[compressScale,setCompressScale]=useState("1"),[compressQuality,setCompressQuality]=useState("0.62"),[password,setPassword]=useState(""),[passwordConfirm,setPasswordConfirm]=useState(""),[ocrLanguage,setOcrLanguage]=useState("eng+hin+mar"),[certificateFile,setCertificateFile]=useState<File|null>(null),[certificatePassphrase,setCertificatePassphrase]=useState(""),[signerName,setSignerName]=useState(""),[signReason,setSignReason]=useState(""),[processProgress,setProcessProgress]=useState(0),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false),[splitMaxMb,setSplitMaxMb]=useState("10"),[splitPhrase,setSplitPhrase]=useState("Chapter"),[batesPrefix,setBatesPrefix]=useState("JAI"),[batesStart,setBatesStart]=useState("1"),[bookmarkLines,setBookmarkLines]=useState("1|Introduction\n2|Details"),[formFieldType,setFormFieldType]=useState("text"),[formFieldOptions,setFormFieldOptions]=useState("Option 1, Option 2, Option 3"),[htmlSource,setHtmlSource]=useState("<h1>Hello from Jai</h1>\\n<p>Create a PDF from your HTML content.</p>"),[resizePreset,setResizePreset]=useState("a4"),[resizeWidth,setResizeWidth]=useState("595.28"),[resizeHeight,setResizeHeight]=useState("841.89"),[headerText,setHeaderText]=useState(""),[footerText,setFooterText]=useState(""),[headerFontSize,setHeaderFontSize]=useState("9");
+ const [active,setActive]=useState<ToolId|"home">("home"),[category,setCategory]=useState("All tools"),[files,setFiles]=useState<File[]>([]),[search,setSearch]=useState(""),[range,setRange]=useState("1-2"),[rotation,setRotation]=useState("90"),[watermark,setWatermark]=useState("Jai PDF Tools"),[title,setTitle]=useState(""),[author,setAuthor]=useState(""),[subject,setSubject]=useState(""),[editText,setEditText]=useState(""),[signature,setSignature]=useState(""),[targetPage,setTargetPage]=useState("1"),[fontSize,setFontSize]=useState("18"),[cropMargin,setCropMargin]=useState("24"),[markX,setMarkX]=useState("50"),[markY,setMarkY]=useState("50"),[markWidth,setMarkWidth]=useState("180"),[markHeight,setMarkHeight]=useState("48"),[organizedPages,setOrganizedPages]=useState<OrganizedPage[]>([]),[pageHistory,setPageHistory]=useState<OrganizedPage[][]>([]),[dragPageId,setDragPageId]=useState<string|null>(null),[organizeLoading,setOrganizeLoading]=useState(false),[jpgScale,setJpgScale]=useState("1.5"),[editorPage,setEditorPage]=useState(1),[editorPageCount,setEditorPageCount]=useState(0),[editorPreview,setEditorPreview]=useState(""),[editorPlacement,setEditorPlacement]=useState<{x:number;y:number}|null>(null),[editorPreviewLoading,setEditorPreviewLoading]=useState(false),[editorMode,setEditorMode]=useState("text"),[editorZoom,setEditorZoom]=useState(1),[editorText,setEditorText]=useState(""),[signatureImage,setSignatureImage]=useState(""),[editorFontSize,setEditorFontSize]=useState("18"),[editorImage,setEditorImage]=useState<File|null>(null),[editorColor,setEditorColor]=useState("#fff176"),[editorWidth,setEditorWidth]=useState("160"),[editorHeight,setEditorHeight]=useState("48"),[editorLink,setEditorLink]=useState("https://"),[formFields,setFormFields]=useState<FormFieldState[]>([]),[formLoading,setFormLoading]=useState(false),[editorFont,setEditorFont]=useState("noto-sans-devanagari"),[fontSearch,setFontSearch]=useState(""),[googleFontPreviewName,setGoogleFontPreviewName]=useState(""),[googleFontPreviewScript,setGoogleFontPreviewScript]=useState(""),[customFontFile,setCustomFontFile]=useState<File|null>(null),[customFontPreview,setCustomFontPreview]=useState(false),[compressScale,setCompressScale]=useState("1"),[compressQuality,setCompressQuality]=useState("0.62"),[password,setPassword]=useState(""),[passwordConfirm,setPasswordConfirm]=useState(""),[ocrLanguage,setOcrLanguage]=useState("eng+hin+mar"),[certificateFile,setCertificateFile]=useState<File|null>(null),[certificatePassphrase,setCertificatePassphrase]=useState(""),[signerName,setSignerName]=useState(""),[signReason,setSignReason]=useState(""),[processProgress,setProcessProgress]=useState(0),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false),[splitMaxMb,setSplitMaxMb]=useState("10"),[splitPhrase,setSplitPhrase]=useState("Chapter"),[batesPrefix,setBatesPrefix]=useState("JAI"),[batesStart,setBatesStart]=useState("1"),[bookmarkLines,setBookmarkLines]=useState("1|Introduction\n2|Details"),[formFieldType,setFormFieldType]=useState("text"),[formFieldOptions,setFormFieldOptions]=useState("Option 1, Option 2, Option 3"),[htmlSource,setHtmlSource]=useState("<h1>Hello from Jai</h1>\\n<p>Create a PDF from your HTML content.</p>"),[resizePreset,setResizePreset]=useState("a4"),[resizeWidth,setResizeWidth]=useState("595.28"),[resizeHeight,setResizeHeight]=useState("841.89"),[headerText,setHeaderText]=useState(""),[footerText,setFooterText]=useState(""),[headerFontSize,setHeaderFontSize]=useState("9");
  const fileRef=useRef<HTMLInputElement>(null);
  const imageRef=useRef<HTMLInputElement>(null);
  const certificateRef=useRef<HTMLInputElement>(null);
@@ -297,8 +318,7 @@ export default function Home(){
   setNotice("");
   if(active==="organize"){setOrganizedPages([]);setPageHistory([]);setOrganizeLoading(true);try{const previews=await createOrganizerPages(chosen[0]);setOrganizedPages(previews);}catch(e){setNotice(e instanceof Error?e.message:"Could not preview this PDF.");}finally{setOrganizeLoading(false);}}
   if(active==="fill"){
-   setFormLoading(true);setFormFields([]);
-   try{
+   setFormLoading(true);setFormFields([]);   try{
     const doc=await PDFDocument.load(await chosen[0].arrayBuffer());
     const fields=doc.getForm().getFields().map((field:any)=>{
      const type=field.constructor.name;let value="";let options:string[]=[];
@@ -397,8 +417,7 @@ export default function Home(){
     await download(await advanced.signPdfWithCertificate(files[0],certificateFile,certificatePassphrase,signerName,signReason),base(files[0].name)+"-digitally-signed.pdf");
     setNotice("Digitally signed PDF downloaded. Use a trusted PDF signature validator to check the certificate chain and revocation status.");
    }
-   else if(active==="fill"){
-    const doc=await PDFDocument.load(await files[0].arrayBuffer());const form=doc.getForm();
+   else if(active==="fill"){    const doc=await PDFDocument.load(await files[0].arrayBuffer());const form=doc.getForm();
     for(const item of formFields){
      const field:any=form.getField(item.name);
      if(item.type==="PDFTextField")field.setText(item.value);
@@ -416,7 +435,7 @@ export default function Home(){
     const x=Math.max(0,Math.min(editorPlacement.x,pageWidth-objectWidth));
     const y=Math.max(0,Math.min(editorPlacement.y,pageHeight-objectHeight));
     const advanced=await import("../lib/advanced-pdf");const font=await advanced.embedDocumentFont(doc,editorFont,customFontFile);const size=Math.max(6,Math.min(96,Number(editorFontSize)||18));
-    if(editorMode==="text"||editorMode==="sign"){if(!editorText.trim())throw Error(editorMode==="sign"?"Enter the signature text.":"Enter the text to add.");const activeFont=editorMode==="sign"?await doc.embedFont(StandardFonts.TimesRomanItalic):font;page.drawText(editorText,{x,y,size:editorMode==="sign"?size*1.25:size,font:activeFont,color:rgb(.08,.08,.1),maxWidth:pageWidth-x});}
+    if(editorMode==="sign"&&signatureImage){const image=await doc.embedPng(signatureImage);const drawWidth=objectWidth;const drawHeight=Math.min(objectHeight,drawWidth*image.height/image.width);page.drawImage(image,{x,y,width:drawWidth,height:drawHeight});}else if(editorMode==="text"||editorMode==="sign"){if(!editorText.trim())throw Error(editorMode==="sign"?"Draw a signature or enter signature text.":"Enter the text to add.");const activeFont=editorMode==="sign"?await doc.embedFont(StandardFonts.TimesRomanItalic):font;page.drawText(editorText,{x,y,size:editorMode==="sign"?size*1.25:size,font:activeFont,color:rgb(.08,.08,.1),maxWidth:pageWidth-x});}
     else if(editorMode==="image"){
      if(!editorImage)throw Error("Choose a JPG or PNG image first.");
      const bytes=await editorImage.arrayBuffer();const image=isPngFile(editorImage)?await doc.embedPng(bytes):await doc.embedJpg(bytes);
@@ -497,8 +516,7 @@ if(!organizedPages.length)throw Error("Add a PDF and keep at least one page.");c
    else if(active==="remove-annotations"){
     doc.getPages().forEach(p=>p.node.delete(PDFName.of("Annots")));await download(await doc.save(),name+"-without-annotations.pdf");
    }
-   else if(active==="bookmarks"){
-    const entries=bookmarkLines.split("\n").map(line=>{const parts=line.split("|");return{page:Number(parts[0]?.trim()),title:parts.slice(1).join("|").trim()};}).filter(item=>item.title);
+   else if(active==="bookmarks"){    const entries=bookmarkLines.split("\n").map(line=>{const parts=line.split("|");return{page:Number(parts[0]?.trim()),title:parts.slice(1).join("|").trim()};}).filter(item=>item.title);
     if(!entries.length)throw Error("Add at least one bookmark as page number | title.");
     for(const item of entries){if(!Number.isInteger(item.page)||item.page<1||item.page>count)throw Error("Bookmark page numbers must be between 1 and "+count+".");}
     const outline=doc.context.obj({Type:PDFName.of("Outlines"),Count:entries.length});const outlineRef=doc.context.register(outline);const refs=entries.map(()=>doc.context.nextRef());
@@ -576,7 +594,7 @@ if(!organizedPages.length)throw Error("Add a PDF and keep at least one page.");c
       <div className="editor-preview-head"><b>{editorMode==="text"?"Click the page to add text":editorMode==="sign"?"Click the page to place your signature":editorMode==="image"?"Choose an image and click the page":editorMode==="form"?"Click the page to place a fillable field":editorMode==="link"?"Click the page to place a clickable link":"Click the page to choose the placement of your "+editorMode}</b><small>{editorPageCount?("Page "+editorPage+" of "+editorPageCount):"Load a PDF to start"}</small></div>
       {editorPreviewLoading?<div className="organizer-loading">Rendering page preview…</div>:editorPreview?<div className="editor-page-wrap"><img src={editorPreview} alt="PDF page preview — click to select placement" onClick={placeEditorObject}/>{editorPlacement&&<span className="editor-coord">Placement: {Math.round(editorPlacement.x)} × {Math.round(editorPlacement.y)} pt</span>}</div>:<div className="organizer-loading">Choose a PDF file to display a page preview.</div>}
       <div className="option-grid">
-       {["text","replace","sign"].includes(editorMode)&&<label>{editorMode==="replace"?"Replacement text":editorMode==="sign"?"Signature text":"Text to add"}<input value={editorText} onChange={e=>setEditorText(e.target.value)} placeholder="Type your text"/></label>}
+       {editorMode==="sign"&&<SignaturePad onChange={setSignatureImage}/ >}{["text","replace","sign"].includes(editorMode)&&<label>{editorMode==="replace"?"Replacement text":editorMode==="sign"?"Optional typed signature":"Text to add"}<input value={editorText} onChange={e=>setEditorText(e.target.value)} placeholder="Type your text"/></label>}
        {["text","replace","sign"].includes(editorMode)&&<label>Font size<input type="number" min="6" max="96" value={editorFontSize} onChange={e=>setEditorFontSize(e.target.value)}/></label>}
        {editorMode==="image"&&<div className="editor-image-field"><label>Image file</label><button type="button" className="secondary-action" onClick={()=>imageRef.current?.click()}>{editorImage?editorImage.name:"Choose JPG or PNG"}</button><input ref={imageRef} hidden type="file" accept="image/png,image/jpeg" onChange={e=>setEditorImage(e.target.files?.[0]||null)}/></div>}
        {["rectangle","ellipse","underline","strikeout"].includes(editorMode)&&<label>Color<input type="color" value={editorColor} onChange={e=>setEditorColor(e.target.value)}/></label>}
