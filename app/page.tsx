@@ -407,7 +407,7 @@ if(!organizedPages.length)throw Error("Add a PDF and keep at least one page.");c
       </section>
       <section className="popular-section">
        <div className="catalog-heading"><div><span className="catalog-kicker">GET STARTED</span><h2>Most popular PDF tools</h2><p>Quick access to the tools people use most</p></div><button className="text-link" onClick={()=>{setCategory("All tools");setSearch("");}}>View all tools <ArrowRight size={15}/></button></div>
-       <div className="popular-grid">{["editor","compress","merge","split","organize","sign","pdf-to-word","ocr"].map(id=>{const t=tools.find(item=>item.id===id);if(!t)return null;const Icon=t.icon;return <button className="popular-tool" key={id} onClick={()=>open(t.id)}><span className="popular-icon"><Icon size={21}/></span><span className="popular-copy"><b>{t.name}</b><small>{t.description}</small></span><ArrowRight className="popular-arrow" size={16}/></button>})}</div>
+       <div className="popular-grid">{tools.filter(t=>["editor","compress","merge","split","organize","sign","pdf-to-word","ocr"].includes(t.id)).map(t=>{const Icon=t.icon;return <button className="popular-tool" key={t.id} onClick={()=>open(t.id)}><span className="popular-icon"><Icon size={21}/></span><span className="popular-copy"><b>{t.name}</b><small>{t.description}</small></span><ArrowRight className="popular-arrow" size={16}/></button>})}</div>
       </section>
       <section className="catalog-section">
        <div className="catalog-heading"><div><span className="catalog-kicker">EXPLORE THE WORKSPACE</span><h2>All PDF tools</h2><p>Choose a task or search for exactly what you need</p></div><span className="tool-count">{visible.length} tools</span></div>

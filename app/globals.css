@@ -221,3 +221,13 @@ aside button:hover,aside button.selected{background:#eaf4fb;color:#176fae}
 .home-layout footer{max-width:1080px;margin:0 auto}
 @media(max-width:900px){.home-layout .popular-grid,.home-layout .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.home-layout .landing-hero{min-height:300px;padding:68px 18px 48px}.home-layout .landing-copy h1{font-size:32px}.home-layout .landing-copy>p{font-size:17px}.home-layout .landing-actions{margin-top:65px}.home-layout .popular-section{padding:34px 14px 25px}.home-layout .popular-grid,.home-layout .grid{grid-template-columns:1fr}.home-layout .catalog-section{padding:25px 14px}.home-layout .catalog-group{margin:22px 0}.home-layout .tool{min-height:78px}.home-layout .banner{margin:12px 14px 24px}}
+
+/* Match the continuous warm Sejda-style tool catalogue while keeping the hero white. */
+.home-layout .main{background:#f7eee6}
+.home-layout .sejda-home{background:#f7eee6}
+.home-layout .landing-hero{background:#fff}
+.home-layout .popular-section{background:#f3e6d9}
+.home-layout .popular-section:before{background:#f3e6d9}
+.home-layout .catalog-section{background:#f7eee6}
+.home-layout .catalog-group>h3{color:#299f7b}
+.home-layout .tool:hover{border-color:#d9bfa8;box-shadow:0 5px 14px #75563c14}
