@@ -23,7 +23,7 @@ Open http://localhost:3000.
 - Convert JPG/PNG images to PDF
 - Basic PDF re-save / object-stream optimization
 - Export PDF information report
-- Visual page organizer with thumbnails, drag-to-reorder, rotate, delete and undo
+- Visual page organizer with thumbnails, drag-to-reorder, rotate, duplicate, delete and undo
 - PDF-to-JPG export with adjustable render resolution (ZIP download)
 - PDF-to-PNG export with adjustable render resolution (ZIP download)
 - Grayscale PDF and horizontal flip tools (rasterized page output)
