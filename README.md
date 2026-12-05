@@ -35,6 +35,13 @@ Open http://localhost:3000.
 - Highlight a custom rectangular area on a PDF page
 - Crop page viewports by trimming margins
 
+## Advanced document tools
+
+- Split by text: starts a new output PDF when a selected phrase appears in page text. Scanned pages need OCR first.
+- Split by size: creates page-preserving PDF parts with an approximate maximum size target; a single page can exceed the target.
+- Bates numbering: stamps sequential identifiers in the bottom-right of each page.
+- Remove annotations: removes page annotation dictionaries, including comments and links.
+
 ## New page-layout and image tools
 
 - PDF-to-PNG exports each page as a lossless PNG in a ZIP archive.
