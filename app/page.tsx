@@ -4,6 +4,9 @@ import { useMemo, useRef, useState } from "react";
 import { FileText, Files, Scissors, Zap, RotateCw, Trash2, FilePlus2, WandSparkles, Image as ImageIcon, GripVertical, Check, Search, ShieldCheck, Upload, X, ArrowRight, FolderOpen } from "lucide-react";
 import { PDFDocument, StandardFonts, rgb, degrees } from "pdf-lib";
 import JSZip from "jszip";
+import { Capacitor } from "@capacitor/core";
+import { Directory, Filesystem } from "@capacitor/filesystem";
+import { Share } from "@capacitor/share";
 
 type ToolId = "merge"|"split"|"compress"|"rotate"|"delete"|"extract"|"watermark"|"page-numbers"|"images"|"reorder"|"metadata"|"flatten"|"info";
 type Tool = {id:ToolId;name:string;description:string;category:string;icon:typeof FileText};
@@ -33,7 +36,18 @@ function parseRanges(value:string,total:number,keepOrder=false):number[]{
  return keepOrder?result:result.sort((a,b)=>a-b);
 }
 const base=(name:string)=>name.replace(/\.pdf$/i,"");
-function download(bytes:Uint8Array,name:string,type="application/pdf"){const url=URL.createObjectURL(new Blob([bytes as BlobPart],{type}));const a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
+async function download(bytes:Uint8Array,name:string,type="application/pdf"){
+ if(Capacitor.isNativePlatform()){
+  let binary="";const chunkSize=0x8000;
+  for(let i=0;i<bytes.length;i+=chunkSize)binary+=String.fromCharCode(...bytes.subarray(i,i+chunkSize));
+  const saved=await Filesystem.writeFile({path:name,data:btoa(binary),directory:Directory.Cache,recursive:true});
+  await Share.share({title:"Save "+name,text:"Created with Jai PDF Tools",url:saved.uri,dialogTitle:"Save or share your file"});
+  return;
+ }
+ const url=URL.createObjectURL(new Blob([bytes as BlobPart],{type}));
+ const link=document.createElement("a");link.href=url;link.download=name;document.body.appendChild(link);link.click();link.remove();
+ window.setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
 export default function Home(){
  const [active,setActive]=useState<ToolId|"home">("home"),[category,setCategory]=useState("All tools"),[files,setFiles]=useState<File[]>([]),[search,setSearch]=useState(""),[range,setRange]=useState("1-2"),[rotation,setRotation]=useState("90"),[watermark,setWatermark]=useState("Jai PDF Tools"),[title,setTitle]=useState(""),[author,setAuthor]=useState(""),[subject,setSubject]=useState(""),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false);
  const fileRef=useRef<HTMLInputElement>(null);
@@ -43,17 +57,17 @@ export default function Home(){
  async function process(){
   if(!files.length)return;setBusy(true);setNotice("");
   try{
-   if(active==="images"){const doc=await PDFDocument.create();for(const f of files){const b=await f.arrayBuffer();const im=f.type==="image/png"?await doc.embedPng(b):await doc.embedJpg(b);const p=doc.addPage([im.width,im.height]);p.drawImage(im,{x:0,y:0,width:im.width,height:im.height});}download(await doc.save(),"images-to-pdf.pdf");}
-   else if(active==="merge"){const out=await PDFDocument.create();for(const f of files){const src=await PDFDocument.load(await f.arrayBuffer());(await out.copyPages(src,src.getPageIndices())).forEach(p=>out.addPage(p));}download(await out.save(),"merged.pdf");}
+   if(active==="images"){const doc=await PDFDocument.create();for(const f of files){const b=await f.arrayBuffer();const im=f.type==="image/png"?await doc.embedPng(b):await doc.embedJpg(b);const p=doc.addPage([im.width,im.height]);p.drawImage(im,{x:0,y:0,width:im.width,height:im.height});}await download(await doc.save(),"images-to-pdf.pdf");}
+   else if(active==="merge"){const out=await PDFDocument.create();for(const f of files){const src=await PDFDocument.load(await f.arrayBuffer());(await out.copyPages(src,src.getPageIndices())).forEach(p=>out.addPage(p));}await download(await out.save(),"merged.pdf");}
    else {const f=files[0];const doc=await PDFDocument.load(await f.arrayBuffer());const count=doc.getPageCount();const name=base(f.name);
-    if(active==="info"){const p=doc.getPages()[0];const report=[`File: ${f.name}`,`Size: ${(f.size/1048576).toFixed(2)} MB`,`Pages: ${count}`,`Title: ${doc.getTitle()||""}`,`Author: ${doc.getAuthor()||""}`,`Subject: ${doc.getSubject()||""}`,`First page: ${p.getWidth().toFixed(1)} × ${p.getHeight().toFixed(1)} pt`].join("\n");download(new TextEncoder().encode(report),name+"-info.txt","text/plain");}
-    else if(active==="metadata"){doc.setTitle(title);doc.setAuthor(author);doc.setSubject(subject);doc.setProducer("Jai PDF Tools");doc.setModificationDate(new Date());download(await doc.save(),name+"-metadata.pdf");}
-    else if(active==="flatten"){doc.getForm().flatten();download(await doc.save(),name+"-flattened.pdf");}
+    if(active==="info"){const p=doc.getPages()[0];const report=[`File: ${f.name}`,`Size: ${(f.size/1048576).toFixed(2)} MB`,`Pages: ${count}`,`Title: ${doc.getTitle()||""}`,`Author: ${doc.getAuthor()||""}`,`Subject: ${doc.getSubject()||""}`,`First page: ${p.getWidth().toFixed(1)} × ${p.getHeight().toFixed(1)} pt`].join("\n");await download(new TextEncoder().encode(report),name+"-info.txt","text/plain");}
+    else if(active==="metadata"){doc.setTitle(title);doc.setAuthor(author);doc.setSubject(subject);doc.setProducer("Jai PDF Tools");doc.setModificationDate(new Date());await download(await doc.save(),name+"-metadata.pdf");}
+    else if(active==="flatten"){doc.getForm().flatten();await download(await doc.save(),name+"-flattened.pdf");}
     else if(active==="compress"){download(await doc.save({useObjectStreams:true,addDefaultPage:false}),name+"-optimized.pdf");}
-    else if(active==="rotate"){const deg=Number(rotation);doc.getPages().forEach(p=>p.setRotation(degrees((p.getRotation().angle+deg)%360)));download(await doc.save(),name+"-rotated.pdf");}
-    else if(active==="split"){const groups=range.split(",").map(s=>parseRanges(s,count)).filter(a=>a.length);if(!groups.length)throw Error("Enter page ranges such as 1-3,4-6.");const zip=new JSZip();for(let i=0;i<groups.length;i++){const part=await PDFDocument.create();(await part.copyPages(doc,groups[i])).forEach(p=>part.addPage(p));zip.file(`${name}-part-${i+1}.pdf`,await part.save());}const blob=await zip.generateAsync({type:"uint8array"});download(blob,name+"-split.zip","application/zip");}
-    else if(active==="delete"||active==="extract"||active==="reorder"){const chosen=parseRanges(range,count,active==="reorder");if(active==="reorder"&&(chosen.length!==count||new Set(chosen).size!==count))throw Error(`Enter every page exactly once in the desired order (1-${count}).`);const indices=active==="delete"?doc.getPageIndices().filter(i=>!chosen.includes(i)):chosen;if(!indices.length)throw Error("You cannot remove every page.");const out=await PDFDocument.create();(await out.copyPages(doc,indices)).forEach(p=>out.addPage(p));download(await out.save(),name+`-${active}.pdf`);}
-    else if(active==="watermark"||active==="page-numbers"){const font=await doc.embedFont(StandardFonts.Helvetica);doc.getPages().forEach((p,i)=>{const {width,height}=p.getSize();if(active==="watermark")p.drawText(watermark,{x:width*.18,y:height*.48,size:30,font,color:rgb(.55,.58,.64),opacity:.24,rotate:degrees(-28)});else p.drawText(`${i+1} / ${count}`,{x:width/2-18,y:24,size:10,font,color:rgb(.35,.38,.43)});});download(await doc.save(),name+`-${active}.pdf`);}
+    else if(active==="rotate"){const deg=Number(rotation);doc.getPages().forEach(p=>p.setRotation(degrees((p.getRotation().angle+deg)%360)));await download(await doc.save(),name+"-rotated.pdf");}
+    else if(active==="split"){const groups=range.split(",").map(s=>parseRanges(s,count)).filter(a=>a.length);if(!groups.length)throw Error("Enter page ranges such as 1-3,4-6.");const zip=new JSZip();for(let i=0;i<groups.length;i++){const part=await PDFDocument.create();(await part.copyPages(doc,groups[i])).forEach(p=>part.addPage(p));zip.file(`${name}-part-${i+1}.pdf`,await part.save());}const blob=await zip.generateAsync({type:"uint8array"});await download(blob,name+"-split.zip","application/zip");}
+    else if(active==="delete"||active==="extract"||active==="reorder"){const chosen=parseRanges(range,count,active==="reorder");if(active==="reorder"&&(chosen.length!==count||new Set(chosen).size!==count))throw Error(`Enter every page exactly once in the desired order (1-${count}).`);const indices=active==="delete"?doc.getPageIndices().filter(i=>!chosen.includes(i)):chosen;if(!indices.length)throw Error("You cannot remove every page.");const out=await PDFDocument.create();(await out.copyPages(doc,indices)).forEach(p=>out.addPage(p));await download(await out.save(),name+`-${active}.pdf`);}
+    else if(active==="watermark"||active==="page-numbers"){const font=await doc.embedFont(StandardFonts.Helvetica);doc.getPages().forEach((p,i)=>{const {width,height}=p.getSize();if(active==="watermark")p.drawText(watermark,{x:width*.18,y:height*.48,size:30,font,color:rgb(.55,.58,.64),opacity:.24,rotate:degrees(-28)});else p.drawText(`${i+1} / ${count}`,{x:width/2-18,y:24,size:10,font,color:rgb(.35,.38,.43)});});await download(await doc.save(),name+`-${active}.pdf`);}
    }
    setNotice("Done — your processed file has been downloaded.");
   }catch(e){setNotice(e instanceof Error?e.message:"Could not process this file. It may be encrypted or malformed.");}finally{setBusy(false);}
