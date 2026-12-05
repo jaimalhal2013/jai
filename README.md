@@ -52,6 +52,12 @@ Open http://localhost:3000.
 - Header and footer: stamps custom text and `{page}` / `{pages}` placeholders.
 - Rename PDF: suggests a filename from metadata or first-page text without changing the source document.
 
+
+- Deskew PDF: estimates small page skew angles from text-line projections and rotates rendered pages to correct them. Output is rasterized; review pages with large photographs or complex graphics.
+- Repair PDF: uses PDF.js recovery parsing to rebuild readable pages into a fresh PDF. Pages are rasterized, and pages the parser cannot render cannot be recovered.
+- HTML to PDF: renders sanitized HTML markup and inline CSS to A4 PDF in the browser. Scripts, embedded frames, and external linked resources are removed or not loaded.
+- PDF to TIFF: exports each page as an uncompressed RGB TIFF image at 144 DPI inside a ZIP archive.
+
 ## New page-layout and image tools
 
 - PDF-to-PNG exports each page as a lossless PNG in a ZIP archive.
