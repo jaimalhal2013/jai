@@ -63,3 +63,16 @@ self.addEventListener("fetch", (event) => {
     })
   );
 });
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type !== "CACHE_URLS" || !Array.isArray(event.data.urls)) return;
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => Promise.all(
+      event.data.urls
+        .filter((value) => typeof value === "string")
+        .map((value) => new URL(value, self.location.origin))
+        .filter((url) => url.origin === self.location.origin && url.pathname.startsWith("/_next/static/"))
+        .map((url) => cache.add(url.href).catch(() => undefined))
+    ))
+  );
+});
