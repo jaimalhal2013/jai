@@ -1,4 +1,4 @@
-const CACHE_NAME = "jai-pdf-tools-v3";
+const CACHE_NAME = "pdfly-pwa-v4";
 const BASE_PATH = "/jai";
 const HOME_URL = BASE_PATH + "/";
 const APP_SHELL = [HOME_URL, BASE_PATH + "/manifest.webmanifest", BASE_PATH + "/icon.svg"];
