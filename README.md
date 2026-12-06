@@ -123,3 +123,8 @@ In the visual editor, drag the page to position the current edit anchor, or focu
 ### Secure redaction placement
 
 The secure redaction preview uses the same PDF-coordinate placement state as the visual editor. Clicking the page sets the redaction anchor; undo/redo and keyboard fine-tuning are available through the editor placement controls when shown. Redaction is applied only when you run the redaction action.
+
+
+## Automated PDF workflows
+
+The PDF Workflow tool chains supported operations into one repeatable, ordered process. Add, remove and reorder steps, then run the entire chain against one PDF in your browser. Current steps include page rotation, text watermarking, page numbering (supports `{page}` and `{pages}`), A4 resizing, flattening interactive forms, setting the document title, cropping equal margins, and removing annotations and links. Each step is applied to the output of the previous step; the original file remains unchanged. All processing stays on the device. Secure redaction, OCR, signing and other operations with specialized safety or configuration requirements remain separate tools rather than being silently approximated in a workflow.
