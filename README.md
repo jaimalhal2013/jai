@@ -13,6 +13,7 @@ npm run dev
 Open http://localhost:3000.
 
 ## Included tools
+- Find text in PDF: case-insensitive search across selectable text, with matching page numbers, match counts and excerpts. Scanned pages need OCR first.
 - Merge PDF files
 - Split a PDF into page-range files (ZIP)
 - Extract and delete pages
