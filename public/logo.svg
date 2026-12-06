@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="160" viewBox="0 0 520 160">
+<defs><linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b9faff"/><stop offset=".45" stop-color="#21caff"/><stop offset="1" stop-color="#278cff"/></linearGradient><filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<g fill="none" stroke="url(#cyan)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)" transform="translate(8 9)">
+<path d="M12 24 Q12 12 25 12 H83 L111 40 V124 Q111 137 98 137 H25 Q12 137 12 124 Z"/>
+<path d="M83 12 V31 Q83 40 94 40 H111"/>
+<path d="M47 103 L96 48 Q102 42 108 48 L115 55 Q121 61 115 67 L66 122 L42 129 Z"/>
+<path d="M47 103 L66 122 M96 48 L115 67 M42 129 L47 103"/>
+</g>
+<text x="148" y="105" fill="url(#cyan)" font-family="Arial,Helvetica,sans-serif" font-size="91" font-weight="300" letter-spacing="-4">PDFly</text>
+</svg>
