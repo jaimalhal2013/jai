@@ -2,11 +2,11 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Jai PDF Tools — Simple PDF tools, right in your browser",
+  title: "PDFly — Edit PDF Online · Free & Fast",
   description: "Merge, split, optimize, rotate, organize and edit PDF files privately in your browser on desktop and mobile.",
-  applicationName: "Jai PDF Tools",
+  applicationName: "PDFly",
   manifest: "/jai/manifest.webmanifest",
-  appleWebApp: { capable: true, statusBarStyle: "default", title: "Jai PDF Tools" },
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "PDFly" },
   formatDetection: { telephone: false }
 };
 
@@ -14,7 +14,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#6b57e4"
+  themeColor: "#080c16"
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
