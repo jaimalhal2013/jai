@@ -767,7 +767,8 @@ export default function Home(){
    else if(active==="replace-link-host"){
     const doc=await PDFDocument.load(await files[0].arrayBuffer());
     const updated=replacePdfHyperlinkHost(doc,oldLinkHost,newLinkHost);
-    if(!updated)throw new Error("No web hyperlinks matched the current domain. Check the domain and try again.");\n    await download(await doc.save(),base(files[0].name)+"-domains-updated.pdf");
+    if(!updated)throw new Error("No web hyperlinks matched the current domain. Check the domain and try again.");
+    await download(await doc.save(),base(files[0].name)+"-domains-updated.pdf");
     completionNotice=updated+" web hyperlink(s) migrated. URL paths, queries, fragments and annotation styling were preserved.";
    }
    else if(active==="editor"){
