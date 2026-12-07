@@ -24,6 +24,7 @@ jobs:
       - run: npm install
       - run: npm run lint
       - run: npm run test:native-pdf
+      - run: npm run test:pdf-annotations
       - run: npm run build
       - name: Upload static website
         uses: actions/upload-artifact@v4
