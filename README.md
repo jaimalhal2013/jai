@@ -59,7 +59,7 @@ Open http://localhost:3000.
 
 - PDF to CSV: exports selectable text grouped into page and line rows; complex tables are not reconstructed.\n- PDF to Excel: groups positioned text into rows and heuristically separates columns using horizontal gaps. Review complex or irregular tables before relying on the worksheet.
 - PDF to PowerPoint: creates one raster slide per PDF page to preserve appearance; slide contents are not individually editable.
-- Resize PDF: scales page content to A4, A3, A5, Letter, Legal or custom dimensions.
+- Resize selected PDF pages by page range or all pages: scales page content to A4, A3, A5, Letter, Legal or custom dimensions. Unselected pages retain their original size.
 - Header and footer: stamps custom text and `{page}` / `{pages}` placeholders.
 - Rename PDF: suggests a filename from metadata or first-page text without changing the source document.
 
