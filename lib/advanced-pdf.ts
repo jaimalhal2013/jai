@@ -235,19 +235,46 @@ export async function pdfToDocx(file:File):Promise<Uint8Array>{
 function xmlText(element:Element,localName:string):string{
  return Array.from(element.getElementsByTagNameNS("*",localName)).map(node=>node.textContent||"").join("");
 }
+function collectWordText(node:Node):string{
+ let value="";
+ for(const child of Array.from(node.childNodes)){
+  if(child.nodeType===Node.TEXT_NODE)continue;
+  if(child.nodeType!==Node.ELEMENT_NODE)continue;
+  const element=child as Element,tag=element.localName;
+  if(tag==="t")value+=element.textContent||"";
+  else if(tag==="tab")value+="    ";
+  else if(tag==="br"||tag==="cr")value+="\n";
+  else value+=collectWordText(element);
+ }
+ return value;
+}
 async function readDocxText(file:File):Promise<string>{
+ if(file.size>50*1024*1024)throw new Error("Word documents must be smaller than 50 MB.");
  const zip=await JSZip.loadAsync(await file.arrayBuffer());
  const xmlFile=zip.file("word/document.xml");
  if(!xmlFile)throw new Error("This DOCX file has no Word document body.");
  const documentXml=new DOMParser().parseFromString(await xmlFile.async("string"),"application/xml");
  if(documentXml.getElementsByTagName("parsererror").length)throw new Error("The DOCX document XML is invalid.");
- return Array.from(documentXml.getElementsByTagNameNS("*","p")).map(paragraph=>{
-  let line="";
-  for(const child of Array.from(paragraph.getElementsByTagNameNS("*","t")))line+=child.textContent||"";
-  if(!line)line=xmlText(paragraph,"tab")?"    ":"";
-  return line;
- }).join("\n");
+ const body=documentXml.getElementsByTagNameNS("*","body")[0];
+ if(!body)throw new Error("This DOCX file has no readable document body.");
+ const output:string[]=[];
+ for(const child of Array.from(body.children)){
+  if(child.localName==="p"){
+   const paragraph=collectWordText(child).replace(/[ \t]+$/g,"");
+   output.push(paragraph);
+  }else if(child.localName==="tbl"){
+   const rows=Array.from(child.getElementsByTagNameNS("*","tr"));
+   for(const row of rows){
+    const cells=Array.from(row.children).filter(element=>element.localName==="tc");
+    if(!cells.length)continue;
+    output.push(cells.map(cell=>collectWordText(cell).replace(/\s*\n\s*/g," ").trim()).join("  |  "));
+   }
+   output.push("");
+  }
+ }
+ return output.join("\n");
 }
+
 function parseCsv(text:string):string[][]{
  const rows:string[][]=[];let row:string[]=[],value="",quoted=false;
  for(let index=0;index<text.length;index++){
