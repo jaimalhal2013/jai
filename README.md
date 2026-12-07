@@ -40,6 +40,9 @@ Open http://localhost:3000.
 
 ## Advanced document tools
 
+- Add PDF page labels using decimal, Roman numeral or alphabetic sequences with an optional prefix. These are PDF viewer labels, not visible page stamps.
+
+
 - Split by text: starts a new output PDF when a selected phrase appears in page text. Scanned pages need OCR first.
 - Split by bookmarks: separates a document using destinations in its existing PDF outline.
 - Create bookmarks: adds a top-level PDF outline from page-number and title entries.
