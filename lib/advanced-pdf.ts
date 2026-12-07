@@ -365,29 +365,64 @@ async function textToPdf(text:string,fontId:string,customFont?:File|null):Promis
 export async function wordToPdf(file:File,fontId:string,customFont?:File|null):Promise<Uint8Array>{
  return textToPdf(await readDocxText(file),fontId,customFont);
 }
+function wrapPdfCell(value:string,width:number,font:PDFFont,size:number):string[]{
+ const words=value.replace(/\r/g,"").split(/\s+/).filter(Boolean),lines:string[]=[];
+ let line="";
+ for(const word of words){
+  const candidate=line?line+" "+word:word;
+  if(font.widthOfTextAtSize(candidate,size)<=width){line=candidate;continue;}
+  if(line){lines.push(line);line="";}
+  let fragment="";
+  for(const character of word){
+   const next=fragment+character;
+   if(fragment&&font.widthOfTextAtSize(next,size)>width){lines.push(fragment);fragment=character;}
+   else fragment=next;
+  }
+  line=fragment;
+ }
+ if(line)lines.push(line);
+ return lines.length?lines:[""];
+}
 export async function excelToPdf(file:File,fontId:string,customFont?:File|null):Promise<Uint8Array>{
  const sheets=file.name.toLowerCase().endsWith(".csv")
   ?[{name:"CSV",rows:parseCsv(await file.text())}]
   :await readXlsx(file);
  const output=await PDFDocument.create(),font=await embedDocumentFont(output,fontId,customFont);
- const width=841.89,height=595.28,margin=28,rowHeight=20;
+ const width=841.89,height=595.28,margin=28,maxColumns=7,fontSize=6.5,lineHeight=8;
  for(const sheet of sheets){
-  const columns=Math.max(1,Math.min(7,sheet.rows.reduce((max,row)=>Math.max(max,row.length),0)));
-  const cellWidth=(width-margin*2)/columns;
-  let page=output.addPage([width,height]),y=height-margin;
-  page.drawText(sheet.name.slice(0,70),{x:margin,y,size:14,font,color:rgb(.1,.1,.14)});y-=28;
-  for(const row of sheet.rows){
-   if(y<margin+rowHeight){page=output.addPage([width,height]);y=height-margin;}
-   for(let column=0;column<columns;column++){
-    const value=String(row?.[column]??"").replace(/\s+/g," ").slice(0,65),x=margin+column*cellWidth;
-    page.drawRectangle({x,y:y-4,width:cellWidth,height:rowHeight,borderColor:rgb(.82,.82,.86),borderWidth:.35});
-    if(value)page.drawText(value,{x:x+3,y:y+2,size:7.5,font,color:rgb(.12,.12,.15),maxWidth:cellWidth-6});
+  const totalColumns=Math.max(1,sheet.rows.reduce((max,row)=>Math.max(max,row.length),0));
+  for(let columnStart=0;columnStart<totalColumns;columnStart+=maxColumns){
+   const columns=Math.min(maxColumns,totalColumns-columnStart),cellWidth=(width-margin*2)/columns;
+   let page=output.addPage([width,height]),y=height-margin;
+   const addSheetHeading=()=>{
+    page.drawText(sheet.name.slice(0,70)+"  (columns "+(columnStart+1)+"–"+(columnStart+columns)+")",{x:margin,y,size:12,font,color:rgb(.1,.1,.14)});
+    y-=24;
+   };
+   addSheetHeading();
+   for(const row of sheet.rows){
+    const wrapped=Array.from({length:columns},(_,column)=>{
+     const value=String(row?.[columnStart+column]??"");
+     return wrapPdfCell(value,cellWidth-8,font,fontSize);
+    });
+    const lineCount=Math.max(1,...wrapped.map(lines=>lines.length));
+    const rowHeight=Math.max(18,lineCount*lineHeight+6);
+    if(y-rowHeight<margin){
+     page=output.addPage([width,height]);y=height-margin;addSheetHeading();
+    }
+    for(let column=0;column<columns;column++){
+     const x=margin+column*cellWidth;
+     page.drawRectangle({x,y:y-rowHeight+2,width:cellWidth,height:rowHeight,borderColor:rgb(.82,.82,.86),borderWidth:.35});
+     wrapped[column].forEach((line,lineIndex)=>{
+      page.drawText(line,{x:x+4,y:y-10-lineIndex*lineHeight,size:fontSize,font,color:rgb(.12,.12,.15)});
+     });
+    }
+    y-=rowHeight;
    }
-   y-=rowHeight;
   }
  }
  return output.save();
 }
+
 export async function pdfToXlsx(file:File):Promise<Uint8Array>{
  const pages=await extractPdfLines(file),rows:(string|number)[][]=[["Page","Line","Extracted text"]];
  pages.forEach((lines,pageIndex)=>lines.forEach((line,lineIndex)=>rows.push([pageIndex+1,lineIndex+1,line])));
