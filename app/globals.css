@@ -332,3 +332,7 @@ html,body{background:#080c16;color:#f7fbff}body{background:radial-gradient(ellip
 .editor-text-object-row.active>button:first-child{border-color:#23caff;background:#10344a;color:#fff;box-shadow:0 0 12px #19c8ff22}
 .editor-text-object-panel>small{display:block;margin-top:9px;color:#91aabd;font-size:10px;line-height:1.5}
 @media(max-width:600px){.editor-text-object-head{align-items:flex-start}.editor-text-object-head>div{width:100%}.editor-text-object-head button{flex:1}}
+
+/* Quick duplicate control for reusable PDF graphic objects. */
+.editor-text-object-row>button.editor-graphic-duplicate{width:31px;height:31px;flex:0 0 31px;border:1px solid #24516a;border-radius:7px;background:#10283a;color:#67d8ff;font-size:17px;cursor:pointer}
+.editor-text-object-row>button.editor-graphic-duplicate:hover{border-color:#25caff;background:#123b52}
