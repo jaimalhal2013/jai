@@ -372,10 +372,14 @@ export async function signPdfWithCertificate(file:File,certificate:File,passphra
  if(!passphrase)throw new Error("Enter the certificate password.");
  const output=await PDFDocument.load(await file.arrayBuffer()),page=output.getPages()[0];
  if(!page)throw new Error("This PDF has no pages.");
+ const {width,height}=page.getSize(),margin=24,fieldWidth=Math.min(264,width-margin*2),fieldHeight=Math.min(68,height-margin*2);
+ if(fieldWidth<120||fieldHeight<42)throw new Error("The first page is too small to place a visible digital-signature field.");
+ const fieldX=margin,fieldY=margin;
  const font=await output.embedFont(StandardFonts.Helvetica),displayName=signerName.trim()||"Certificate holder";
- page.drawText("Digitally signed by "+displayName,{x:42,y:48,size:9,font,color:rgb(.12,.14,.2)});
- page.drawText("Date: "+new Date().toISOString().slice(0,10),{x:42,y:34,size:8,font,color:rgb(.35,.36,.42)});
- pdflibAddPlaceholder({pdfPage:page,widgetRect:[0,0,0,0],reason:reason.trim()||"Digitally signed with Jai PDF Tools",contactInfo:"Jai PDF Tools",name:displayName,location:"",signatureLength:16384});
+ page.drawRectangle({x:fieldX,y:fieldY,width:fieldWidth,height:fieldHeight,borderColor:rgb(.25,.3,.4),borderWidth:1,color:rgb(1,1,1),opacity:.96});
+ page.drawText("Digitally signed by "+displayName,{x:fieldX+8,y:fieldY+fieldHeight-22,size:9,font,color:rgb(.12,.14,.2),maxWidth:fieldWidth-16});
+ page.drawText("Date: "+new Date().toISOString().slice(0,10),{x:fieldX+8,y:fieldY+9,size:8,font,color:rgb(.35,.36,.42)});
+ pdflibAddPlaceholder({pdfPage:page,widgetRect:[fieldX,fieldY,fieldX+fieldWidth,fieldY+fieldHeight],reason:reason.trim()||"Digitally signed with Jai PDF Tools",contactInfo:"Jai PDF Tools",name:displayName,location:"",signatureLength:16384});
  const placeholder=Buffer.from(await output.save({useObjectStreams:false}));
  const signer=new P12Signer(Buffer.from(await certificate.arrayBuffer()),{passphrase});
  try{return new Uint8Array(await new SignPdf().sign(placeholder,signer));}
