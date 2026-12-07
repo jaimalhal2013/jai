@@ -78,7 +78,7 @@ try {
     const rawFont = fontResources.get(key);
     if (!rawFont) continue;
     const fontDictionary = source.context.lookup(rawFont, PDFDict);
-    const baseFont = fontDictionary.get(PDFName.of("BaseFont"))?.toString().replace(/^\\//, "");
+    const baseFont = fontDictionary.get(PDFName.of("BaseFont"))?.toString().replace(/^\//, "");
     if (baseFont === "Helvetica") {
       fontResourceName = key.toString().replace(/^\\//, "");
       break;
