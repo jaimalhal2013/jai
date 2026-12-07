@@ -312,6 +312,11 @@ function findTextToken(block: string, target: string): { token: ParsedString; op
   return found ? { ...found, count } : null;
 }
 
+export function canLocatePdfTextShowOperand(block: string, target: string): boolean {
+  const match = findTextToken(block, target);
+  return Boolean(match && match.count === 1 && match.token.decoded === target);
+}
+
 function findCandidateInStream(
   document: PDFDocument,
   page: any,

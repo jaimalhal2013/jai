@@ -20,7 +20,10 @@ try {
   const helperPath = join(temporaryDirectory, "pdf-native-text-edit.cjs");
   await writeFile(helperPath, compiled, "utf8");
   const loadFromTemp = createRequire(join(temporaryDirectory, "test.cjs"));
-  const { replaceNativePdfText } = loadFromTemp(helperPath);
+  const { replaceNativePdfText, canLocatePdfTextShowOperand } = loadFromTemp(helperPath);
+
+assert.equal(canLocatePdfTextShowOperand("BT /F1 7 Tf [(DOCTORS) -0 ( FEES)] TJ ET", "DOCTORS FEES"), true, "split strings in a TJ array should be recognized");
+assert.equal(canLocatePdfTextShowOperand("BT /F1 7 Tf (OTHER) Tj ET", "DOCTORS FEES"), false, "nonmatching text show operands must not be selected");
 
   const source = await PDFDocument.create();
   const page = source.addPage([595.28, 841.89]);
