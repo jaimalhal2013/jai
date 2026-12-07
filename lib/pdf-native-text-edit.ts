@@ -442,7 +442,7 @@ function collectCandidates(
   for (const entry of contents.asArray()) {
     if (!(entry instanceof PDFRef)) continue;
     try {
-      const stream = document.context.lookup(entry, PDFRawStream);
+      const stream = document.context.lookup(entry) as PDFRawStream;
       const text = bytesToBinaryString(decodePDFRawStream(stream).decode());
       streams.push({ ref: entry, text });
     } catch {
