@@ -20,7 +20,7 @@ Open http://localhost:3000.
 - Split scanned two-page spreads into consecutive left/right or top/bottom pages (rasterized output)
 - Extract and delete pages
 - Rotate all pages or selected page ranges by 90°, 180° or 270°, reverse page order, insert blank pages before selected pages, inspect page dimensions/orientation, and reorder pages
-- Add text watermarks and page numbers
+- Add diagonal text or semi-transparent PNG/JPG image watermarks, and page numbers
 - Edit PDF title, author, subject, creator and comma-separated keyword metadata; inspect creator, producer, keywords and creation/modification dates in the information report
 - Flatten interactive forms
 - Convert JPG/PNG images to PDF
