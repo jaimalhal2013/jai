@@ -5,7 +5,7 @@ import { join } from "node:path";
 import ts from "typescript";
 
 const require = createRequire(import.meta.url);
-const { PDFArray, PDFDocument, PDFRef, StandardFonts, decodePDFRawStream, rgb } = require("pdf-lib");
+const { PDFDict, PDFDocument, PDFName, StandardFonts, rgb } = require("pdf-lib");
 
 const temporaryDirectory = await mkdtemp(join(process.cwd(), ".native-pdf-edit-test-"));
 try {
@@ -68,29 +68,37 @@ try {
     ],
   };
 
-  const reopenedSource = await PDFDocument.load(await source.save());
-
-  // Rewrite the first source line to a legal TJ array with split strings and a kerning adjustment.
-  const reopenedPage = reopenedSource.getPage(0);
-  const rawContents = reopenedPage.node.normalizedEntries().Contents;
-  const contentRefs = rawContents instanceof PDFArray ? rawContents.asArray() : [rawContents];
-  let tjFixtureCreated = false;
-  for (const entry of contentRefs) {
-    if (!(entry instanceof PDFRef)) continue;
-    const stream = reopenedSource.context.lookup(entry);
-    const decoded = decodePDFRawStream(stream).decode();
-    let streamText = Buffer.from(decoded).toString("latin1");
-    const original = "(" + firstLine + ") Tj";
-    if (!streamText.includes(original)) continue;
-    streamText = streamText.replace(original, "[(DOCTORS) -0 ( FEES)] TJ");
-    const encoded = new Uint8Array(streamText.length);
-    for (let i = 0; i < streamText.length; i++) encoded[i] = streamText.charCodeAt(i) & 255;
-    reopenedSource.context.assign(entry, reopenedSource.context.flateStream(encoded));
-    tjFixtureCreated = true;
-    break;
+  // Build one raw page stream with a split-string TJ operator, adjacent columns,
+  // a duplicate line, and a visible line represented by two separate BT/ET fragments.
+  const resources = page.node.normalizedEntries().Resources;
+  const rawFontResources = resources.get(PDFName.of("Font"));
+  const fontResources = source.context.lookup(rawFontResources, PDFDict);
+  let fontResourceName = "";
+  for (const key of fontResources.keys()) {
+    const rawFont = fontResources.get(key);
+    if (!rawFont) continue;
+    const fontDictionary = source.context.lookup(rawFont, PDFDict);
+    const baseFont = fontDictionary.get(PDFName.of("BaseFont"))?.toString().replace(/^\\//, "");
+    if (baseFont === "Helvetica") {
+      fontResourceName = key.toString().replace(/^\\//, "");
+      break;
+    }
   }
-  assert.equal(tjFixtureCreated, true, "a source text operator should be converted into a TJ-array fixture");
+  assert.ok(fontResourceName, "a standard Helvetica page resource should be available");
+  const content = [
+    "q",
+    "BT /" + fontResourceName + " " + size + " Tf 1 0 0 1 " + x + " " + y + " cm 1 0 0 1 0 0 Tm [(DOCTORS) -0 ( FEES)] TJ ET",
+    "BT /" + fontResourceName + " " + size + " Tf 1 0 0 1 300 " + y + " cm 1 0 0 1 0 0 Tm (" + neighbour + ") Tj ET",
+    "BT /" + fontResourceName + " " + size + " Tf 1 0 0 1 " + x + " " + (y - 20) + " cm 1 0 0 1 0 0 Tm (" + firstLine + ") Tj ET",
+    "BT /" + fontResourceName + " " + size + " Tf 1 0 0 1 55 " + fragmentY + " cm 1 0 0 1 0 0 Tm (" + fragmentLeft + ") Tj ET",
+    "BT /" + fontResourceName + " " + size + " Tf 1 0 0 1 " + fragmentRightX + " " + fragmentY + " cm 1 0 0 1 0 0 Tm (" + fragmentRight + ") Tj ET",
+    "Q",
+  ].join("\\n");
+  const contentBytes = new Uint8Array(Buffer.from(content, "latin1"));
+  const contentRef = source.context.register(source.context.flateStream(contentBytes));
+  page.node.set(PDFName.of("Contents"), contentRef);
 
+  const reopenedSource = await PDFDocument.load(await source.save());
   const result = await replaceNativePdfText(reopenedSource, 0, selection, "CONSULTATION FEES");
   assert.equal(result.ok, true, result.ok ? "" : result.reason);
   const multiResult = await replaceNativePdfText(reopenedSource, 0, multiFragmentSelection, "OUTPATIENT FOLLOW-UP", { align: "center" });
