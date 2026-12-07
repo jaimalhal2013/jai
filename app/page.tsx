@@ -202,6 +202,19 @@ type FormFieldState={name:string;type:string;value:string;options:string[]};
 const isJpegFile=(file:File)=>file.type==="image/jpeg"||/\.jpe?g$/i.test(file.name);
 const isWebpFile=(file:File)=>file.type==="image/webp"||/\.webp$/i.test(file.name);
 const isSupportedImage=(file:File)=>isPngFile(file)||isJpegFile(file)||isWebpFile(file);
+async function embedImageFile(document:PDFDocument,file:File):Promise<any>{
+ const bytes=await file.arrayBuffer();
+ if(isPngFile(file))return document.embedPng(bytes);
+ if(isJpegFile(file))return document.embedJpg(bytes);
+ if(!isWebpFile(file))throw Error("Choose a PNG, JPG or WebP image.");
+ if(typeof createImageBitmap!=="function")throw Error("This browser cannot decode WebP images. Convert the image to PNG or JPG and try again.");
+ const bitmap=await createImageBitmap(file),canvas=document.createElement("canvas");
+ canvas.width=bitmap.width;canvas.height=bitmap.height;
+ const context=canvas.getContext("2d");if(!context){bitmap.close();throw Error("Could not create an image conversion canvas.");}
+ context.drawImage(bitmap,0,0);bitmap.close();
+ const png=await new Promise<ArrayBuffer>((resolve,reject)=>canvas.toBlob(blob=>blob?blob.arrayBuffer().then(resolve):reject(Error("Could not convert the WebP image.")),"image/png"));
+ return document.embedPng(png);
+}
 
 
 function estimateSkewAngle(source:HTMLCanvasElement):number{
@@ -419,13 +432,13 @@ export default function Home(){
   if(!incoming)return;
   const accepted=Array.from(incoming).filter(f=>{
    const name=f.name.toLowerCase();
-   if(active==="images")return isSupportedImage(f);
+   if(active==="images"||active==="merge"&&isSupportedImage(f))return isSupportedImage(f)||f.type==="application/pdf"||/\.pdf$/i.test(name);
    if(active==="word-to-pdf")return name.endsWith(".docx");
    if(active==="excel-to-pdf")return name.endsWith(".xlsx")||name.endsWith(".csv");
    return f.type==="application/pdf"||/\.pdf$/i.test(name);
   });
   if(!accepted.length){
-   setNotice(active==="images"?"Choose JPG, PNG or WebP images.":active==="word-to-pdf"?"Choose a DOCX Word file.":active==="excel-to-pdf"?"Choose an XLSX or CSV file.":"Choose a PDF file.");return;
+   setNotice(active==="images"?"Choose JPG, PNG or WebP images.":active==="merge"?"Choose PDF, JPG, PNG or WebP files.":active==="word-to-pdf"?"Choose a DOCX Word file.":active==="excel-to-pdf"?"Choose an XLSX or CSV file.":"Choose a PDF file.");return;
   }
   const chosen=active==="merge"||active==="images"||active==="alternate-mix"||active==="compare"?accepted:accepted.slice(0,1);
   setFiles(prev=>active==="merge"||active==="images"||active==="alternate-mix"||active==="compare"?[...prev,...chosen].slice(0,active==="compare"?2:undefined):chosen);
@@ -870,22 +883,7 @@ if(!organizedPages.length)throw Error("Add a PDF and keep at least one page.");c
    else if(active==="pdf-to-jpg"||active==="pdf-to-png"||active==="pdf-to-webp"){const zip=new JSZip();const scale=Math.max(.75,Math.min(3,Number(jpgScale)||1.5));for(let i=1;i<=1;i++){const pdfjs=await loadPdfJs();const task=pdfjs.getDocument({data:new Uint8Array(await files[0].arrayBuffer()),isEvalSupported:false});try{const pdf=await task.promise;try{for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){const page=await pdf.getPage(pageNo);const viewport=page.getViewport({scale});const canvas=document.createElement("canvas");canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);const context=canvas.getContext("2d");if(!context)throw Error("This browser could not create an image canvas.");await page.render({canvasContext:context,viewport}).promise;const imageType=active==="pdf-to-png"?"image/png":active==="pdf-to-webp"?"image/webp":"image/jpeg";const imageExt=active==="pdf-to-png"?"png":active==="pdf-to-webp"?"webp":"jpg";const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(Error("Could not encode an image.")),imageType,active==="pdf-to-webp"?Number(webpQuality):.9));if(blob.type!==imageType)throw Error("This browser does not support WebP image export.");zip.file(`page-${String(pageNo).padStart(3,"0")}.${imageExt}`,blob);page.cleanup();}}finally{await pdf.destroy();}}catch(error){await task.destroy();throw error;}}await download(await zip.generateAsync({type:"uint8array"}),base(files[0].name)+(active==="pdf-to-png"?"-png.zip":active==="pdf-to-webp"?"-webp.zip":"-jpg.zip"),"application/zip");}
    else if(active==="images"){
     const doc=await PDFDocument.create();
-    for(const file of files){
-     const bytes=await file.arrayBuffer();
-     let image:any;
-     if(isPngFile(file))image=await doc.embedPng(bytes);
-     else if(isJpegFile(file))image=await doc.embedJpg(bytes);
-     else{
-      if(typeof createImageBitmap!=="function")throw Error("This browser cannot decode WebP images. Convert the image to PNG or JPG and try again.");
-      const bitmap=await createImageBitmap(file),canvas=document.createElement("canvas");
-      canvas.width=bitmap.width;canvas.height=bitmap.height;
-      const context=canvas.getContext("2d");if(!context){bitmap.close();throw Error("Could not create an image conversion canvas.");}
-      context.drawImage(bitmap,0,0);bitmap.close();
-      const png=await new Promise<ArrayBuffer>((resolve,reject)=>canvas.toBlob(blob=>blob?blob.arrayBuffer().then(resolve):reject(Error("Could not convert the WebP image.")),"image/png"));
-      image=await doc.embedPng(png);
-     }
-     const page=doc.addPage([image.width,image.height]);page.drawImage(image,{x:0,y:0,width:image.width,height:image.height});
-    }
+    for(const file of files){const image=await embedImageFile(doc,file);const page=doc.addPage([image.width,image.height]);page.drawImage(image,{x:0,y:0,width:image.width,height:image.height});}
     await download(await doc.save(),"images-to-pdf.pdf");
    }
    else if(active==="merge"){
@@ -898,15 +896,22 @@ if(!organizedPages.length)throw Error("Add a PDF and keep at least one page.");c
      }
      const bookmarkEntries:Array<{title:string;pageIndex:number}>=[];
      for(const sourceFile of files){
-      const source=await PDFDocument.load(await sourceFile.arrayBuffer()),key=sourceFile.name+"::"+sourceFile.size+"::"+sourceFile.lastModified;
-      const selectedRange=(mergePageRanges[key]||"").trim(),indices=selectedRange?parseRanges(selectedRange,source.getPageCount()):source.getPageIndices();
-      if(!indices.length)throw Error("Choose at least one page from "+sourceFile.name+".");
-      const firstOutputPage=out.getPageCount(),copied=await out.copyPages(source,indices);
-      if(mergeCreateBookmarks)bookmarkEntries.push({title:sourceFile.name.replace(/\.pdf$/i,"").slice(0,120)||"Document",pageIndex:firstOutputPage});
-      for(const page of copied){
+      const firstOutputPage=out.getPageCount(),isPdf=sourceFile.type==="application/pdf"||/\.pdf$/i.test(sourceFile.name);
+      if(isPdf){
+       const source=await PDFDocument.load(await sourceFile.arrayBuffer()),key=sourceFile.name+"::"+sourceFile.size+"::"+sourceFile.lastModified;
+       const selectedRange=(mergePageRanges[key]||"").trim(),indices=selectedRange?parseRanges(selectedRange,source.getPageCount()):source.getPageIndices();
+       if(!indices.length)throw Error("Choose at least one page from "+sourceFile.name+".");
+       const copied=await out.copyPages(source,indices);
+       for(const page of copied){
+        if(mergeFileNames&&footerFont){const {width}=page.getSize(),label=sourceFile.name.length>70?sourceFile.name.slice(0,67)+"...":sourceFile.name;page.drawText(label,{x:24,y:12,size:8,font:footerFont,color:rgb(.38,.38,.38),maxWidth:width-48});}
+        out.addPage(page);
+       }
+      }else if(isSupportedImage(sourceFile)){
+       const image=await embedImageFile(out,sourceFile),page=out.addPage([image.width,image.height]);
+       page.drawImage(image,{x:0,y:0,width:image.width,height:image.height});
        if(mergeFileNames&&footerFont){const {width}=page.getSize(),label=sourceFile.name.length>70?sourceFile.name.slice(0,67)+"...":sourceFile.name;page.drawText(label,{x:24,y:12,size:8,font:footerFont,color:rgb(.38,.38,.38),maxWidth:width-48});}
-       out.addPage(page);
-      }
+      }else throw Error("Unsupported merge input: "+sourceFile.name);
+      if(mergeCreateBookmarks)bookmarkEntries.push({title:sourceFile.name.replace(/\.pdf$/i,"").slice(0,120)||"Document",pageIndex:firstOutputPage});
      }
      if(mergeCreateBookmarks&&bookmarkEntries.length){
       const outline=out.context.obj({Type:PDFName.of("Outlines"),Count:bookmarkEntries.length}),outlineRef=out.context.register(outline),refs=bookmarkEntries.map(()=>out.context.nextRef());
@@ -1086,7 +1091,7 @@ if(!organizedPages.length)throw Error("Add a PDF and keep at least one page.");c
       <section className="pdfly-download-section" id="pdfly-download"><div><span className="catalog-kicker">WORK OFFLINE, WHEN AVAILABLE</span><h2>Use PDFly on your desktop</h2><p>Install PDFly as an app for quick access and supported offline use on your computer.</p><div className="download-platforms"><span>▦ Windows</span><span>◉ macOS</span><span>◈ Linux · Browser</span></div></div><button className="landing-primary" onClick={installPdfly}>{installed?"PDFly Installed":installPrompt?"Install PDFly App":"Install PDFly"} <ArrowRight size={16}/></button></section>
       <footer className="pdfly-footer"><span>© 2026 PDFly</span><span>Privacy-first PDF tools · Files stay on your device</span><button onClick={()=>{setActive("home");setCategory("All tools");window.scrollTo({top:0,behavior:"smooth"});}}>Back to top ↑</button></footer>
       <div className="banner"><ShieldCheck/> <div><b>Your files stay yours.</b><p>Jai processes supported PDF tasks locally in your browser. Documents are not uploaded to an application server.</p></div></div>
-     </div>:<div className={`workspace ${active==="editor"?"workspace-editor":""}`}><button className="back" onClick={()=>setActive("home")}>← All tools</button><h1>{selected?.name}</h1><p>{selected?.description}</p><div className="panel"><h3>1. Add your files</h3><div className="drop" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();void choose(e.dataTransfer.files)}}><Upload size={30}/><b>Drop files here</b><span>or browse from your device</span><button onClick={()=>fileRef.current?.click()}><FolderOpen size={16}/> Choose files</button><input ref={fileRef} hidden type="file" multiple={active==="merge"||active==="images"||active==="alternate-mix"||active==="compare"} accept={active==="images"?"image/jpeg,image/png,image/webp":active==="word-to-pdf"?".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document":active==="excel-to-pdf"?".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":"application/pdf"} onChange={e=>{void choose(e.target.files);e.currentTarget.value="";}}/><small>{active==="merge"?"Select multiple PDFs":active==="alternate-mix"?"Select two PDFs in the order to alternate":active==="compare"?"Select two PDF versions to compare":active==="images"?"JPG, PNG and WebP supported":active==="word-to-pdf"?"Select one DOCX file":active==="excel-to-pdf"?"Select one XLSX or CSV file":active==="organize"?"Select one PDF · Preview pages and drag to reorder":active==="editor"||active==="redact"?"Select one PDF · Click the preview to place content":"Select one PDF · Files stay on your device"}</small></div>
+     </div>:<div className={`workspace ${active==="editor"?"workspace-editor":""}`}><button className="back" onClick={()=>setActive("home")}>← All tools</button><h1>{selected?.name}</h1><p>{selected?.description}</p><div className="panel"><h3>1. Add your files</h3><div className="drop" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();void choose(e.dataTransfer.files)}}><Upload size={30}/><b>Drop files here</b><span>or browse from your device</span><button onClick={()=>fileRef.current?.click()}><FolderOpen size={16}/> Choose files</button><input ref={fileRef} hidden type="file" multiple={active==="merge"||active==="images"||active==="alternate-mix"||active==="compare"} accept={active==="images"?"image/jpeg,image/png,image/webp":active==="merge"?"application/pdf,image/jpeg,image/png,image/webp":active==="word-to-pdf"?".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document":active==="excel-to-pdf"?".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":"application/pdf"} onChange={e=>{void choose(e.target.files);e.currentTarget.value="";}}/><small>{active==="merge"?"Select multiple PDFs and/or JPG, PNG or WebP images":active==="alternate-mix"?"Select two PDFs in the order to alternate":active==="compare"?"Select two PDF versions to compare":active==="images"?"JPG, PNG and WebP supported":active==="word-to-pdf"?"Select one DOCX file":active==="excel-to-pdf"?"Select one XLSX or CSV file":active==="organize"?"Select one PDF · Preview pages and drag to reorder":active==="editor"||active==="redact"?"Select one PDF · Click the preview to place content":"Select one PDF · Files stay on your device"}</small></div>
     {active==="find"&&<><label>Word or phrase to find<input value={findQuery} onChange={e=>{setFindQuery(e.target.value);setFindResults([]);}} placeholder="Enter text to search"/></label><small className="hint">Searches selectable PDF text locally, case-insensitively. Scanned pages without an OCR text layer are not searchable; run OCR first.</small>{findResults.length>0&&<section className="form-editor"><b>Search results</b>{findResults.map(result=><div className="file" key={result.page}><FileText size={17}/><span><b>Page {result.page}</b> · {result.matches} match(es)<small>{result.excerpt}</small></span></div>)}</section>}{notice&&findResults.length===0&&notice.startsWith("No matches")&&<small className="hint">{notice}</small>}</>}
     {active==="workflow"&&<section className="form-editor workflow-builder">
       <div className="editor-preview-head"><b>Build your PDF workflow</b><small>{workflowSteps.length} step(s) · runs from top to bottom</small></div>
@@ -1112,7 +1117,7 @@ if(!organizedPages.length)throw Error("Add a PDF and keep at least one page.");c
       <small className="hint">Available steps: rotate all or selected pages, keep selected pages, delete selected pages, watermark, page numbering, A4 resize, flatten forms, set title/author/subject/creator/keywords, crop margins, remove annotations, Bates numbering and header/footer. Use Secure Redaction separately when you need permanent content removal.</small>
      </section>}
     {active==="html-to-pdf"&&<label>HTML source<textarea rows={14} value={htmlSource} onChange={e=>setHtmlSource(e.target.value)} spellCheck={false}/></label>}
-    {files.map((f,i)=><div className="file" key={i}><FileText size={17}/>{f.name} <small>{(f.size/1048576).toFixed(2)} MB</small>{active==="merge"&&<><button type="button" aria-label={`Move ${f.name} up`} disabled={i===0} onClick={()=>setFiles(prev=>{const next=[...prev];[next[i-1],next[i]]=[next[i],next[i-1]];return next;})}>↑</button><button type="button" aria-label={`Move ${f.name} down`} disabled={i===files.length-1} onClick={()=>setFiles(prev=>{const next=[...prev];[next[i],next[i+1]]=[next[i+1],next[i]];return next;})}>↓</button></>}<button aria-label={`Remove ${f.name}`} onClick={()=>setFiles(prev=>prev.filter((_,n)=>n!==i))}><X size={16}/></button>{active==="merge"&&<label className="merge-range">Pages to include (blank = all)<input value={mergePageRanges[f.name+"::"+f.size+"::"+f.lastModified]||""} onChange={e=>setMergePageRanges(prev=>({...prev,[f.name+"::"+f.size+"::"+f.lastModified]:e.target.value}))} placeholder="e.g. 1-3, 5, 8-10"/></label>}</div>)}
+    {files.map((f,i)=><div className="file" key={i}><FileText size={17}/>{f.name} <small>{(f.size/1048576).toFixed(2)} MB</small>{active==="merge"&&<><button type="button" aria-label={`Move ${f.name} up`} disabled={i===0} onClick={()=>setFiles(prev=>{const next=[...prev];[next[i-1],next[i]]=[next[i],next[i-1]];return next;})}>↑</button><button type="button" aria-label={`Move ${f.name} down`} disabled={i===files.length-1} onClick={()=>setFiles(prev=>{const next=[...prev];[next[i],next[i+1]]=[next[i+1],next[i]];return next;})}>↓</button></>}<button aria-label={`Remove ${f.name}`} onClick={()=>setFiles(prev=>prev.filter((_,n)=>n!==i))}><X size={16}/></button>{active==="merge"&&(f.type==="application/pdf"||/\.pdf$/i.test(f.name))&&<label className="merge-range">Pages to include (blank = all)<input value={mergePageRanges[f.name+"::"+f.size+"::"+f.lastModified]||""} onChange={e=>setMergePageRanges(prev=>({...prev,[f.name+"::"+f.size+"::"+f.lastModified]:e.target.value}))} placeholder="e.g. 1-3, 5, 8-10"/></label>}</div>)}
     {active==="merge"&&<><label>Optional cover page title<input value={mergeCoverTitle} onChange={e=>setMergeCoverTitle(e.target.value)} placeholder="e.g. Project report · December 2026"/></label><small className="hint">When a title is entered, Jai adds a clean title page before the merged PDFs.</small><label className="check-row"><input type="checkbox" checked={mergeFileNames} onChange={e=>setMergeFileNames(e.target.checked)}/> Add source filename to each page footer</label><label className="check-row"><input type="checkbox" checked={mergeCreateBookmarks} onChange={e=>setMergeCreateBookmarks(e.target.checked)}/> Create PDF bookmarks from source filenames</label><small className="hint">Each source PDF gets a top-level bookmark pointing to its first included page in the merged document.</small></>}
     {["split","delete","extract","reorder"].includes(active)&&<label>{active==="split"?"Output page ranges":active==="reorder"?"New page order":"Page numbers or ranges"}<input value={range} onChange={e=>setRange(e.target.value)} placeholder="e.g. 1-3,4-6"/></label>}
     {active==="split-size"&&<><label>Maximum target size (MB)<input type="number" min="0.1" step="0.5" value={splitMaxMb} onChange={e=>setSplitMaxMb(e.target.value)}/></label><small className="hint">Pages stay intact. A single page can exceed the target size; actual sizes may vary slightly after serialization.</small></>}
