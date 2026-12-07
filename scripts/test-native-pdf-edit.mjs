@@ -68,13 +68,16 @@ try {
     ],
   };
 
+  const reopenedSource = await PDFDocument.load(await source.save());
+
   // Rewrite the first source line to a legal TJ array with split strings and a kerning adjustment.
-  const rawContents = page.node.normalizedEntries().Contents;
+  const reopenedPage = reopenedSource.getPage(0);
+  const rawContents = reopenedPage.node.normalizedEntries().Contents;
   const contentRefs = rawContents instanceof PDFArray ? rawContents.asArray() : [rawContents];
   let tjFixtureCreated = false;
   for (const entry of contentRefs) {
     if (!(entry instanceof PDFRef)) continue;
-    const stream = source.context.lookup(entry);
+    const stream = reopenedSource.context.lookup(entry);
     const decoded = decodePDFRawStream(stream).decode();
     let streamText = Buffer.from(decoded).toString("latin1");
     const original = "(" + firstLine + ") Tj";
@@ -82,13 +85,12 @@ try {
     streamText = streamText.replace(original, "[(DOCTORS) -0 ( FEES)] TJ");
     const encoded = new Uint8Array(streamText.length);
     for (let i = 0; i < streamText.length; i++) encoded[i] = streamText.charCodeAt(i) & 255;
-    source.context.assign(entry, source.context.flateStream(encoded));
+    reopenedSource.context.assign(entry, reopenedSource.context.flateStream(encoded));
     tjFixtureCreated = true;
     break;
   }
   assert.equal(tjFixtureCreated, true, "a source text operator should be converted into a TJ-array fixture");
 
-  const reopenedSource = await PDFDocument.load(await source.save());
   const result = await replaceNativePdfText(reopenedSource, 0, selection, "CONSULTATION FEES");
   assert.equal(result.ok, true, result.ok ? "" : result.reason);
   const multiResult = await replaceNativePdfText(reopenedSource, 0, multiFragmentSelection, "OUTPATIENT FOLLOW-UP", { align: "center" });
