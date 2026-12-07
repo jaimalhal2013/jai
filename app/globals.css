@@ -447,3 +447,53 @@ body{background:#fff;color:var(--pdfly-ink)}
  .home-layout .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .home-layout .tool{min-height:150px}
 }
+
+
+/* Homepage layout matching the supplied simple PDFly HTML reference */
+.home-layout aside{display:none}
+.home-layout .main{width:100%;max-width:none;padding:0;background:#fff}
+.home-layout .sejda-home{width:100%;max-width:none;margin:0;padding:0;background:#fff}
+.home-layout .landing-hero.landing-hero-centered{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;min-height:unset;padding:58px 20px 48px;background:#f0fdf4;text-align:center}
+.home-layout .landing-copy-centered{max-width:900px;text-align:center}
+.home-layout .landing-copy-centered h1{font-size:clamp(38px,5vw,54px);line-height:1.1}
+.home-layout .landing-copy-centered>p{max-width:760px;margin:16px auto;color:#6b7280;font-size:18px}
+.home-layout .landing-copy-centered .landing-actions{justify-content:center}
+.home-layout .landing-copy-centered .landing-proof{justify-content:center;flex-wrap:wrap}
+.home-layout .landing-drop-card{width:min(100%,620px);min-height:0;margin:0;padding:35px 25px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#fff;border:2px dashed #249b59;border-radius:16px;box-shadow:0 10px 30px #0000000d}
+.home-layout .landing-drop-card .upload-glow{width:64px;height:64px;border-radius:16px}
+.home-layout .landing-drop-card .upload-glow svg{width:34px;height:34px}
+.home-layout .landing-drop-card>b{font-size:19px;color:#17231c}
+.home-layout .landing-drop-card>span{font-size:14px;color:#6b7280}
+.home-layout .landing-drop-card>button{margin-top:10px;padding:0 24px;background:#22a35a}
+.home-layout .landing-drop-card>small{margin-top:5px}
+.home-layout .popular-section{padding-top:42px;padding-bottom:48px}
+.home-layout .popular-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;max-width:1050px;margin:24px auto 0}
+.home-layout .popular-tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:150px;text-align:center}
+.home-layout .popular-copy{align-items:center}
+.home-layout .popular-copy b{font-size:16px}
+.home-layout .popular-copy small{font-size:13px}
+.home-layout .popular-arrow{display:none}
+.home-layout .pdfly-download-section{display:flex;align-items:center;justify-content:space-between;gap:24px;max-width:1080px;margin:8px auto 48px;padding:32px 36px;background:#111827;color:#fff;border-radius:16px}
+.home-layout .pdfly-download-section h2{margin:8px 0;font-size:26px}
+.home-layout .pdfly-download-section p{color:#cbd5e1;font-size:14px}
+.home-layout .pdfly-download-section .catalog-kicker{color:#86efac}
+.home-layout .pdfly-pricing-section{padding:48px 20px 54px;background:#f9fafb}
+.home-layout .pdfly-pricing-section>.catalog-heading{max-width:1000px;margin:0 auto 22px}
+.home-layout .pdfly-pricing-grid{display:flex;justify-content:center;gap:18px;flex-wrap:wrap}
+.home-layout .pdfly-price-card{width:280px;padding:28px 24px;text-align:center;background:#fff;border:1px solid #e5e7eb;border-radius:16px}
+.home-layout .pdfly-price-card h2{margin:12px 0;font-size:34px}
+.home-layout .pdfly-price-card p{min-height:42px;color:#6b7280;font-size:14px}
+.home-layout .pdfly-price-card button{margin-top:18px;padding:11px 20px;border:1px solid #22a35a;border-radius:9px;background:#fff;color:#168448;font-weight:700;cursor:pointer}
+.home-layout .pdfly-price-card.featured{border:2px solid #22a35a}
+.home-layout .pdfly-price-card.featured button{background:#22a35a;color:#fff}
+.home-layout footer{padding:22px;text-align:center;color:#9ca3af;background:#fff}
+@media(max-width:700px){
+ .home-layout .landing-hero.landing-hero-centered{padding:38px 15px 30px}
+ .home-layout .landing-copy-centered h1{font-size:36px}
+ .home-layout .landing-copy-centered>p{font-size:15px}
+ .home-layout .popular-grid{grid-template-columns:1fr;max-width:420px}
+ .home-layout .popular-tool{min-height:115px}
+ .home-layout .pdfly-download-section{margin:8px 14px 30px;padding:24px;align-items:flex-start;flex-direction:column}
+ .home-layout .pdfly-download-section h2{font-size:22px}
+ .home-layout .pdfly-pricing-section{padding:34px 14px}
+}
