@@ -542,7 +542,6 @@ export default function Home(){
     const source=await PDFDocument.load(await files[0].arrayBuffer());
     const normalized=await source.save({useObjectStreams:false});
     const advanced=await import("../lib/advanced-pdf");
-    for(const item of editorGraphicObjects.filter(item=>item.page>=1&&item.page<=doc.getPageCount())){const target=doc.getPage(item.page-1);const {width:pw,height:ph}=target.getSize();const w=Math.min(Math.max(8,Number(item.width)||160),pw),h=Math.min(Math.max(8,Number(item.height)||48),ph),x=Math.max(0,Math.min(item.x,pw-w)),y=Math.max(0,Math.min(item.y,ph-h));const encoded=item.dataUrl.split(",")[1]||"";const bytes=Uint8Array.from(atob(encoded),ch=>ch.charCodeAt(0));const image=item.dataUrl.startsWith("data:image/jpeg")?await doc.embedJpg(bytes):await doc.embedPng(bytes);const drawWidth=w,drawHeight=Math.min(h,drawWidth*image.height/image.width);target.drawImage(image,{x,y,width:drawWidth,height:drawHeight});}
     await download(await advanced.protectPdf(normalized,password),base(files[0].name)+"-protected.pdf");
    }
    else if(active==="unlock"){
@@ -652,6 +651,7 @@ export default function Home(){
      else if(editorMode==="replace"){if(!editorText.trim())throw Error("Enter replacement text.");page.drawRectangle({x,y,width:objectWidth,height:objectHeight,color:rgb(1,1,1),opacity:1,borderColor:rgb(1,1,1),borderWidth:0});page.drawText(editorText,{x:x+3,y:y+Math.max(3,objectHeight/3),size,font,color:parseHexColor(editorTextColor),maxWidth:Math.max(1,objectWidth-6)});}
      else if(editorMode==="link"){if(!/^https?:\/\//i.test(editorLink))throw Error("Enter a valid http or https link.");const annotation=doc.context.obj({Type:PDFName.of("Annot"),Subtype:PDFName.of("Link"),Rect:[x,y,x+objectWidth,y+objectHeight],Border:[0,0,0],A:{Type:PDFName.of("Action"),S:PDFName.of("URI"),URI:PDFString.of(editorLink)}});page.node.addAnnot(doc.context.register(annotation));}
     }
+    for(const item of editorGraphicObjects.filter(item=>item.page>=1&&item.page<=doc.getPageCount())){const target=doc.getPage(item.page-1);const {width:pw,height:ph}=target.getSize();const boxW=Math.min(Math.max(8,Number(item.width)||160),pw),boxH=Math.min(Math.max(8,Number(item.height)||48),ph),x=Math.max(0,Math.min(item.x,pw-boxW)),y=Math.max(0,Math.min(item.y,ph-boxH));const encoded=item.dataUrl.split(",")[1]||"";const bytes=Uint8Array.from(atob(encoded),ch=>ch.charCodeAt(0));const image=item.dataUrl.startsWith("data:image/jpeg")?await doc.embedJpg(bytes):await doc.embedPng(bytes);const scale=Math.min(boxW/image.width,boxH/image.height);const drawWidth=image.width*scale,drawHeight=image.height*scale;target.drawImage(image,{x,y,width:drawWidth,height:drawHeight});}
     await download(await doc.save(),base(files[0].name)+"-edited.pdf");
    }
    else if(active==="organize"){
