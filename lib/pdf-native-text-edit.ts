@@ -283,7 +283,7 @@ function parseTextArray(source: string, start: number): ParsedString | null {
     }
     // TJ arrays may interleave numeric kerning adjustments with strings.
     // Keep scanning past numbers, but reject nested/unknown objects.
-    const numberMatch = /^[-+]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)/.exec(source.slice(index));
+    const numberMatch = /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)/.exec(source.slice(index));
     if (!numberMatch) return null;
     index += numberMatch[0].length;
   }
