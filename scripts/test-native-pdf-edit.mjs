@@ -93,7 +93,20 @@ assert.equal(canLocatePdfTextShowOperand("BT /F1 7 Tf (OTHER) Tj ET", "DOCTORS F
   } finally {
     await parsed.destroy();
   }
-  console.log("Native PDF text replacement test passed: only the targeted line changed.");
+  const formDocument = await PDFDocument.create();
+  const formPage = formDocument.addPage([300, 200]);
+  const form = formDocument.getForm();
+  const radio = form.createRadioGroup("test_radio_group");
+  radio.addOptionToPage("Yes", formPage, { x: 30, y: 130, width: 16, height: 16 });
+  radio.addOptionToPage("No", formPage, { x: 30, y: 100, width: 16, height: 16 });
+  radio.select("No");
+  form.updateFieldAppearances();
+  const savedForm = await PDFDocument.load(await formDocument.save());
+  const savedRadio = savedForm.getForm().getRadioGroup("test_radio_group");
+  assert.deepEqual(savedRadio.getOptions(), ["Yes", "No"], "radio choices should survive PDF serialization");
+  assert.equal(savedRadio.getSelected(), "No", "selected radio choice should survive PDF serialization");
+
+  console.log("Native PDF tests passed: targeted text replacement and radio-group serialization.");
 } finally {
   await rm(temporaryDirectory, { recursive: true, force: true });
 }
