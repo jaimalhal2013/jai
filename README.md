@@ -45,6 +45,7 @@ Open http://localhost:3000.
 - Split by size: creates page-preserving PDF parts with an approximate maximum size target; a single page can exceed the target.
 - Bates numbering: stamps sequential identifiers in the bottom-right of each page.
 - Remove annotations: removes all page annotation dictionaries, including comments, links and form widgets.\n- Remove hyperlinks: removes only clickable link annotations while preserving comments, form widgets, stamps and other annotations.
+- Edit PDF hyperlinks: inspect existing web and internal link annotations, then update a selected web-link destination while preserving its clickable area and annotation styling. Internal destinations are listed but not converted or rewritten.
 
 
 - PDF to CSV: exports selectable text grouped into page and line rows; complex tables are not reconstructed.\n- PDF to Excel: groups positioned text into rows and heuristically separates columns using horizontal gaps. Review complex or irregular tables before relying on the worksheet.
