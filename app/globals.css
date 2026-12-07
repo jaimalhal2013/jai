@@ -346,3 +346,23 @@ html,body{background:#080c16;color:#f7fbff}body{background:radial-gradient(ellip
 .workspace-editor .editor-page-wrap{width:100%;min-height:320px}
 .workspace-editor .editor-canvas-layer{max-width:100%}
 @media(max-width:760px){.main:has(.workspace-editor){padding:14px 10px 24px}.workspace-editor>.panel{padding:12px}.workspace-editor .editor-page-wrap{min-height:220px}}
+
+
+/* Full-screen, Sejda-style document workspace */
+.workspace-editor{width:100%;max-width:none;margin:0}
+.main:has(>.workspace-editor){max-width:none;width:100%;padding:14px clamp(12px,1.8vw,28px) 24px}
+.workspace-editor>.panel{width:100%;max-width:none;margin-top:16px;padding:clamp(12px,1.4vw,22px)}
+.workspace-editor .visual-editor{width:100%;max-width:none;margin-top:14px;padding:12px}
+.workspace-editor .editor-page-wrap{width:100%;height:calc(100vh - 310px);min-height:480px;max-height:820px;overflow:auto;padding:20px}
+.workspace-editor .editor-canvas-layer{width:auto;max-width:100%;flex:0 0 auto}
+.workspace-editor .editor-canvas-layer>img{width:auto;max-width:100%;max-height:none;height:auto;object-fit:contain}
+.workspace-editor .editor-preview-head{margin-top:12px}
+.workspace-editor .pdfly-editor-workspace{margin-bottom:10px}
+.workspace-editor .editor-text-object-panel,.workspace-editor .editor-history-controls{margin-bottom:10px}
+@media(max-width:760px){
+ .main:has(>.workspace-editor){padding:10px 8px 18px}
+ .workspace-editor>.panel{padding:9px}
+ .workspace-editor .visual-editor{padding:8px}
+ .workspace-editor .editor-page-wrap{height:calc(100vh - 360px);min-height:360px;padding:8px}
+ .workspace-editor .pdfly-editor-toolbar button,.workspace-editor .pdfly-more-tools button{min-height:38px;padding:7px 9px}
+}
