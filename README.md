@@ -17,6 +17,7 @@ Open http://localhost:3000.
 - Find text in PDF: case-insensitive search across selectable text, with matching page numbers, match counts and excerpts. Scanned pages need OCR first.
 - Merge PDF files
 - Split a PDF into page-range files (ZIP)
+- Split scanned two-page spreads into consecutive left/right or top/bottom pages (rasterized output)
 - Extract and delete pages
 - Rotate all pages or selected page ranges by 90°, 180° or 270°, reverse page order, insert blank pages before selected pages, inspect page dimensions/orientation, and reorder pages
 - Add text watermarks and page numbers
