@@ -770,7 +770,7 @@ export default function Home(){
     }
     form.updateFieldAppearances();await download(await doc.save(),base(files[0].name)+"-filled.pdf");
    }
-   else if(active==="extract-links"){const links=listPdfHyperlinks(doc);const rows=[["page","type","destination"],...links.map(link=>[String(link.pageIndex+1),link.kind,link.url||""])];const csv=rows.map(row=>row.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(",")).join("\r\n");await download(new TextEncoder().encode("\uFEFF"+csv),base(files[0].name)+"-links.csv","text/csv");setNotice("Exported "+links.length+" link annotation(s), including web and internal destinations. Non-URL actions are listed by type.");}
+   else if(active==="extract-links"){const doc=await PDFDocument.load(await files[0].arrayBuffer());const links=listPdfHyperlinks(doc);const rows=[["page","type","destination"],...links.map(link=>[String(link.pageIndex+1),link.kind,link.url||""])];const csv=rows.map(row=>row.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(",")).join("\r\n");await download(new TextEncoder().encode("\uFEFF"+csv),base(files[0].name)+"-links.csv","text/csv");setNotice("Exported "+links.length+" link annotation(s), including web and internal destinations. Non-URL actions are listed by type.");}
    else if(active==="edit-links"){
     const doc=await PDFDocument.load(await files[0].arrayBuffer());
     const link=pdfHyperlinks[selectedPdfHyperlink];
