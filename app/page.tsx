@@ -318,7 +318,7 @@ export default function Home(){
   return()=>{cancelled=true;};
  },[active,files,editorPage,editorZoom]);
  useEffect(()=>{
-  if(active!=="editor"||!["text","replace"].includes(editorMode)||!files[0]||!editorPlacement||!autoMatchPdfStyle)return;
+  if(active!=="editor"||!["text","replace"].includes(editorMode)||!files[0]||!editorPlacement||(editorMode==="text"&&!autoMatchPdfStyle))return;
   let cancelled=false;
   (async()=>{
    try{
@@ -332,10 +332,16 @@ export default function Home(){
      if(!item.str?.trim()||!item.transform)continue;
      const x=Number(item.transform[4]),y=Number(item.transform[5]);
      const size=Math.max(6,Math.min(96,Math.hypot(Number(item.transform[2])||0,Number(item.transform[3])||0)));
-     const distance=Math.hypot(x-editorPlacement.x,y-editorPlacement.y);
+     const itemWidth=Math.max(0,Number(item.width)||0);
+     const itemHeight=Math.max(size,Number(item.height)||size);
+     const dx=editorPlacement.x<x?x-editorPlacement.x:editorPlacement.x>x+itemWidth?editorPlacement.x-(x+itemWidth):0;
+     const dy=Math.max(0,Math.abs(editorPlacement.y-y)-itemHeight);
+     const distance=Math.hypot(dx,dy);
      if(distance<nearestDistance){nearestDistance=distance;nearest={item,size};}
     }
-    if(cancelled||!nearest)return;
+    if(cancelled)return;
+    setDetectedPdfStyle(null);
+    if(!nearest||nearestDistance>Math.max(24,nearest.size*2.5))return;
     const fontName=String(nearest.item.fontName||"");
     const style=(content.styles as Record<string,{fontFamily?:string}>)[fontName];
     const family=style?.fontFamily||fontName||"Unknown";
