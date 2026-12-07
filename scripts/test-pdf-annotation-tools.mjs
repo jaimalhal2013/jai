@@ -14,13 +14,17 @@ try {
   }).outputText;
   const helperPath = join(process.cwd(), "lib", ".pdf-annotation-tools-test.cjs");
   await writeFile(helperPath, compiled, "utf8");
-  const { removePdfHyperlinks } = createRequire(join(temporaryDirectory, "test.cjs"))(helperPath);
+  const { listPdfHyperlinks, updatePdfHyperlink, removePdfHyperlinks } =
+    createRequire(join(temporaryDirectory, "test.cjs"))(helperPath);
 
   const document = await PDFDocument.create();
   const page = document.addPage([300, 200]);
   const link = document.context.obj({
     Type: "Annot", Subtype: "Link", Rect: [10, 10, 100, 30], Border: [0, 0, 0],
-    A: { Type: "Action", S: "URI", URI: PDFString.of("https://example.com") },
+    F: 4, A: { Type: "Action", S: "URI", URI: PDFString.of("https://old.example/path"), IsMap: true },
+  });
+  const internalLink = document.context.obj({
+    Type: "Annot", Subtype: "Link", Rect: [110, 10, 200, 30], Dest: "chapter-one",
   });
   const note = document.context.obj({
     Type: "Annot", Subtype: "Text", Rect: [20, 40, 40, 60], Contents: PDFString.of("Keep this note"),
@@ -28,20 +32,49 @@ try {
   const widget = document.context.obj({
     Type: "Annot", Subtype: "Widget", Rect: [50, 70, 150, 90], FT: "Tx", T: PDFString.of("keepField"),
   });
-  page.node.set(PDFName.of("Annots"), document.context.obj([link, note, widget]));
-  assert.equal(removePdfHyperlinks(document), 1, "exactly the link annotation should be removed");
+  page.node.set(PDFName.of("Annots"), document.context.obj([link, internalLink, note, widget]));
+
+  const listed = listPdfHyperlinks(document);
+  assert.equal(listed.length, 2, "both web and internal links should be discoverable");
+  assert.equal(listed[0].url, "https://old.example/path");
+  assert.equal(listed[0].kind, "web");
+  assert.equal(listed[1].url, null);
+  assert.equal(listed[1].kind, "internal");
+
+  updatePdfHyperlink(document, 0, listed[0].annotationIndex, "https://new.example/document");
+  assert.throws(
+    () => updatePdfHyperlink(document, 0, listed[0].annotationIndex, "javascript:alert(1)"),
+    /Only HTTP and HTTPS/,
+    "unsafe schemes must be rejected",
+  );
+  assert.throws(
+    () => updatePdfHyperlink(document, 0, listed[1].annotationIndex, "https://new.example"),
+    /Only existing web hyperlinks/,
+    "internal destinations must not be silently converted",
+  );
 
   const saved = await PDFDocument.load(await document.save());
-  const annotations = saved.getPage(0).node.Annots();
-  assert.ok(annotations, "non-link annotations should remain on the page");
+  const savedAnnotations = saved.getPage(0).node.Annots();
+  const savedLink = saved.context.lookup(savedAnnotations.get(0));
+  const savedAction = saved.context.lookup(savedLink.get(PDFName.of("A")));
+  assert.equal(savedAction.get(PDFName.of("URI")).decodeText(), "https://new.example/document");
+  assert.equal(savedLink.get(PDFName.of("Rect")).size(), 4, "link rectangle must be preserved");
+  assert.equal(savedLink.get(PDFName.of("Border")).size(), 3, "link border must be preserved");
+  assert.equal(savedLink.get(PDFName.of("F")).asNumber(), 4, "annotation flags must be preserved");
+  assert.equal(savedAction.get(PDFName.of("IsMap")).toString(), "true", "other action entries must be preserved");
+  assert.equal(listPdfHyperlinks(saved)[0].url, "https://new.example/document");
+
+  assert.equal(removePdfHyperlinks(saved), 2, "both web and internal link annotations should be removable");
+  const remaining = saved.getPage(0).node.Annots();
+  assert.ok(remaining, "non-link annotations should remain on the page");
   const subtypes = [];
-  for (let index = 0; index < annotations.size(); index += 1) {
-    const annotation = saved.context.lookup(annotations.get(index));
+  for (let index = 0; index < remaining.size(); index += 1) {
+    const annotation = saved.context.lookup(remaining.get(index));
     subtypes.push(annotation.get(PDFName.of("Subtype")).toString());
   }
   assert.deepEqual(subtypes.sort(), ["/Text", "/Widget"], "notes and form widgets must be preserved");
-  assert.equal(removePdfHyperlinks(saved), 0, "running the operation again should be harmless");
-  console.log("PDF annotation tests passed: hyperlinks removed; text notes and form widgets preserved.");
+  assert.equal(removePdfHyperlinks(saved), 0, "running removal again should be harmless");
+  console.log("PDF annotation tests passed: links listed and edited safely; internal links, notes and widgets preserved.");
 } finally {
   await rm(temporaryDirectory, { recursive: true, force: true });
   await rm(join(process.cwd(), "lib", ".pdf-annotation-tools-test.cjs"), { force: true });
