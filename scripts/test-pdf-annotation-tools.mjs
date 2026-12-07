@@ -23,7 +23,11 @@ try {
     Type: "Annot", Subtype: "Link", Rect: [10, 10, 100, 30], Border: [0, 0, 0],
     F: 4, A: { Type: "Action", S: "URI", URI: PDFString.of("https://old.example/path"), IsMap: true },
   });
-  const secondWebLink = document.context.obj({\n    Type: "Annot", Subtype: "Link", Rect: [110, 10, 200, 30],\n    A: { Type: "Action", S: "URI", URI: PDFString.of("http://old.example/another?q=1#section") },\n  });\n  const internalLink = document.context.obj({
+  const secondWebLink = document.context.obj({
+    Type: "Annot", Subtype: "Link", Rect: [110, 10, 200, 30],
+    A: { Type: "Action", S: "URI", URI: PDFString.of("http://old.example/another?q=1#section") },
+  });
+  const internalLink = document.context.obj({
     Type: "Annot", Subtype: "Link", Rect: [110, 10, 200, 30], Dest: "chapter-one",
   });
   const note = document.context.obj({
@@ -38,17 +42,22 @@ try {
   assert.equal(listed.length, 3, "web and internal links should be discoverable");
   assert.equal(listed[0].url, "https://old.example/path");
   assert.equal(listed[0].kind, "web");
-  assert.equal(listed[1].url, null);
-  assert.equal(listed[1].kind, "internal");
+  assert.equal(listed[1].url, "http://old.example/another?q=1#section");
+  assert.equal(listed[1].kind, "web");
+  assert.equal(listed[2].url, null);
+  assert.equal(listed[2].kind, "internal");
 
-  updatePdfHyperlink(document, 0, listed[0].annotationIndex, "https://new.example/document");\n  assert.equal(replacePdfHyperlinkHost(document, "old.example", "https://migrated.example"), 1, "only matching web hosts should be migrated");\n  assert.throws(() => replacePdfHyperlinkHost(document, "old.example/path", "new.example"), /only a domain name/i);\n  assert.throws(() => replacePdfHyperlinkHost(document, "same.example", "https://same.example"), /must be different/);
+  updatePdfHyperlink(document, 0, listed[0].annotationIndex, "https://new.example/document");
+  assert.equal(replacePdfHyperlinkHost(document, "old.example", "https://migrated.example"), 1, "only matching web hosts should be migrated");
+  assert.throws(() => replacePdfHyperlinkHost(document, "old.example/path", "new.example"), /only a domain name/i);
+  assert.throws(() => replacePdfHyperlinkHost(document, "same.example", "https://same.example"), /must be different/);
   assert.throws(
     () => updatePdfHyperlink(document, 0, listed[0].annotationIndex, "javascript:alert(1)"),
     /Only HTTP and HTTPS/,
     "unsafe schemes must be rejected",
   );
   assert.throws(
-    () => updatePdfHyperlink(document, 0, listed[1].annotationIndex, "https://new.example"),
+    () => updatePdfHyperlink(document, 0, listed[2].annotationIndex, "https://new.example"),
     /Only existing web hyperlinks/,
     "internal destinations must not be silently converted",
   );
@@ -62,9 +71,10 @@ try {
   assert.equal(savedLink.get(PDFName.of("Border")).size(), 3, "link border must be preserved");
   assert.equal(savedLink.get(PDFName.of("F")).asNumber(), 4, "annotation flags must be preserved");
   assert.equal(savedAction.get(PDFName.of("IsMap")).toString(), "true", "other action entries must be preserved");
-  assert.equal(listPdfHyperlinks(saved)[0].url, "https://new.example/document");\n  assert.equal(listPdfHyperlinks(saved)[1].url, "http://migrated.example/another?q=1#section", "bulk migration should preserve scheme, path, query and fragment");
+  assert.equal(listPdfHyperlinks(saved)[0].url, "https://new.example/document");
+  assert.equal(listPdfHyperlinks(saved)[1].url, "http://migrated.example/another?q=1#section", "bulk migration should preserve scheme, path, query and fragment");
 
-  assert.equal(removePdfHyperlinks(saved), 3, "both web and internal link annotations should be removable");
+  assert.equal(removePdfHyperlinks(saved), 3, "all web and internal link annotations should be removable");
   const remaining = saved.getPage(0).node.Annots();
   assert.ok(remaining, "non-link annotations should remain on the page");
   const subtypes = [];
