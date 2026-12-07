@@ -11,7 +11,8 @@
     "prebuild": "node scripts/copy-pdf-worker.mjs",
     "test:native-pdf": "node scripts/test-native-pdf-edit.mjs",
     "test:pdf-annotations": "node scripts/test-pdf-annotation-tools.mjs",
-    "test": "npm run test:native-pdf && npm run test:pdf-annotations"
+    "test:pdf-page-labels": "node scripts/test-pdf-page-labels.mjs",
+    "test": "npm run test:native-pdf && npm run test:pdf-annotations && npm run test:pdf-page-labels"
   },
   "dependencies": {
     "jszip": "^3.10.1",
