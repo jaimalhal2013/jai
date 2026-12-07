@@ -5,7 +5,7 @@ import { join } from "node:path";
 import ts from "typescript";
 
 const require = createRequire(import.meta.url);
-const { PDFDict, PDFDocument, PDFName, StandardFonts, rgb } = require("pdf-lib");
+const { PDFDocument, PDFName, StandardFonts, rgb } = require("pdf-lib");
 
 const temporaryDirectory = await mkdtemp(join(process.cwd(), ".native-pdf-edit-test-"));
 try {
@@ -70,20 +70,7 @@ try {
 
   // Build one raw page stream with a split-string TJ operator, adjacent columns,
   // a duplicate line, and a visible line represented by two separate BT/ET fragments.
-  const resources = page.node.normalizedEntries().Resources;
-  const rawFontResources = resources.get(PDFName.of("Font"));
-  const fontResources = source.context.lookup(rawFontResources, PDFDict);
-  let fontResourceName = "";
-  for (const key of fontResources.keys()) {
-    const rawFont = fontResources.get(key);
-    if (!rawFont) continue;
-    const fontDictionary = source.context.lookup(rawFont, PDFDict);
-    const baseFont = fontDictionary.get(PDFName.of("BaseFont"))?.toString().replace(/^\//, "");
-    if (baseFont === "Helvetica") {
-      fontResourceName = key.toString().replace(/^\//, "");
-      break;
-    }
-  }
+  const fontResourceName = String(font.name || "").replace(/^\//, "");
   assert.ok(fontResourceName, "a standard Helvetica page resource should be available");
   const content = [
     "q",
