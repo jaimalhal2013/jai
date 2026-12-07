@@ -13,6 +13,7 @@ npm run dev
 Open http://localhost:3000.
 
 ## Included tools
+- Compare PDF: creates a page-by-page visual report with Version A, Version B and a red-highlighted difference view side by side. Pixel differences are approximate; pages are paired by page number.
 - Find text in PDF: case-insensitive search across selectable text, with matching page numbers, match counts and excerpts. Scanned pages need OCR first.
 - Merge PDF files
 - Split a PDF into page-range files (ZIP)
