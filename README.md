@@ -24,7 +24,7 @@ Open http://localhost:3000.
 - Flatten interactive forms
 - Convert JPG/PNG images to PDF
 - Basic PDF re-save / object-stream optimization
-- Export PDF information report
+- Export PDF information report, per-page dimensions/orientation and selectable-text font inventory
 - Visual page organizer with thumbnails, drag-to-reorder, rotate, duplicate, delete and undo
 - PDF-to-JPG export with adjustable render resolution (ZIP download)
 - PDF-to-PNG export with adjustable render resolution (ZIP download)
