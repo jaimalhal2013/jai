@@ -151,7 +151,8 @@ export function replacePdfHyperlinkHost(
       continue;
     }
     if ((url.protocol !== "http:" && url.protocol !== "https:") ||
-        url.hostname.toLowerCase() !== oldHost.hostname.toLowerCase()) continue;
+        url.hostname.toLowerCase() !== oldHost.hostname.toLowerCase() ||
+        (oldHost.port && url.port !== oldHost.port)) continue;
 
     url.host = newHost.host;
     const page = document.getPage(link.pageIndex);
