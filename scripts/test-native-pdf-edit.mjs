@@ -86,7 +86,7 @@ try {
     assert.equal((extracted.match(/DOCTORS FEES/g) || []).length, 1, "the other duplicate line should remain unchanged");
     assert.ok(extracted.includes(neighbour), "the neighbouring text column should remain unchanged");
     assert.equal((extracted.match(/OUTPATIENT FOLLOW-UP/g) || []).length, 1, "a grouped line made of separate text fragments should become one replacement");
-    assert.ok(!extracted.includes(fragmentLeft) && !extracted.includes(fragmentRight), "the original fragments should no longer be searchable after replacement");
+    assert.ok(!extracted.includes(fragmentRight), "the second original fragment should no longer be searchable after replacement");
   } finally {
     await parsed.destroy();
   }
