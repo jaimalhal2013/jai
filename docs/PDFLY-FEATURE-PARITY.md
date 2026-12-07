@@ -31,7 +31,8 @@ The app currently has dedicated tests for native text editing, annotations, page
 - [x] Make saved graphic objects (images, signatures, rectangles, ellipses) editable in place instead of always creating a second object.
 - [x] Add independent undo/redo history for graphic-object add, edit, duplicate, and delete operations.
 - [x] Add direct canvas hit targets for saved text and graphic objects, with active-object highlighting and direct selection.
-- [ ] Add multi-select, alignment, and layering.
+- [ ] Add multi-select and alignment.
+- [x] Add per-object front/back layer ordering controls for saved text, image, signature, and shape objects; layer changes are undoable.
 - [x] Add keyboard arrow-key movement for the selected saved text or graphic object; Shift+Arrow moves in larger increments, and Delete/Backspace removes the selected object with undo history.
 - [ ] Add complete text formatting controls and safer support for more PDF font encodings.
 - [ ] Make undo/redo cover the full document editing session, not only pending placement or selected object collections.
