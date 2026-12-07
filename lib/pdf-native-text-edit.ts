@@ -88,7 +88,7 @@ const winAnsiSpecial: Record<number, number> = {
 function bytesToBinaryString(bytes: Uint8Array): string {
   let result = "";
   for (let i = 0; i < bytes.length; i += 0x8000) {
-    result += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    result += String.fromCharCode(...Array.from(bytes.subarray(i, i + 0x8000)));
   }
   return result;
 }
@@ -218,7 +218,8 @@ function getBlockMatrix(block: string, beforeIndex: number): { ctm: Matrix; text
 
 function encodeWinAnsiLiteral(value: string): string | null {
   let literal = "(";
-  for (const character of value) {
+  for (let characterIndex = 0; characterIndex < value.length; characterIndex++) {
+    const character = value[characterIndex];
     const code = character.codePointAt(0)!;
     const byte = code <= 0x7f || (code >= 0xa0 && code <= 0xff)
       ? code
@@ -616,7 +617,7 @@ export async function replaceNativePdfText(
   if (!fontResource || !standardFont) return { ok: false, reason: "The requested font variant could not be added safely to this PDF page." };
   const metricFont = await document.embedFont(standardFont as any);
   const targetSize = Math.max(4, Math.min(144, Number(options.fontSize) || first.fontSize));
-  const sourceWidth = Math.max(1, Number(selection.width) || candidates.reduce((sum, candidate) => sum + Number(candidate.streamText.length > 0 ? candidate.fontSize : 0), 0));
+  const sourceWidth = Math.max(1, Number(selection.width) || getFragments(selection).reduce((sum, fragment) => sum + Math.max(0, Number(fragment.width) || 0), 0));
   const replacementWidth = metricFont.widthOfTextAtSize(replacement, targetSize);
   const horizontalScale = replacementWidth > sourceWidth ? Math.max(45, Math.min(100, sourceWidth / replacementWidth * 100)) : 100;
   if (replacementWidth > sourceWidth && horizontalScale <= 45) {
@@ -640,7 +641,7 @@ export async function replaceNativePdfText(
     group.blocks.push(patchTextBlock(candidate, replacementLiteral, index === 0, fontResource, targetSize, horizontalScale, movePosition, color));
   });
 
-  for (const group of streamEdits.values()) {
+  for (const group of Array.from(streamEdits.values())) {
     let updated = group.original;
     group.blocks.sort((a, b) => b.start - a.start);
     for (const edit of group.blocks) {
