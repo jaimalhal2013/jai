@@ -7,8 +7,9 @@ import JSZip from "jszip";
 import googleFontFamilies from "../data/google-fonts.json";
 import { groupPdfTextLines } from "../lib/pdf-text-layout";
 import { inspectNativePdfTextStyle, replaceNativePdfText } from "../lib/pdf-native-text-edit";
+import { removePdfHyperlinks } from "../lib/pdf-annotation-tools";
 
-type ToolId = "workflow"|"find"|"compare"|"merge"|"split"|"compress"|"rotate"|"delete"|"extract"|"extract-images"|"watermark"|"page-numbers"|"images"|"reorder"|"metadata"|"flatten"|"info"|"edit"|"sign"|"crop"|"annotate"|"organize"|"pdf-to-jpg"|"editor"|"fill"|"protect"|"unlock"|"ocr"|"pdf-to-word"|"pdf-to-excel"|"word-to-pdf"|"excel-to-pdf"|"redact"|"certificate-sign"|"pdf-to-text"|"split-half"|"split-pages"|"split-odd-even"|"alternate-mix"|"pdf-to-png"|"grayscale"|"flip"|"n-up"|"split-size"|"split-text"|"bates"|"remove-annotations"|"bookmarks"|"split-bookmarks"|"resize"|"header-footer"|"pdf-to-csv"|"rename"|"pdf-to-ppt"|"repair"|"html-to-pdf"|"pdf-to-tiff"|"deskew";
+type ToolId = "workflow"|"find"|"compare"|"merge"|"split"|"compress"|"rotate"|"delete"|"extract"|"extract-images"|"watermark"|"page-numbers"|"images"|"reorder"|"metadata"|"flatten"|"info"|"edit"|"sign"|"crop"|"annotate"|"organize"|"pdf-to-jpg"|"editor"|"fill"|"protect"|"unlock"|"ocr"|"pdf-to-word"|"pdf-to-excel"|"word-to-pdf"|"excel-to-pdf"|"redact"|"certificate-sign"|"pdf-to-text"|"split-half"|"split-pages"|"split-odd-even"|"alternate-mix"|"pdf-to-png"|"grayscale"|"flip"|"n-up"|"split-size"|"split-text"|"bates"|"remove-annotations"|"remove-links"|"bookmarks"|"split-bookmarks"|"resize"|"header-footer"|"pdf-to-csv"|"rename"|"pdf-to-ppt"|"repair"|"html-to-pdf"|"pdf-to-tiff"|"deskew";
 type Tool = {id:ToolId;name:string;description:string;category:string;icon:typeof FileText};
 const tools:Tool[]=[
 {id:"compare",name:"Compare PDF",description:"Compare two PDF versions page by page and create a visual difference report.",category:"Organize",icon:Files},
@@ -20,7 +21,8 @@ const tools:Tool[]=[
 {id:"split-text",name:"Split by Text",description:"Start a new PDF whenever a chosen phrase appears on a page.",category:"Organize",icon:Scissors},
 {id:"split-bookmarks",name:"Split by Bookmarks",description:"Create separate PDFs from the document outline and chapter bookmarks.",category:"Organize",icon:Scissors},
 {id:"bates",name:"Bates Numbering",description:"Stamp sequential legal document identifiers across PDF pages.",category:"Edit",icon:FileText},
-{id:"remove-annotations",name:"Remove Annotations",description:"Remove PDF annotations and comments from every page.",category:"Edit",icon:Trash2},
+{id:"remove-annotations",name:"Remove Annotations",description:"Remove all page annotations, including comments, links and form widgets.",category:"Edit",icon:Trash2},
+{id:"remove-links",name:"Remove Hyperlinks",description:"Remove clickable web and document links while preserving comments, form fields and other annotations.",category:"Edit",icon:Trash2},
 {id:"bookmarks",name:"Create Bookmarks",description:"Add a clickable PDF outline from page numbers and titles.",category:"Edit",icon:FileText},
 {id:"resize",name:"Resize PDF",description:"Change page dimensions to common paper sizes or custom dimensions.",category:"Organize",icon:Crop},
 {id:"header-footer",name:"Header & Footer",description:"Add custom header and footer text with optional page numbering.",category:"Edit",icon:FileText},
@@ -75,7 +77,7 @@ const catalogSections:{title:string;ids:ToolId[]}[]=[
  {title:"AUTOMATE",ids:["workflow"]},
  {title:"MERGE & COMPARE",ids:["merge","alternate-mix","organize","compare"]},
  {title:"SPLIT",ids:["extract","split","split-size","split-text","split-bookmarks","split-half","split-pages","split-odd-even","delete"]},
- {title:"EDIT & SIGN",ids:["editor","edit","fill","sign","certificate-sign","annotate","watermark","metadata","flatten","redact","bates","remove-annotations","bookmarks"]},
+ {title:"EDIT & SIGN",ids:["editor","edit","fill","sign","certificate-sign","annotate","watermark","metadata","flatten","redact","bates","remove-annotations","remove-links","bookmarks"]},
  {title:"COMPRESS & SCANS",ids:["compress","grayscale","ocr"]},
  {title:"SECURITY",ids:["protect","unlock"]},
  {title:"CONVERT FROM PDF",ids:["pdf-to-excel","pdf-to-csv","pdf-to-ppt","pdf-to-tiff","pdf-to-jpg","pdf-to-png","pdf-to-word","pdf-to-text","html-to-pdf","info"]},
@@ -600,6 +602,8 @@ export default function Home(){
       pages.forEach(page=>{const size=page.getSize();if(margin*2>=Math.min(size.width,size.height))throw Error("Crop margin is too large for one or more pages.");page.setCropBox(margin,margin,size.width-margin*2,size.height-margin*2);});
      }else if(step.action==="remove-annotations"){
       pages.forEach(page=>page.node.delete(PDFName.of("Annots")));
+     }else if(step.action==="remove-links"){
+      removePdfHyperlinks(doc);
      }else if(step.action==="bates"){
       const prefix=value||"JAI";
       pages.forEach((page,index)=>{const size=page.getSize();page.drawText(prefix+"-"+String(index+1).padStart(6,"0"),{x:Math.max(24,size.width-150),y:18,size:9,font:helvetica,color:rgb(.2,.22,.26)});});
@@ -867,6 +871,12 @@ if(!organizedPages.length)throw Error("Add a PDF and keep at least one page.");c
    }
    else if(active==="remove-annotations"){
     doc.getPages().forEach(p=>p.node.delete(PDFName.of("Annots")));await download(await doc.save(),name+"-without-annotations.pdf");
+   }
+   else if(active==="remove-links"){
+    const removed=removePdfHyperlinks(doc);
+    if(!removed)throw Error("No clickable link annotations were found in this PDF.");
+    await download(await doc.save(),name+"-without-links.pdf");
+    setNotice("Removed "+removed+" hyperlink annotation(s). Comments, form fields and other annotations were preserved.");
    }
    else if(active==="bookmarks"){    const entries=bookmarkLines.split("\n").map(line=>{const parts=line.split("|");return{page:Number(parts[0]?.trim()),title:parts.slice(1).join("|").trim()};}).filter(item=>item.title);
     if(!entries.length)throw Error("Add at least one bookmark as page number | title.");
