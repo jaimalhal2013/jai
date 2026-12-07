@@ -106,7 +106,29 @@ assert.equal(canLocatePdfTextShowOperand("BT /F1 7 Tf (OTHER) Tj ET", "DOCTORS F
   assert.deepEqual(savedRadio.getOptions(), ["Yes", "No"], "radio choices should survive PDF serialization");
   assert.equal(savedRadio.getSelected(), "No", "selected radio choice should survive PDF serialization");
 
-  console.log("Native PDF tests passed: targeted text replacement and radio-group serialization.");
+  const metadataDocument = await PDFDocument.create();
+  metadataDocument.addPage([300, 200]);
+  const creationDate = new Date("2024-01-02T03:04:05.000Z");
+  const modificationDate = new Date("2025-06-07T08:09:10.000Z");
+  metadataDocument.setTitle("Metadata round-trip");
+  metadataDocument.setAuthor("PDFLY Test");
+  metadataDocument.setSubject("Metadata regression");
+  metadataDocument.setCreator("PDFLY test harness");
+  metadataDocument.setProducer("PDFLY");
+  metadataDocument.setKeywords(["pdf", "metadata", "regression"]);
+  metadataDocument.setCreationDate(creationDate);
+  metadataDocument.setModificationDate(modificationDate);
+  const reopenedMetadata = await PDFDocument.load(await metadataDocument.save());
+  assert.equal(reopenedMetadata.getTitle(), "Metadata round-trip");
+  assert.equal(reopenedMetadata.getAuthor(), "PDFLY Test");
+  assert.equal(reopenedMetadata.getSubject(), "Metadata regression");
+  assert.equal(reopenedMetadata.getCreator(), "PDFLY test harness");
+  assert.equal(reopenedMetadata.getProducer(), "PDFLY");
+  assert.deepEqual(reopenedMetadata.getKeywords(), ["pdf", "metadata", "regression"]);
+  assert.equal(reopenedMetadata.getCreationDate()?.toISOString(), creationDate.toISOString());
+  assert.equal(reopenedMetadata.getModificationDate()?.toISOString(), modificationDate.toISOString());
+
+  console.log("Native PDF tests passed: targeted text replacement, radio-group serialization and metadata round-trip.");
 } finally {
   await rm(temporaryDirectory, { recursive: true, force: true });
 }
