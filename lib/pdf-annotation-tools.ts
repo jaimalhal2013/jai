@@ -1,4 +1,84 @@
-import { PDFDict, PDFDocument, PDFName } from "pdf-lib";
+import { PDFDict, PDFDocument, PDFHexString, PDFName, PDFString } from "pdf-lib";
+
+export type PdfHyperlink = {
+  pageIndex: number;
+  annotationIndex: number;
+  url: string | null;
+  kind: "web" | "internal" | "other";
+};
+
+/** Resolve link annotations without changing the source document. */
+export function listPdfHyperlinks(document: PDFDocument): PdfHyperlink[] {
+  const links: PdfHyperlink[] = [];
+  for (const [pageIndex, page] of document.getPages().entries()) {
+    const annotations = page.node.Annots();
+    if (!annotations) continue;
+    for (let annotationIndex = 0; annotationIndex < annotations.size(); annotationIndex += 1) {
+      const annotation = document.context.lookup(annotations.get(annotationIndex));
+      if (!(annotation instanceof PDFDict) ||
+          annotation.get(PDFName.of("Subtype"))?.toString() !== "/Link") continue;
+
+      const actionEntry = annotation.get(PDFName.of("A"));
+      const action = actionEntry ? document.context.lookup(actionEntry) : undefined;
+      const actionType = action instanceof PDFDict
+        ? action.get(PDFName.of("S"))?.toString()
+        : undefined;
+      if (actionType === "/URI" && action instanceof PDFDict) {
+        const uri = action.get(PDFName.of("URI"));
+        const url = uri instanceof PDFString || uri instanceof PDFHexString
+          ? uri.decodeText()
+          : null;
+        links.push({ pageIndex, annotationIndex, url, kind: "web" });
+      } else if (annotation.has(PDFName.of("Dest"))) {
+        links.push({ pageIndex, annotationIndex, url: null, kind: "internal" });
+      } else {
+        links.push({ pageIndex, annotationIndex, url: null, kind: "other" });
+      }
+    }
+  }
+  return links;
+}
+
+/**
+ * Change the URL of an existing web link. Its rectangle, border, flags and
+ * all unrelated annotation/action dictionary entries remain untouched.
+ */
+export function updatePdfHyperlink(
+  document: PDFDocument,
+  pageIndex: number,
+  annotationIndex: number,
+  newUrl: string,
+): void {
+  const normalizedUrl = newUrl.trim();
+  let parsedUrl: URL;
+  try {
+    parsedUrl = new URL(normalizedUrl);
+  } catch {
+    throw new Error("Enter a valid absolute web address.");
+  }
+  if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
+    throw new Error("Only HTTP and HTTPS hyperlink addresses are supported.");
+  }
+
+  const page = document.getPage(pageIndex);
+  const annotations = page.node.Annots();
+  if (!annotations || !Number.isInteger(annotationIndex) ||
+      annotationIndex < 0 || annotationIndex >= annotations.size()) {
+    throw new Error("The selected PDF link could not be found.");
+  }
+  const annotation = document.context.lookup(annotations.get(annotationIndex));
+  if (!(annotation instanceof PDFDict) ||
+      annotation.get(PDFName.of("Subtype"))?.toString() !== "/Link") {
+    throw new Error("The selected PDF annotation is not a hyperlink.");
+  }
+  const actionEntry = annotation.get(PDFName.of("A"));
+  const action = actionEntry ? document.context.lookup(actionEntry) : undefined;
+  if (!(action instanceof PDFDict) ||
+      action.get(PDFName.of("S"))?.toString() !== "/URI") {
+    throw new Error("Only existing web hyperlinks can be edited; internal destinations are unchanged.");
+  }
+  action.set(PDFName.of("URI"), PDFString.of(normalizedUrl));
+}
 
 /**
  * Remove only link annotations, preserving comments, form widgets, stamps,
