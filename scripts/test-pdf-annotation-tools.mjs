@@ -74,6 +74,26 @@ try {
   assert.equal(listPdfHyperlinks(saved)[0].url, "https://new.example/document");
   assert.equal(listPdfHyperlinks(saved)[1].url, "http://migrated.example/another?q=1#section", "bulk migration should preserve scheme, path, query and fragment");
 
+  const portDocument = await PDFDocument.create();
+  const portPage = portDocument.addPage([300, 200]);
+  const port8080 = portDocument.context.obj({
+    Type: "Annot", Subtype: "Link", Rect: [10, 10, 100, 30],
+    A: { Type: "Action", S: "URI", URI: PDFString.of("https://old.example:8080/selected") },
+  });
+  const port9090 = portDocument.context.obj({
+    Type: "Annot", Subtype: "Link", Rect: [110, 10, 200, 30],
+    A: { Type: "Action", S: "URI", URI: PDFString.of("https://old.example:9090/untouched") },
+  });
+  portPage.node.set(PDFName.of("Annots"), portDocument.context.obj([port8080, port9090]));
+  assert.equal(
+    replacePdfHyperlinkHost(portDocument, "old.example:8080", "new.example:8443"),
+    1,
+    "an explicitly supplied source port should restrict migration to that port",
+  );
+  const portLinks = listPdfHyperlinks(portDocument);
+  assert.equal(portLinks[0].url, "https://new.example:8443/selected");
+  assert.equal(portLinks[1].url, "https://old.example:9090/untouched", "links on other ports should remain unchanged");
+
   assert.equal(removePdfHyperlinks(saved), 3, "all web and internal link annotations should be removable");
   const remaining = saved.getPage(0).node.Annots();
   assert.ok(remaining, "non-link annotations should remain on the page");
