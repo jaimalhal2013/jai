@@ -302,7 +302,7 @@ function findCandidateInStream(
     const blockStart = blockMatch.index + blockMatch[0].indexOf(block);
     const shown = findTextToken(block, target);
     if (!shown || shown.count !== 1) continue;
-    const fontMatches = [...block.matchAll(fontCommand)].filter(match => match.index !== undefined && match.index < shown.token.start);
+    const fontMatches = Array.from(block.matchAll(fontCommand)).filter(match => match.index !== undefined && match.index < shown.token.start);
     const fontMatch = fontMatches[fontMatches.length - 1];
     if (!fontMatch || fontMatch.index === undefined) continue;
     const matrix = getBlockMatrix(block, shown.token.start);
@@ -405,7 +405,7 @@ function numberString(value: number): string {
 }
 
 function getPriorHorizontalScale(block: string, beforeIndex: number): number {
-  const matches = [...block.slice(0, beforeIndex).matchAll(/([-+]?(?:\d+(?:\.\d*)?|\.\d+))\s+Tz\b/g)];
+  const matches = Array.from(block.slice(0, beforeIndex).matchAll(/([-+]?(?:\d+(?:\.\d*)?|\.\d+))\s+Tz\b/g));
   return matches.length ? Number(matches[matches.length - 1][1]) : 100;
 }
 
