@@ -284,9 +284,9 @@ export default function Home(){
  const editorPreviewImageRef=useRef<HTMLImageElement>(null);
 
  useEffect(()=>{
-  if(active!=="edit-links"||!files[0]){setPdfHyperlinks([]);setSelectedPdfHyperlink(-1);return;}
+  if(active!=="edit-links"||!files[0]){setPdfHyperlinks([]);setSelectedPdfHyperlink(-1);setReplacementLinkUrl("");return;}
   let cancelled=false;
-  (async()=>{try{const doc=await PDFDocument.load(await files[0].arrayBuffer());const links=listPdfHyperlinks(doc);if(!cancelled){setPdfHyperlinks(links);setSelectedPdfHyperlink(links.findIndex(link=>link.kind==="web"));}}catch{if(!cancelled){setPdfHyperlinks([]);setSelectedPdfHyperlink(-1);setNotice("Could not inspect hyperlinks in this PDF.");}}})();
+  (async()=>{try{const doc=await PDFDocument.load(await files[0].arrayBuffer());const links=listPdfHyperlinks(doc);if(!cancelled){setPdfHyperlinks(links);const firstWebLink=links.findIndex(link=>link.kind==="web");setSelectedPdfHyperlink(firstWebLink);setReplacementLinkUrl(firstWebLink>=0?links[firstWebLink].url||"": "");}}catch{if(!cancelled){setPdfHyperlinks([]);setSelectedPdfHyperlink(-1);setNotice("Could not inspect hyperlinks in this PDF.");}}})();
   return()=>{cancelled=true;};
  },[active,files]);
 
