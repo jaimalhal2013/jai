@@ -610,6 +610,7 @@ export default function Home(){
    }
    else if(active==="editor"){
     const queuedTextObjects=editorTextObjects.filter(item=>item.page>=1&&item.page<=doc.getPageCount());
+    const advanced=await import("../lib/advanced-pdf");
     const currentTextObject=editorMode==="text"&&editorPlacement&&editorText.trim()?{id:activeTextObjectId||"current",page:editorPage,x:editorPlacement.x,y:editorPlacement.y,text:editorText,font:editorFont,fontSize:editorFontSize,color:editorTextColor,width:editorWidth,height:editorHeight}:null;
     if(editorMode==="text"){
      const textObjects=[...queuedTextObjects.filter(item=>item.id!==activeTextObjectId),...(currentTextObject?[currentTextObject]:[])];
@@ -630,7 +631,7 @@ export default function Home(){
      const objectHeight=Math.min(Math.max(8,Number(editorHeight)||48),pageHeight);
      const x=Math.max(0,Math.min(editorPlacement.x,pageWidth-objectWidth));
      const y=Math.max(0,Math.min(editorPlacement.y,pageHeight-objectHeight));
-     const advanced=await import("../lib/advanced-pdf");const font=await advanced.embedDocumentFont(doc,editorFont,customFontFile);const size=Math.max(6,Math.min(96,Number(editorFontSize)||18));
+     const font=await advanced.embedDocumentFont(doc,editorFont,customFontFile);const size=Math.max(6,Math.min(96,Number(editorFontSize)||18));
      if(editorMode==="sign"&&signatureImage){const image=await doc.embedPng(signatureImage);const drawWidth=objectWidth;const drawHeight=Math.min(objectHeight,drawWidth*image.height/image.width);page.drawImage(image,{x,y,width:drawWidth,height:drawHeight});}else if(editorMode==="sign"){if(!editorText.trim())throw Error("Draw a signature or enter signature text.");const activeFont=await doc.embedFont(StandardFonts.TimesRomanItalic);page.drawText(editorText,{x,y,size:size*1.25,font:activeFont,color:parseHexColor(editorTextColor),maxWidth:pageWidth-x});}
      else if(editorMode==="image"){if(!editorImage)throw Error("Choose a JPG or PNG image first.");const bytes=await editorImage.arrayBuffer();const image=isPngFile(editorImage)?await doc.embedPng(bytes):await doc.embedJpg(bytes);let drawWidth=objectWidth;let drawHeight=drawWidth*image.height/image.width;if(drawHeight>pageHeight-y){drawHeight=pageHeight-y;drawWidth=drawHeight*image.width/image.height;}page.drawImage(image,{x,y,width:drawWidth,height:drawHeight});}
      else if(editorMode==="rectangle")page.drawRectangle({x,y,width:objectWidth,height:objectHeight,color:parseHexColor(editorColor),opacity:.35,borderColor:parseHexColor("#4b4b55"),borderWidth:1});
