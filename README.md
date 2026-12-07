@@ -24,7 +24,7 @@ Open http://localhost:3000.
 - Add page numbers with custom format placeholders, starting number, font size and six top/bottom alignment positions
 - Edit PDF title, author, subject, creator and comma-separated keyword metadata; inspect creator, producer, keywords and creation/modification dates in the information report
 - Flatten interactive forms
-- Convert JPG/PNG images to PDF
+- Convert JPG, PNG and WebP images to PDF
 - Basic PDF re-save / object-stream optimization
 - Export PDF information report, per-page dimensions/orientation and selectable-text font inventory
 - Visual page organizer with thumbnails, drag-to-reorder, rotate, duplicate, delete and undo
