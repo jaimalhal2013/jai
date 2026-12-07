@@ -12,7 +12,8 @@
     "test:native-pdf": "node scripts/test-native-pdf-edit.mjs",
     "test:pdf-annotations": "node scripts/test-pdf-annotation-tools.mjs",
     "test:pdf-page-labels": "node scripts/test-pdf-page-labels.mjs",
-    "test": "npm run test:native-pdf && npm run test:pdf-annotations && npm run test:pdf-page-labels"
+    "test:pdf-comments": "node scripts/test-pdf-comment-tools.mjs",
+    "test": "npm run test:native-pdf && npm run test:pdf-annotations && npm run test:pdf-page-labels && npm run test:pdf-comments"
   },
   "dependencies": {
     "jszip": "^3.10.1",
