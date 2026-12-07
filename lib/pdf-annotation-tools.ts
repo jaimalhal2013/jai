@@ -105,3 +105,66 @@ export function removePdfHyperlinks(document: PDFDocument): number {
   }
   return removed;
 }
+
+
+/**
+ * Migrate links from one hostname to another while retaining each URL's
+ * scheme, path, query and fragment. Only existing HTTP(S) URI annotations
+ * whose hostname matches the source are changed.
+ */
+export function replacePdfHyperlinkHost(
+  document: PDFDocument,
+  oldHostInput: string,
+  newHostInput: string,
+): number {
+  function parseHost(value: string, label: string): URL {
+    const trimmed = value.trim();
+    if (!trimmed) throw new Error(`Enter the ${label} domain.`);
+    let parsed: URL;
+    try {
+      parsed = new URL(trimmed.includes("://") ? trimmed : `https://${trimmed}`);
+    } catch {
+      throw new Error(`Enter a valid ${label} domain.`);
+    }
+    if ((parsed.protocol !== "http:" && parsed.protocol !== "https:") ||
+        parsed.username || parsed.password || parsed.pathname !== "/" ||
+        parsed.search || parsed.hash) {
+      throw new Error(`Enter only a domain name for the ${label} domain.`);
+    }
+    return parsed;
+  }
+
+  const oldHost = parseHost(oldHostInput, "current");
+  const newHost = parseHost(newHostInput, "replacement");
+  if (oldHost.hostname.toLowerCase() === newHost.hostname.toLowerCase() &&
+      oldHost.port === newHost.port) {
+    throw new Error("The current and replacement domains must be different.");
+  }
+
+  let updated = 0;
+  for (const link of listPdfHyperlinks(document)) {
+    if (link.kind !== "web" || !link.url) continue;
+    let url: URL;
+    try {
+      url = new URL(link.url);
+    } catch {
+      continue;
+    }
+    if ((url.protocol !== "http:" && url.protocol !== "https:") ||
+        url.hostname.toLowerCase() !== oldHost.hostname.toLowerCase()) continue;
+
+    url.host = newHost.host;
+    const page = document.getPage(link.pageIndex);
+    const annotations = page.node.Annots();
+    if (!annotations || link.annotationIndex >= annotations.size()) continue;
+    const annotation = document.context.lookup(annotations.get(link.annotationIndex));
+    if (!(annotation instanceof PDFDict)) continue;
+    const actionEntry = annotation.get(PDFName.of("A"));
+    const action = actionEntry ? document.context.lookup(actionEntry) : undefined;
+    if (!(action instanceof PDFDict) ||
+        action.get(PDFName.of("S"))?.toString() !== "/URI") continue;
+    action.set(PDFName.of("URI"), PDFString.of(url.toString()));
+    updated += 1;
+  }
+  return updated;
+}
