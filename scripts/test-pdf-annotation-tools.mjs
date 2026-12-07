@@ -14,7 +14,7 @@ try {
   }).outputText;
   const helperPath = join(process.cwd(), "lib", ".pdf-annotation-tools-test.cjs");
   await writeFile(helperPath, compiled, "utf8");
-  const { listPdfHyperlinks, updatePdfHyperlink, removePdfHyperlinks } =
+  const { listPdfHyperlinks, updatePdfHyperlink, replacePdfHyperlinkHost, removePdfHyperlinks } =
     createRequire(join(temporaryDirectory, "test.cjs"))(helperPath);
 
   const document = await PDFDocument.create();
@@ -23,7 +23,7 @@ try {
     Type: "Annot", Subtype: "Link", Rect: [10, 10, 100, 30], Border: [0, 0, 0],
     F: 4, A: { Type: "Action", S: "URI", URI: PDFString.of("https://old.example/path"), IsMap: true },
   });
-  const internalLink = document.context.obj({
+  const secondWebLink = document.context.obj({\n    Type: "Annot", Subtype: "Link", Rect: [110, 10, 200, 30],\n    A: { Type: "Action", S: "URI", URI: PDFString.of("http://old.example/another?q=1#section") },\n  });\n  const internalLink = document.context.obj({
     Type: "Annot", Subtype: "Link", Rect: [110, 10, 200, 30], Dest: "chapter-one",
   });
   const note = document.context.obj({
@@ -32,16 +32,16 @@ try {
   const widget = document.context.obj({
     Type: "Annot", Subtype: "Widget", Rect: [50, 70, 150, 90], FT: "Tx", T: PDFString.of("keepField"),
   });
-  page.node.set(PDFName.of("Annots"), document.context.obj([link, internalLink, note, widget]));
+  page.node.set(PDFName.of("Annots"), document.context.obj([link, secondWebLink, internalLink, note, widget]));
 
   const listed = listPdfHyperlinks(document);
-  assert.equal(listed.length, 2, "both web and internal links should be discoverable");
+  assert.equal(listed.length, 3, "web and internal links should be discoverable");
   assert.equal(listed[0].url, "https://old.example/path");
   assert.equal(listed[0].kind, "web");
   assert.equal(listed[1].url, null);
   assert.equal(listed[1].kind, "internal");
 
-  updatePdfHyperlink(document, 0, listed[0].annotationIndex, "https://new.example/document");
+  updatePdfHyperlink(document, 0, listed[0].annotationIndex, "https://new.example/document");\n  assert.equal(replacePdfHyperlinkHost(document, "old.example", "https://migrated.example"), 1, "only matching web hosts should be migrated");\n  assert.throws(() => replacePdfHyperlinkHost(document, "old.example/path", "new.example"), /only a domain name/i);\n  assert.throws(() => replacePdfHyperlinkHost(document, "same.example", "https://same.example"), /must be different/);
   assert.throws(
     () => updatePdfHyperlink(document, 0, listed[0].annotationIndex, "javascript:alert(1)"),
     /Only HTTP and HTTPS/,
@@ -62,9 +62,9 @@ try {
   assert.equal(savedLink.get(PDFName.of("Border")).size(), 3, "link border must be preserved");
   assert.equal(savedLink.get(PDFName.of("F")).asNumber(), 4, "annotation flags must be preserved");
   assert.equal(savedAction.get(PDFName.of("IsMap")).toString(), "true", "other action entries must be preserved");
-  assert.equal(listPdfHyperlinks(saved)[0].url, "https://new.example/document");
+  assert.equal(listPdfHyperlinks(saved)[0].url, "https://new.example/document");\n  assert.equal(listPdfHyperlinks(saved)[1].url, "http://migrated.example/another?q=1#section", "bulk migration should preserve scheme, path, query and fragment");
 
-  assert.equal(removePdfHyperlinks(saved), 2, "both web and internal link annotations should be removable");
+  assert.equal(removePdfHyperlinks(saved), 3, "both web and internal link annotations should be removable");
   const remaining = saved.getPage(0).node.Annots();
   assert.ok(remaining, "non-link annotations should remain on the page");
   const subtypes = [];
@@ -74,7 +74,7 @@ try {
   }
   assert.deepEqual(subtypes.sort(), ["/Text", "/Widget"], "notes and form widgets must be preserved");
   assert.equal(removePdfHyperlinks(saved), 0, "running removal again should be harmless");
-  console.log("PDF annotation tests passed: links listed and edited safely; internal links, notes and widgets preserved.");
+  console.log("PDF annotation tests passed: links listed, edited and domain-migrated safely; internal links, notes and widgets preserved.");
 } finally {
   await rm(temporaryDirectory, { recursive: true, force: true });
   await rm(join(process.cwd(), "lib", ".pdf-annotation-tools-test.cjs"), { force: true });
