@@ -19,7 +19,7 @@ Open http://localhost:3000.
 - Extract and delete pages
 - Rotate and reorder pages
 - Add text watermarks and page numbers
-- Edit PDF title, author, subject and comma-separated keyword metadata
+- Edit PDF title, author, subject, creator and comma-separated keyword metadata; inspect creator, producer, keywords and creation/modification dates in the information report
 - Flatten interactive forms
 - Convert JPG/PNG images to PDF
 - Basic PDF re-save / object-stream optimization
