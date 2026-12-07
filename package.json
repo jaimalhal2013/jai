@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint .",
     "predev": "node scripts/copy-pdf-worker.mjs",
-    "prebuild": "node scripts/copy-pdf-worker.mjs"
+    "prebuild": "node scripts/copy-pdf-worker.mjs",
+    "test:native-pdf": "node scripts/test-native-pdf-edit.mjs"
   },
   "dependencies": {
     "jszip": "^3.10.1",

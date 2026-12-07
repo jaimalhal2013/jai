@@ -1,0 +1,72 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import ts from "typescript";
+
+const require = createRequire(import.meta.url);
+const { PDFDocument, StandardFonts, rgb } = require("pdf-lib");
+
+const temporaryDirectory = await mkdtemp(join(process.cwd(), ".native-pdf-edit-test-"));
+try {
+  const helperSource = await readFile(join(process.cwd(), "lib/pdf-native-text-edit.ts"), "utf8");
+  const compiled = ts.transpileModule(helperSource, {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2019,
+      esModuleInterop: true,
+    },
+  }).outputText;
+  const helperPath = join(temporaryDirectory, "pdf-native-text-edit.cjs");
+  await writeFile(helperPath, compiled, "utf8");
+  const loadFromTemp = createRequire(join(temporaryDirectory, "test.cjs"));
+  const { replaceNativePdfText } = loadFromTemp(helperPath);
+
+  const source = await PDFDocument.create();
+  const page = source.addPage([595.28, 841.89]);
+  const font = await source.embedFont(StandardFonts.Helvetica);
+  const size = 7;
+  const firstLine = "DOCTORS FEES";
+  const neighbour = "Dr. RISHABH RAKESH RAJ";
+  const x = 55;
+  const y = 780;
+  page.drawText(firstLine, { x, y, size, font, color: rgb(0, 0, 0) });
+  page.drawText(neighbour, { x: 300, y, size, font, color: rgb(0, 0, 0) });
+  page.drawText(firstLine, { x, y: y - 20, size, font, color: rgb(0, 0, 0) });
+
+  const selection = {
+    str: firstLine,
+    transform: [size, 0, 0, size, x, y],
+    width: font.widthOfTextAtSize(firstLine, size),
+    height: size,
+    fragments: [{
+      str: firstLine,
+      transform: [size, 0, 0, size, x, y],
+      width: font.widthOfTextAtSize(firstLine, size),
+      height: size,
+      fontName: "Helvetica",
+      fontFamily: "sans-serif",
+    }],
+  };
+
+  const result = await replaceNativePdfText(source, 0, selection, "CONSULTATION FEES");
+  assert.equal(result.ok, true, result.ok ? "" : result.reason);
+  const outputBytes = await source.save();
+
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const parsedTask = pdfjs.getDocument({ data: outputBytes, disableFontFace: true, useSystemFonts: true, isEvalSupported: false });
+  const parsed = await parsedTask.promise;
+  try {
+    const parsedPage = await parsed.getPage(1);
+    const textContent = await parsedPage.getTextContent();
+    const extracted = textContent.items.map(item => "str" in item ? item.str : "").join(" ");
+    assert.equal((extracted.match(/CONSULTATION FEES/g) || []).length, 1, "replacement should appear exactly once");
+    assert.equal((extracted.match(/DOCTORS FEES/g) || []).length, 1, "the other duplicate line should remain unchanged");
+    assert.ok(extracted.includes(neighbour), "the neighbouring text column should remain unchanged");
+  } finally {
+    await parsed.destroy();
+  }
+  console.log("Native PDF text replacement test passed: only the targeted line changed.");
+} finally {
+  await rm(temporaryDirectory, { recursive: true, force: true });
+}
