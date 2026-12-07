@@ -29,7 +29,7 @@ Open http://localhost:3000.
 - PDF-to-PNG export with adjustable render resolution (ZIP download)
 - Grayscale PDF and horizontal flip tools (rasterized page output)
 - 2-up PDF layout (two pages per landscape sheet)\n- PDF-to-Text export for selectable text layers\n- Split PDF into two equal page-count files\n- Alternate & Mix pages from two PDFs in alternating order
-- Visual PDF editor for click-to-place text and images, rectangles, circles, whiteout, replacement overlays, web links and fillable text / checkbox / dropdown fields; includes a mouse, touch and stylus signature pad that embeds a transparent PNG signature
+- Visual PDF editor for click-to-place text and images, rectangles, circles, whiteout, replacement overlays, web links and fillable single-line / multiline text, checkbox and dropdown fields; includes a mouse, touch and stylus signature pad that embeds a transparent PNG signature
 - Fill existing interactive PDF form text, checkbox, dropdown and radio fields
 - Add new text to a PDF page or all pages
 - Add a typed signature and date to a PDF page (not a certificate-based digital signature)
@@ -47,7 +47,7 @@ Open http://localhost:3000.
 - Remove annotations: removes page annotation dictionaries, including comments and links.
 
 
-- PDF to CSV: exports selectable text grouped into page and line rows; complex tables are not reconstructed.
+- PDF to CSV: exports selectable text grouped into page and line rows; complex tables are not reconstructed.\n- PDF to Excel: groups positioned text into rows and heuristically separates columns using horizontal gaps. Review complex or irregular tables before relying on the worksheet.
 - PDF to PowerPoint: creates one raster slide per PDF page to preserve appearance; slide contents are not individually editable.
 - Resize PDF: scales page content to A4, A3, A5, Letter, Legal or custom dimensions.
 - Header and footer: stamps custom text and `{page}` / `{pages}` placeholders.
@@ -91,7 +91,7 @@ GitHub Actions verifies the project with `npm install`, `npm run lint`, and `npm
 ## Important limitations
 - The font library includes 28 curated and bundled choices plus a searchable 1,996-family Google Fonts catalogue. Google font files are downloaded and embedded only when selected. You can also upload compatible TTF/OTF fonts. Not every Google family includes Devanagari glyphs; the included Indian-script fonts are recommended for Hindi and Marathi. Complex conjunct shaping may vary between PDF readers.
 - Compression rasterizes pages and removes selectable text, links, form fields and vector elements. It may not shrink every PDF.
-- PDF-to-Word and PDF-to-Excel extract text into an editable document or page/line worksheet; they do not reproduce complex layouts or reconstruct tables. Word/Excel-to-PDF reflows document text or spreadsheet cells and may omit advanced formatting, charts or images.
+- PDF-to-Word extracts text into an editable DOCX and keeps detected table rows as delimited text; original layout, table styling and images are not reproduced. PDF-to-Excel uses positional heuristics to separate columns, so complex or irregular tables need review. Word-to-PDF preserves paragraph text and table-cell order but not original styling. Excel-to-PDF preserves wide columns and wraps long cell text, but may omit charts, images and advanced spreadsheet formatting.
 - OCR downloads its runtime and requested language data from public CDNs on first use. Documents stay in the browser. Review recognition accuracy and Hindi/Marathi shaping before relying on the output.
 - Secure redaction rasterizes every page and burns the selected area into the page image. This removes underlying page objects but also flattens all pages, removes selectable text, links, forms and vectors.
 - Password unlock supports AES-256 and older RC4 files; AES-128 and some compressed-object-stream PDFs are not supported by the selected browser library. Unlock only PDFs you are authorized to access.
