@@ -460,7 +460,7 @@ export default function Home(){
     }
    }
    let best:{count:number;rgb:number[]}|null=null;
-   for(const value of counts.values())if(!best||value.count>best.count)best=value;
+   for(const value of Array.from(counts.values()))if(!best||value.count>best.count)best=value;
    const background=best?"#"+best.rgb.map(v=>v.toString(16).padStart(2,"0")).join(""):"#ffffff";
    const tx=Math.max(0,sx),ty=Math.max(0,Math.floor(vy-height)),tw=Math.max(1,Math.min(image.naturalWidth-tx,ex-tx)),th=Math.max(1,Math.min(image.naturalHeight-ty,Math.ceil(height*1.1)));
    const ink=context.getImageData(tx,ty,tw,th).data;let sum=[0,0,0],n=0;
