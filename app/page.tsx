@@ -694,7 +694,23 @@ export default function Home(){
      else if(editorMode==="underline"||editorMode==="strikeout")page.drawLine({start:{x,y:y+(editorMode==="underline"?0:objectHeight/2)},end:{x:x+objectWidth,y:y+(editorMode==="underline"?0:objectHeight/2)},thickness:2,color:parseHexColor(editorColor)});
      else if(editorMode==="form"){const form=doc.getForm();const fieldName="jai_field_"+Date.now();if(formFieldType==="checkbox"){const field=form.createCheckBox(fieldName);field.addToPage(page,{x,y,width:Math.min(objectWidth,24),height:Math.min(objectHeight,24),borderWidth:1});}else if(formFieldType==="dropdown"){const field=form.createDropdown(fieldName);const options=formFieldOptions.split(",").map(v=>v.trim()).filter(Boolean);if(!options.length)throw Error("Enter at least one dropdown option.");field.addOptions(options);field.addToPage(page,{x,y,width:objectWidth,height:objectHeight,font:await doc.embedFont(StandardFonts.Helvetica),borderWidth:1});}else{const field=form.createTextField(fieldName);field.addToPage(page,{x,y,width:objectWidth,height:objectHeight,font:await doc.embedFont(StandardFonts.Helvetica),borderWidth:1});}}
      else if(editorMode==="whiteout")page.drawRectangle({x,y,width:objectWidth,height:objectHeight,color:rgb(1,1,1),opacity:1,borderColor:rgb(1,1,1),borderWidth:0});
-     else if(editorMode==="replace"){if(!editorText.trim())throw Error("Enter replacement text.");page.drawRectangle({x,y,width:objectWidth,height:objectHeight,color:rgb(1,1,1),opacity:1,borderColor:rgb(1,1,1),borderWidth:0});page.drawText(editorText,{x:x+3,y:y+Math.max(3,objectHeight/3),size,font,color:parseHexColor(editorTextColor),maxWidth:Math.max(1,objectWidth-6)});}
+     else if(editorMode==="replace"){
+      if(!editorText.trim())throw Error("Enter replacement text.");
+      const selected=selectedPdfTextItem;
+      const baselineY=selected?Number(selected.transform?.[5])||y:y;
+      const sourceHeight=selected?Math.max(6,Number(selected.height)||objectHeight):objectHeight;
+      const sourceWidth=selected?Math.max(8,Number(selected.width)||objectWidth):objectWidth;
+      const boxX=Math.max(0,Math.min(selected?Number(selected.transform?.[4])||x:x,pageWidth-Math.min(sourceWidth,pageWidth)));
+      const boxY=Math.max(0,Math.min(selected?baselineY-sourceHeight*.28:y,pageHeight-Math.min(sourceHeight,pageHeight)));
+      const boxW=Math.min(selected?sourceWidth:objectWidth,pageWidth-boxX);
+      const boxH=Math.min(selected?sourceHeight*1.18:objectHeight,pageHeight-boxY);
+      page.drawRectangle({x:boxX,y:boxY,width:boxW,height:boxH,color:rgb(1,1,1),opacity:1,borderColor:rgb(1,1,1),borderWidth:0});
+      const innerWidth=Math.max(1,boxW-2);
+      let fittedSize=Math.min(size,Math.max(4,boxH*.92));
+      while(fittedSize>4&&font.widthOfTextAtSize(editorText,fittedSize)>innerWidth)fittedSize-=.25;
+      const textY=selected?baselineY-sourceHeight*.2:boxY+Math.max(2,(boxH-fittedSize)*.35);
+      page.drawText(editorText,{x:boxX+1,y:textY,size:fittedSize,font,color:parseHexColor(editorTextColor),maxWidth:innerWidth,wordBreaks:[]});
+     }
      else if(editorMode==="link"){if(!/^https?:\/\//i.test(editorLink))throw Error("Enter a valid http or https link.");const annotation=doc.context.obj({Type:PDFName.of("Annot"),Subtype:PDFName.of("Link"),Rect:[x,y,x+objectWidth,y+objectHeight],Border:[0,0,0],A:{Type:PDFName.of("Action"),S:PDFName.of("URI"),URI:PDFString.of(editorLink)}});page.node.addAnnot(doc.context.register(annotation));}
     }
     for(const item of editorGraphicObjects.filter(item=>item.page>=1&&item.page<=doc.getPageCount())){const target=doc.getPage(item.page-1);const {width:pw,height:ph}=target.getSize();const boxW=Math.min(Math.max(8,Number(item.width)||160),pw),boxH=Math.min(Math.max(8,Number(item.height)||48),ph),x=Math.max(0,Math.min(item.x,pw-boxW)),y=Math.max(0,Math.min(item.y,ph-boxH));if(item.kind==="rectangle"){target.drawRectangle({x,y,width:boxW,height:boxH,color:parseHexColor(item.color||"#fff176"),opacity:.35,borderColor:parseHexColor("#4b4b55"),borderWidth:1});continue;}if(item.kind==="ellipse"){target.drawCircle({x:x+boxW/2,y:y+boxH/2,size:Math.min(boxW,boxH)/2,color:parseHexColor(item.color||"#fff176"),opacity:.35,borderColor:parseHexColor("#4b4b55"),borderWidth:1});continue;}const encoded=item.dataUrl.split(",")[1]||"";const bytes=Uint8Array.from(atob(encoded),ch=>ch.charCodeAt(0));const image=item.dataUrl.startsWith("data:image/jpeg")?await doc.embedJpg(bytes):await doc.embedPng(bytes);const scale=Math.min(boxW/image.width,boxH/image.height);target.drawImage(image,{x,y,width:image.width*scale,height:image.height*scale});}
