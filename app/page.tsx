@@ -657,12 +657,19 @@ export default function Home(){
        else{const gray=Math.round((ad.data[p]+ad.data[p+1]+ad.data[p+2])/3);out.data[p]=gray;out.data[p+1]=gray;out.data[p+2]=gray;out.data[p+3]=70;}
       }
       dc.putImageData(out,0,0);changedTotal+=changed;comparedTotal+=width*height;
-      const png=await new Promise<ArrayBuffer>((resolve,reject)=>diff.toBlob(blob=>blob?blob.arrayBuffer().then(resolve):reject(Error("Could not encode difference image.")),"image/png"));
-      const image=await output.embedPng(png),report=output.addPage([842,595]),scale=Math.min(770/image.width,470/image.height);
-      report.drawText("PDF comparison · Page "+pageNo,{x:34,y:558,size:18,font:bold,color:rgb(.12,.16,.23)});
-      report.drawText((left?"Version A":"Missing in A")+" · "+(right?"Version B":"Missing in B"),{x:34,y:536,size:10,font:helvetica,color:rgb(.35,.38,.44)});
-      report.drawImage(image,{x:34,y:40,width:image.width*scale,height:image.height*scale});
-      report.drawText("Changed pixels: "+changed.toLocaleString()+" / "+(width*height).toLocaleString()+" ("+(changed/(width*height)*100).toFixed(2)+"%)",{x:34,y:20,size:9,font:helvetica,color:rgb(.35,.38,.44)});
+      const encodePng=(canvas:HTMLCanvasElement)=>new Promise<ArrayBuffer>((resolve,reject)=>canvas.toBlob(blob=>blob?blob.arrayBuffer().then(resolve):reject(Error("Could not encode comparison image.")),"image/png"));
+      const [aPng,bPng,diffPng]=await Promise.all([encodePng(a),encodePng(b),encodePng(diff)]);
+      const images=await Promise.all([aPng,bPng,diffPng].map(png=>output.embedPng(png)));
+      const report=output.addPage([842,595]),columns=[{x:24,label:"Version A",image:images[0]},{x:293,label:"Version B",image:images[1]},{x:562,label:"Difference",image:images[2]}];
+      report.drawText("PDF comparison · Page "+pageNo,{x:24,y:558,size:18,font:bold,color:rgb(.12,.16,.23)});
+      report.drawText((left?"A page available":"Page missing in A")+" · "+(right?"B page available":"Page missing in B"),{x:24,y:538,size:9,font:helvetica,color:rgb(.35,.38,.44)});
+      for(const column of columns){
+       report.drawText(column.label,{x:column.x,y:516,size:11,font:bold,color:rgb(.2,.23,.29)});
+       const scale=Math.min(250/column.image.width,455/column.image.height);
+       const imageWidth=column.image.width*scale,imageHeight=column.image.height*scale;
+       report.drawImage(column.image,{x:column.x+(250-imageWidth)/2,y:48+(455-imageHeight)/2,width:imageWidth,height:imageHeight});
+      }
+      report.drawText("Changed pixels: "+changed.toLocaleString()+" / "+(width*height).toLocaleString()+" ("+(changed/(width*height)*100).toFixed(2)+"%)",{x:24,y:24,size:9,font:helvetica,color:rgb(.35,.38,.44)});
       setProcessProgress(Math.round(pageNo/total*100));
      }
      await download(await output.save(),base(files[0].name)+"-vs-"+base(files[1].name)+"-comparison.pdf");
