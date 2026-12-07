@@ -317,3 +317,18 @@ html,body{background:#080c16;color:#f7fbff}body{background:radial-gradient(ellip
 .editor-floating-toolbar input[type=number]{width:43px;height:23px;padding:2px 3px;border:1px solid #52667d;border-radius:4px;background:#fff;color:#142235;font-size:11px}
 .editor-floating-toolbar input[type=color]{width:25px;height:23px;padding:1px;border:1px solid #52667d;border-radius:4px;background:#fff;cursor:pointer}
 .editor-resize-handle{position:absolute;right:-6px;bottom:-6px;width:12px;height:12px;border:2px solid #07131f;border-radius:3px;background:#f2fbff;cursor:nwse-resize;touch-action:none}
+
+
+/* Text-object manager: clear hierarchy, compact controls and selected state. */
+.editor-text-object-panel{margin:12px 0;padding:12px;border:1px solid #24516a;border-radius:10px;background:#0a1522;color:#eaf7ff}
+.editor-text-object-head{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;margin-bottom:9px}
+.editor-text-object-head>b{font-size:12px;color:#dff7ff}
+.editor-text-object-head>div{display:flex;gap:6px;flex-wrap:wrap}
+.editor-text-object-head button{min-height:31px;padding:6px 9px;font-size:10px}
+.editor-text-object-head button:disabled{opacity:.4;cursor:not-allowed}
+.editor-text-object-row{display:flex;align-items:center;gap:7px;margin-top:6px}
+.editor-text-object-row>button:first-child{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:8px 10px;border:1px solid #29475d;border-radius:7px;background:#101e2d;color:#c8d9e7;font-size:11px;cursor:pointer}
+.editor-text-object-row>button:last-child{width:31px;height:31px;border:1px solid #5b3541;border-radius:7px;background:#2b1722;color:#ff9eae;font-size:17px;cursor:pointer}
+.editor-text-object-row.active>button:first-child{border-color:#23caff;background:#10344a;color:#fff;box-shadow:0 0 12px #19c8ff22}
+.editor-text-object-panel>small{display:block;margin-top:9px;color:#91aabd;font-size:10px;line-height:1.5}
+@media(max-width:600px){.editor-text-object-head{align-items:flex-start}.editor-text-object-head>div{width:100%}.editor-text-object-head button{flex:1}}
