@@ -706,3 +706,11 @@ html[data-theme="dark"] .theme-toggle{background:#193321!important;border-color:
 .editor-selection-overlay{border:1.5px solid #16864a!important;background:rgba(36,155,89,.035)!important}
 .editor-selection-label{background:#168448!important;color:#fff!important}
 html[data-theme="dark"] .editor-selection-overlay{background:rgba(90,210,130,.08)!important;border-color:#70e099!important}
+
+
+/* Floating inline text editing controls */
+.editor-floating-toolbar button.active{background:#168448!important;color:#fff!important;border-color:#168448!important}
+.editor-live-text-preview{position:absolute;inset:0;z-index:2;display:flex;align-items:flex-end;overflow:hidden;white-space:pre;pointer-events:none;line-height:1.1;padding:0 1px 0;letter-spacing:0;background:transparent;text-align:left}
+.editor-selection-overlay:has(.editor-live-text-preview){background:#fff!important}
+html[data-theme="dark"] .editor-selection-overlay:has(.editor-live-text-preview){background:rgba(14,22,17,.96)!important}
+.editor-live-text-preview{font-family:Arial,Helvetica,sans-serif}

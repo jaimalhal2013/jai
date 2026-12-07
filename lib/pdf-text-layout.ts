@@ -10,6 +10,7 @@ export type PdfTextLine = {
   baseline: number;
   fontName: string;
   fontFamily: string;
+  fragments: Array<{str:string;transform:number[];width:number;height:number;fontName:string;fontFamily:string}>;
 };
 
 type TextItem = {
@@ -43,6 +44,7 @@ export function groupPdfTextLines(
     const canJoin = previous &&
       Math.abs(previous.baseline - y) < Math.min(previous.size, size) * 0.2 &&
       Math.abs(previous.size - size) < 1 &&
+      previous.fontName === fontName &&
       x0 >= previous.x1 - 1 &&
       x0 - previous.x1 < size;
     if (canJoin) {
@@ -50,6 +52,7 @@ export function groupPdfTextLines(
       previous.str += (gap ? " " : "") + item.str;
       previous.x1 = Math.max(previous.x1, x1);
       previous.width = Math.max(0, previous.x1 - previous.x0);
+      previous.fragments.push({str:item.str,transform:[...item.transform],width:Number(item.width)||0,height:Number(item.height)||size,fontName,fontFamily:family});
       continue;
     }
     lines.push({
@@ -64,6 +67,7 @@ export function groupPdfTextLines(
       baseline: y,
       fontName,
       fontFamily: family,
+      fragments: [{str:item.str,transform:[...item.transform],width:Number(item.width)||0,height:Number(item.height)||size,fontName,fontFamily:family}],
     });
   }
   return lines.filter(line => line.str.trim());
