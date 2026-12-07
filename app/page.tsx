@@ -761,7 +761,7 @@ export default function Home(){
       let activeFont=fontCache.get(item.font+"|"+Boolean(item.bold)+"|"+Boolean(item.italic));
       const fontKey=item.font+"|"+Boolean(item.bold)+"|"+Boolean(item.italic);
       if(!activeFont){
-       const variants:Record<string,any>={helvetica:item.bold?(item.italic?StandardFonts.HelveticaBoldOblique:StandardFonts.HelveticaBold):item.italic?StandardFonts.HelveticaOblique:StandardFonts.Helvetica,times-roman:item.bold?(item.italic?StandardFonts.TimesRomanBoldItalic:StandardFonts.TimesRomanBold):item.italic?StandardFonts.TimesRomanItalic:StandardFonts.TimesRoman,courier:item.bold?(item.italic?StandardFonts.CourierBoldOblique:StandardFonts.CourierBold):item.italic?StandardFonts.CourierOblique:StandardFonts.Courier};
+       const variants:Record<string,any>={helvetica:item.bold?(item.italic?StandardFonts.HelveticaBoldOblique:StandardFonts.HelveticaBold):item.italic?StandardFonts.HelveticaOblique:StandardFonts.Helvetica,"times-roman":item.bold?(item.italic?StandardFonts.TimesRomanBoldItalic:StandardFonts.TimesRomanBold):item.italic?StandardFonts.TimesRomanItalic:StandardFonts.TimesRoman,courier:item.bold?(item.italic?StandardFonts.CourierBoldOblique:StandardFonts.CourierBold):item.italic?StandardFonts.CourierOblique:StandardFonts.Courier};
        activeFont=variants[item.font]?await doc.embedFont(variants[item.font]):await advanced.embedDocumentFont(doc,item.font,customFontFile);
        fontCache.set(fontKey,activeFont);
       }
