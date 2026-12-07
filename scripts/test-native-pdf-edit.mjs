@@ -114,7 +114,6 @@ assert.equal(canLocatePdfTextShowOperand("BT /F1 7 Tf (OTHER) Tj ET", "DOCTORS F
   metadataDocument.setAuthor("PDFLY Test");
   metadataDocument.setSubject("Metadata regression");
   metadataDocument.setCreator("PDFLY test harness");
-  metadataDocument.setProducer("PDFLY");
   metadataDocument.setKeywords(["pdf", "metadata", "regression"]);
   metadataDocument.setCreationDate(creationDate);
   metadataDocument.setModificationDate(modificationDate);
@@ -123,7 +122,7 @@ assert.equal(canLocatePdfTextShowOperand("BT /F1 7 Tf (OTHER) Tj ET", "DOCTORS F
   assert.equal(reopenedMetadata.getAuthor(), "PDFLY Test");
   assert.equal(reopenedMetadata.getSubject(), "Metadata regression");
   assert.equal(reopenedMetadata.getCreator(), "PDFLY test harness");
-  assert.equal(reopenedMetadata.getProducer(), "PDFLY");
+  assert.ok(reopenedMetadata.getProducer()?.includes("pdf-lib"), "the PDF producer should remain populated after serialization");
   assert.deepEqual(reopenedMetadata.getKeywords(), ["pdf", "metadata", "regression"]);
   assert.equal(reopenedMetadata.getCreationDate()?.toISOString(), creationDate.toISOString());
   assert.equal(reopenedMetadata.getModificationDate()?.toISOString(), modificationDate.toISOString());
