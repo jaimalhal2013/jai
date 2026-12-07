@@ -98,3 +98,46 @@ The app currently has dedicated tests for native text editing, annotations, page
 ## Status language
 
 Use three states: **Implemented** (verified end-to-end), **Partial** (available with material limitations), and **Not implemented**. Catalogue presence alone is not evidence of completion.
+
+## Reference scope: Sejda web PDF workflows
+
+The parity benchmark is the PDF product, not Sejda's unrelated image, SEO, design, or developer utilities. The public Sejda tool catalogue and editor guides show these user journeys as part of the PDF scope:
+
+- Core: merge, alternate/mix, compare, organize, split by ranges/pages/size/text/bookmarks, split scans/spreads, extract, delete, rotate, crop, resize, reverse, and insert pages.
+- Edit: add and replace text, images, links, shapes, whiteout, highlights, underline/strikeout, annotations, comments, headers/footers, page numbers, watermarks, metadata, and bookmarks.
+- Forms and signatures: fill existing forms, create text/multiline/dropdown/checkbox/radio fields, draw/type/upload signatures, and certificate-based signing.
+- Optimize and scans: compress, grayscale, deskew, OCR/searchable PDF, flatten, and web-optimized output.
+- Convert: PDF to Word, Excel, PowerPoint, text, CSV, JPG, PNG, TIFF; Word/Excel/HTML/images to PDF; image-to-PDF and embedded-image extraction.
+- Security: password protection, supported unlock, permissions, redaction, and metadata cleanup.
+
+Reference pages:
+- Sejda PDF tools: https://www.sejda.com/
+- Sejda online PDF editor workflow: https://www.sejda.com/pdf-editor
+- Sejda tools catalogue: https://www.sejda.in/tools/pdf
+
+These pages are a moving benchmark, not a promise that every advertised operation is equally available in every Sejda plan or region. Re-check them during parity reviews.
+
+## Parity verification register
+
+Every item below must be audited against the actual code path and a real output file. The current tool catalogue is only a discovery surface; it must not be used as a completion metric.
+
+| Area | Required parity behavior | PDFly verification |
+|---|---|---|
+| Merge | Multiple PDFs and supported images, per-input page selection, ordering, optional bookmarks/labels | Not yet audited end-to-end |
+| Alternate/mix | Interleave pages from multiple inputs with configurable front/back order | Not yet audited end-to-end |
+| Compare | Side-by-side or overlay comparison with useful difference output | Not yet audited end-to-end |
+| Split | Ranges, each page, odd/even, size, text, bookmarks, and scanned spreads | Not yet audited end-to-end |
+| Page organizer | Drag ordering, rotate, duplicate, delete, insert, crop and resize | Not yet audited end-to-end |
+| Editor | Existing text edit, text insertion, image/shape/link placement, whiteout, annotations, full history | Partial; editor workstream remains open |
+| Forms | Create, fill, edit, and flatten supported AcroForm fields with appearance preservation | Not yet audited end-to-end |
+| Signatures | Draw/type/upload appearance and cryptographic certificate signing | Not yet audited end-to-end |
+| Conversion | Office round-trip, table/layout fidelity, image export, selectable text export | Not yet audited end-to-end |
+| OCR | Searchable output, language packs, orientation handling, confidence/error reporting | Not yet audited end-to-end |
+| Compression | Image downsampling/recompression, lossless optimization, measurable size report | Not yet audited end-to-end |
+| Security | Password/permissions behavior, safe unlock, irreversible redaction, output verification | Not yet audited end-to-end |
+| Reliability | Large-file handling, cancellation, progress, memory cleanup, malformed/encrypted inputs | Not yet audited end-to-end |
+
+## Release gate
+
+PDFly must not be described as "100% Sejda-equivalent" until all in-scope rows have passed end-to-end tests and manual browser QA on Android Chrome and desktop browsers. Where browser-only processing cannot match a server-side or desktop workflow, the product must either implement a safe equivalent or clearly document the difference. No fake controls, silent fallbacks, or claims based only on a tool name in the catalogue.
+
