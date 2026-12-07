@@ -336,3 +336,13 @@ html,body{background:#080c16;color:#f7fbff}body{background:radial-gradient(ellip
 /* Quick duplicate control for reusable PDF graphic objects. */
 .editor-text-object-row>button.editor-graphic-duplicate{width:31px;height:31px;flex:0 0 31px;border:1px solid #24516a;border-radius:7px;background:#10283a;color:#67d8ff;font-size:17px;cursor:pointer}
 .editor-text-object-row>button.editor-graphic-duplicate:hover{border-color:#25caff;background:#123b52}
+
+
+/* Give the visual PDF editor the full available workspace instead of a narrow card column. */
+.workspace-editor{max-width:none;width:100%;margin:0}
+.main:has(.workspace-editor){max-width:none;padding:18px clamp(12px,2vw,30px) 30px}
+.workspace-editor>.panel{width:100%;max-width:none;padding:clamp(14px,1.8vw,26px)}
+.workspace-editor .visual-editor{width:100%;max-width:none}
+.workspace-editor .editor-page-wrap{width:100%;min-height:320px}
+.workspace-editor .editor-canvas-layer{max-width:100%}
+@media(max-width:760px){.main:has(.workspace-editor){padding:14px 10px 24px}.workspace-editor>.panel{padding:12px}.workspace-editor .editor-page-wrap{min-height:220px}}
