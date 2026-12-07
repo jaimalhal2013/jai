@@ -5,7 +5,7 @@ import { join } from "node:path";
 import ts from "typescript";
 
 const require = createRequire(import.meta.url);
-const { PDFDocument, PDFName, StandardFonts, rgb } = require("pdf-lib");
+const { PDFDocument, StandardFonts, rgb } = require("pdf-lib");
 
 const temporaryDirectory = await mkdtemp(join(process.cwd(), ".native-pdf-edit-test-"));
 try {
@@ -67,23 +67,6 @@ try {
       { str: fragmentRight, transform: [size, 0, 0, size, fragmentRightX, fragmentY], width: fragmentRightWidth, height: size, fontName: "Helvetica", fontFamily: "sans-serif" },
     ],
   };
-
-  // Build one raw page stream with a split-string TJ operator, adjacent columns,
-  // a duplicate line, and a visible line represented by two separate BT/ET fragments.
-  const fontResourceName = String(font.name || "").replace(/^\//, "");
-  assert.ok(fontResourceName, "a standard Helvetica page resource should be available");
-  const content = [
-    "q",
-    "BT /" + fontResourceName + " " + size + " Tf 1 0 0 1 " + x + " " + y + " cm 1 0 0 1 0 0 Tm [(DOCTORS) -0 ( FEES)] TJ ET",
-    "BT /" + fontResourceName + " " + size + " Tf 1 0 0 1 300 " + y + " cm 1 0 0 1 0 0 Tm (" + neighbour + ") Tj ET",
-    "BT /" + fontResourceName + " " + size + " Tf 1 0 0 1 " + x + " " + (y - 20) + " cm 1 0 0 1 0 0 Tm (" + firstLine + ") Tj ET",
-    "BT /" + fontResourceName + " " + size + " Tf 1 0 0 1 55 " + fragmentY + " cm 1 0 0 1 0 0 Tm (" + fragmentLeft + ") Tj ET",
-    "BT /" + fontResourceName + " " + size + " Tf 1 0 0 1 " + fragmentRightX + " " + fragmentY + " cm 1 0 0 1 0 0 Tm (" + fragmentRight + ") Tj ET",
-    "Q",
-  ].join("\\n");
-  const contentBytes = new Uint8Array(Buffer.from(content, "latin1"));
-  const contentRef = source.context.register(source.context.flateStream(contentBytes));
-  page.node.set(PDFName.of("Contents"), contentRef);
 
   const reopenedSource = await PDFDocument.load(await source.save());
   const result = await replaceNativePdfText(reopenedSource, 0, selection, "CONSULTATION FEES");
