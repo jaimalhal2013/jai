@@ -12,7 +12,7 @@ try {
   const compiled = ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2019, esModuleInterop: true },
   }).outputText;
-  const helperPath = join(temporaryDirectory, "pdf-annotation-tools.cjs");
+  const helperPath = join(process.cwd(), "lib", ".pdf-annotation-tools-test.cjs");
   await writeFile(helperPath, compiled, "utf8");
   const { removePdfHyperlinks } = createRequire(join(temporaryDirectory, "test.cjs"))(helperPath);
 
@@ -44,4 +44,5 @@ try {
   console.log("PDF annotation tests passed: hyperlinks removed; text notes and form widgets preserved.");
 } finally {
   await rm(temporaryDirectory, { recursive: true, force: true });
+  await rm(join(process.cwd(), "lib", ".pdf-annotation-tools-test.cjs"), { force: true });
 }
