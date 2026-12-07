@@ -609,6 +609,7 @@ export default function Home(){
     form.updateFieldAppearances();await download(await doc.save(),base(files[0].name)+"-filled.pdf");
    }
    else if(active==="editor"){
+    const doc=await PDFDocument.load(await files[0].arrayBuffer());
     const queuedTextObjects=editorTextObjects.filter(item=>item.page>=1&&item.page<=doc.getPageCount());
     const advanced=await import("../lib/advanced-pdf");
     const currentTextObject=editorMode==="text"&&editorPlacement&&editorText.trim()?{id:activeTextObjectId||"current",page:editorPage,x:editorPlacement.x,y:editorPlacement.y,text:editorText,font:editorFont,fontSize:editorFontSize,color:editorTextColor,width:editorWidth,height:editorHeight}:null;
