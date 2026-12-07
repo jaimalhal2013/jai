@@ -689,3 +689,11 @@ html[data-theme="dark"] .workspace-editor .editor-selection-overlay{background:#
 html[data-theme="dark"] .workspace-editor .editor-selection-overlay>span,html[data-theme="dark"] .workspace-editor .editor-floating-toolbar{background:#176b3b!important;color:#fff!important}
 html[data-theme="dark"] .theme-toggle{background:#193321!important;border-color:#3d8052!important;color:#a5efb8!important}
 @media(max-width:760px){.topbar{gap:8px}.theme-toggle{padding:0 9px}.theme-toggle span{display:none}.privacy{display:none}}
+
+
+/* Accurate click targets over extracted PDF text, separate from new-text placement */
+.editor-canvas-layer{position:relative}
+.pdf-existing-text-layer{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.pdf-existing-text-hit{position:absolute;display:block;overflow:hidden;white-space:pre;line-height:1;pointer-events:auto;cursor:text;color:transparent!important;background:rgba(36,155,89,.015);border:1px solid transparent;border-radius:2px;font-size:8px;user-select:text;touch-action:manipulation}
+.pdf-existing-text-hit:hover{background:rgba(36,155,89,.16)!important;border-color:rgba(36,155,89,.7)!important}
+.pdf-existing-text-hit.selected{background:rgba(36,155,89,.24)!important;border:1.5px solid #16864a!important;box-shadow:0 0 0 1px rgba(255,255,255,.8) inset}
