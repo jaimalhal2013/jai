@@ -633,3 +633,59 @@ footer,.pdfly-footer{color:#647267!important;background:#fff!important}
  .workspace-editor .pdfly-editor-toolbar,.workspace-editor .pdfly-more-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
  .workspace-editor .pdfly-editor-toolbar button,.workspace-editor .pdfly-more-tools button{min-width:0}
 }
+
+
+/* PDFly dark appearance (default) with persistent light/dark switch */
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:0 13px;border:1px solid #b8d5c1;border-radius:9px;background:#f2faf4;color:#176b3b;font-size:12px;font-weight:750;white-space:nowrap;cursor:pointer}
+.theme-toggle:hover{background:#e2f5e7}
+html[data-theme="dark"]{color-scheme:dark;background:#080e0b}
+html[data-theme="dark"] body{background:#080e0b!important;color:#e6f1e9!important}
+html[data-theme="dark"] .shell,html[data-theme="dark"] .layout,html[data-theme="dark"] .main,html[data-theme="dark"] .home-layout,html[data-theme="dark"] .home-layout .main{background:#080e0b!important;color:#e6f1e9!important}
+html[data-theme="dark"] .topbar{background:#0d1711!important;border-color:#20392a!important;color:#e6f1e9!important}
+html[data-theme="dark"] .brand{background:transparent!important}
+html[data-theme="dark"] .brand-logo{filter:brightness(1.08) saturate(1.08)}
+html[data-theme="dark"] .topbar nav button,html[data-theme="dark"] .privacy{color:#c1d4c7!important}
+html[data-theme="dark"] aside{background:#0d1711!important;border-color:#20392a!important;color:#dcebe0!important}
+html[data-theme="dark"] aside>b{color:#8eaa98!important}
+html[data-theme="dark"] aside button{color:#c4d7ca!important}
+html[data-theme="dark"] aside button:hover,html[data-theme="dark"] aside button.selected{background:#163522!important;color:#7fe0a1!important}
+html[data-theme="dark"] .side-note{background:#12271a!important;border-color:#285438!important;color:#c6dfce!important}
+html[data-theme="dark"] .hero,html[data-theme="dark"] .landing-hero,html[data-theme="dark"] .home-layout .landing-hero{background:linear-gradient(125deg,#0c1b11,#10271a 58%,#0b1510)!important;color:#e7f3ea!important}
+html[data-theme="dark"] .landing-copy h1,html[data-theme="dark"] .hero h1,html[data-theme="dark"] .workspace h1,html[data-theme="dark"] .section-title h2,html[data-theme="dark"] .catalog-heading h2,html[data-theme="dark"] .landing-copy h1{color:#f0f7f2!important}
+html[data-theme="dark"] .landing-copy h1 em,html[data-theme="dark"] .hero h1 em{color:#65d58b!important}
+html[data-theme="dark"] .landing-copy>p,html[data-theme="dark"] .hero p,html[data-theme="dark"] .workspace>p,html[data-theme="dark"] .section-title p,html[data-theme="dark"] .catalog-heading p{color:#b5c9bb!important}
+html[data-theme="dark"] .landing-eyebrow,html[data-theme="dark"] .catalog-kicker{background:#153923!important;color:#8ce4a8!important}
+html[data-theme="dark"] .landing-upload,html[data-theme="dark"] .home-layout .landing-upload{background:#111e16!important;border-color:#315b3e!important;color:#edf7ef!important;box-shadow:0 16px 40px #0006!important}
+html[data-theme="dark"] .landing-upload>b,html[data-theme="dark"] .landing-upload>span,html[data-theme="dark"] .landing-upload>small{color:#d7e7dc!important}
+html[data-theme="dark"] .popular-section,html[data-theme="dark"] .catalog-section,html[data-theme="dark"] .pdfly-pricing-section{background:#0a130d!important;color:#e6f1e9!important}
+html[data-theme="dark"] .popular-tool,html[data-theme="dark"] .tool,html[data-theme="dark"] .panel,html[data-theme="dark"] .organizer,html[data-theme="dark"] .page-card,html[data-theme="dark"] .pdfly-price-card{background:#111d15!important;color:#e6f1e9!important;border-color:#294333!important;box-shadow:0 5px 18px #0003!important}
+html[data-theme="dark"] .popular-tool b,html[data-theme="dark"] .tool b,html[data-theme="dark"] .panel h3,html[data-theme="dark"] .organizer-head b,html[data-theme="dark"] .pdfly-price-card h3,html[data-theme="dark"] .popular-copy b{color:#edf7f0!important}
+html[data-theme="dark"] .popular-tool small,html[data-theme="dark"] .tool p,html[data-theme="dark"] .hint,html[data-theme="dark"] .organizer-head small,html[data-theme="dark"] .pdfly-price-card p,html[data-theme="dark"] .popular-copy small{color:#b2c6b8!important}
+html[data-theme="dark"] .popular-icon,html[data-theme="dark"] .tool>span,html[data-theme="dark"] .upload-glow{background:#173d26!important;color:#78dda0!important}
+html[data-theme="dark"] .drop{background:#101d15!important;border-color:#3a7650!important;color:#c1d4c7!important}
+html[data-theme="dark"] .drop>b{color:#eff8f1!important}
+html[data-theme="dark"] .search,html[data-theme="dark"] .search input,html[data-theme="dark"] .panel input,html[data-theme="dark"] .panel select,html[data-theme="dark"] .panel textarea{background:#0b150f!important;color:#edf7f0!important;border-color:#35533f!important}
+html[data-theme="dark"] .search input::placeholder,html[data-theme="dark"] .panel input::placeholder,html[data-theme="dark"] .panel textarea::placeholder{color:#91a99a!important}
+html[data-theme="dark"] .notice{background:#153923!important;color:#a8edbc!important}
+html[data-theme="dark"] .banner,html[data-theme="dark"] .pdfly-download-section{background:#13251a!important;border-color:#315b3e!important;color:#edf7f0!important}
+html[data-theme="dark"] .banner p,html[data-theme="dark"] .pdfly-download-section p,html[data-theme="dark"] .pdfly-download-section h2{color:#d8e9dd!important}
+html[data-theme="dark"] .pdfly-footer,html[data-theme="dark"] footer{background:#0b140e!important;border-color:#20392a!important;color:#a9bcae!important}
+html[data-theme="dark"] .pdfly-price-card h2{color:#78dda0!important}
+html[data-theme="dark"] .pdfly-price-card ul{color:#c4d7ca!important}
+html[data-theme="dark"] .pdfly-price-card button{background:#14291b!important;color:#8ee5a8!important;border-color:#3b8655!important}
+html[data-theme="dark"] .pdfly-price-card.featured button{background:#249b59!important;color:#fff!important}
+html[data-theme="dark"] .back,html[data-theme="dark"] .text-link{color:#7fe0a1!important}
+html[data-theme="dark"] .workspace-editor,html[data-theme="dark"] .workspace-editor .visual-editor,html[data-theme="dark"] .workspace-editor .form-editor,html[data-theme="dark"] .workspace-editor .panel,html[data-theme="dark"] .workspace-editor .pdfly-editor-workspace,html[data-theme="dark"] .workspace-editor .editor-text-object-panel,html[data-theme="dark"] .workspace-editor .editor-history-controls,html[data-theme="dark"] .workspace-editor .editor-font-options,html[data-theme="dark"] .workspace-editor .editor-page-wrap,html[data-theme="dark"] .workspace-editor .sejda-editor-page-controls,html[data-theme="dark"] .workspace-editor .pdfly-editor-instruction,html[data-theme="dark"] .workspace-editor .editor-preview-head{background:#101b14!important;color:#e6f1e9!important;border-color:#294333!important}
+html[data-theme="dark"] .workspace-editor h1,html[data-theme="dark"] .workspace-editor h2,html[data-theme="dark"] .workspace-editor h3,html[data-theme="dark"] .workspace-editor b,html[data-theme="dark"] .workspace-editor strong,html[data-theme="dark"] .workspace-editor label,html[data-theme="dark"] .workspace-editor .toolbar-caption,html[data-theme="dark"] .workspace-editor .pdfly-editor-instruction span,html[data-theme="dark"] .workspace-editor .editor-text-object-panel *,html[data-theme="dark"] .workspace-editor .editor-history-controls *,html[data-theme="dark"] .workspace-editor .sejda-editor-page-controls{color:#e6f1e9!important}
+html[data-theme="dark"] .workspace-editor>p,html[data-theme="dark"] .workspace-editor .hint,html[data-theme="dark"] .workspace-editor small{color:#afc4b5!important}
+html[data-theme="dark"] .workspace-editor .pdfly-editor-toolbar,html[data-theme="dark"] .workspace-editor .pdfly-more-tools{background:#0b150f!important;border-color:#294333!important}
+html[data-theme="dark"] .workspace-editor .pdfly-editor-toolbar button,html[data-theme="dark"] .workspace-editor .pdfly-more-tools button,html[data-theme="dark"] .workspace-editor .sejda-editor-page-controls button,html[data-theme="dark"] .workspace-editor .editor-history-controls button,html[data-theme="dark"] .workspace-editor .editor-text-object-panel button{background:#17271c!important;color:#e6f1e9!important;border-color:#365640!important}
+html[data-theme="dark"] .workspace-editor .pdfly-editor-toolbar button.active,html[data-theme="dark"] .workspace-editor .pdfly-more-tools button.active{background:#1c6035!important;color:#fff!important;border-color:#54bd78!important}
+html[data-theme="dark"] .workspace-editor .pdfly-editor-toolbar button b,html[data-theme="dark"] .workspace-editor .pdfly-more-tools button b{color:#91e9aa!important}
+html[data-theme="dark"] .workspace-editor .pdfly-editor-instruction{background:#14281a!important;border-color:#315b3e!important}
+html[data-theme="dark"] .workspace-editor .editor-page-wrap{background:#0b140e!important}
+html[data-theme="dark"] .workspace-editor input,html[data-theme="dark"] .workspace-editor select,html[data-theme="dark"] .workspace-editor textarea{background:#0b150f!important;color:#edf7f0!important;border-color:#365640!important}
+html[data-theme="dark"] .workspace-editor .editor-selection-overlay{background:#249b5922!important;border-color:#68dc8e!important}
+html[data-theme="dark"] .workspace-editor .editor-selection-overlay>span,html[data-theme="dark"] .workspace-editor .editor-floating-toolbar{background:#176b3b!important;color:#fff!important}
+html[data-theme="dark"] .theme-toggle{background:#193321!important;border-color:#3d8052!important;color:#a5efb8!important}
+@media(max-width:760px){.topbar{gap:8px}.theme-toggle{padding:0 9px}.theme-toggle span{display:none}.privacy{display:none}}
