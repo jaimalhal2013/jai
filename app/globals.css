@@ -299,3 +299,11 @@ html,body{background:#080c16;color:#f7fbff}body{background:radial-gradient(ellip
 .auto-font-match{display:flex!important;align-items:center;gap:8px;font-size:12px}
 .auto-font-match input{width:17px;height:17px;accent-color:#18c8f5}
 .auto-style-detected{display:block;padding:8px 10px;border:1px solid #24516a;border-radius:8px;background:#0b2434}
+
+
+/* Direct-manipulation selection frame in the PDF editor */
+.editor-canvas-layer{position:relative;display:inline-block;max-width:100%;line-height:0;touch-action:pan-y}
+.editor-canvas-layer>img{display:block;max-width:100%;height:auto}
+.editor-selection-overlay{position:absolute;z-index:3;box-sizing:border-box;border:2px solid #25caff;background:#19c8ff12;box-shadow:0 0 0 1px #07111c,0 0 18px #19c8ff55;cursor:move;touch-action:none;line-height:normal;min-width:22px;min-height:18px}
+.editor-selection-overlay>span{position:absolute;left:-2px;top:-23px;white-space:nowrap;padding:4px 7px;border-radius:5px;background:#087eaa;color:#fff;font-size:10px;font-weight:750;box-shadow:0 2px 8px #0005}
+.editor-selection-overlay>i{position:absolute;right:-5px;bottom:-5px;width:9px;height:9px;border:1px solid #06131e;border-radius:2px;background:#eafaff}
