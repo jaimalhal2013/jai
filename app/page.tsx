@@ -673,7 +673,7 @@ export default function Home(){
       setProcessProgress(Math.round(pageNo/total*100));
      }
      await download(await output.save(),base(files[0].name)+"-vs-"+base(files[1].name)+"-comparison.pdf");
-     setNotice("Visual comparison complete across "+total+" page(s). Approximate changed-pixel rate: "+(comparedTotal?(changedTotal/comparedTotal*100).toFixed(2):"0.00")+"%. Red areas mark visible pixel differences; review the report for meaningful changes.");
+     setNotice("Visual comparison complete across "+total+" page(s). Approximate changed-pixel rate: "+(comparedTotal?(changedTotal/comparedTotal*100).toFixed(2):"0.00")+"%. Each report page shows Version A, Version B and a red-highlighted difference view side by side. Pixel differences are approximate; review them for meaningful changes.");
     }finally{await Promise.all(sources.map(source=>source.destroy()));}
    }
    else if(active==="html-to-pdf"){
