@@ -265,15 +265,45 @@ function getFontInfo(document: PDFDocument, page: any, resourceName: string): { 
   }
 }
 
+function parseTextArray(source: string, start: number): ParsedString | null {
+  if (source[start] !== "[") return null;
+  let index = start + 1;
+  let decoded = "";
+  while (index < source.length) {
+    index = skipSpaceAndComments(source, index);
+    if (source[index] === "]") return { start, end: index + 1, decoded };
+    if (source[index] === "(" || source[index] === "<") {
+      const token = source[index] === "("
+        ? parseLiteralString(source, index)
+        : parseHexString(source, index);
+      if (!token) return null;
+      decoded += token.decoded;
+      index = token.end;
+      continue;
+    }
+    // TJ arrays may interleave numeric kerning adjustments with strings.
+    // Keep scanning past numbers, but reject nested/unknown objects.
+    const numberMatch = /^[-+]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)/.exec(source.slice(index));
+    if (!numberMatch) return null;
+    index += numberMatch[0].length;
+  }
+  return null;
+}
+
 function findTextToken(block: string, target: string): { token: ParsedString; operatorEnd: number; count: number } | null {
   let found: { token: ParsedString; operatorEnd: number } | null = null;
   let count = 0;
   for (let i = 0; i < block.length; i++) {
-    if (block[i] !== "(" && block[i] !== "<") continue;
-    const token = block[i] === "(" ? parseLiteralString(block, i) : parseHexString(block, i);
+    if (block[i] !== "(" && block[i] !== "<" && block[i] !== "[") continue;
+    const token = block[i] === "("
+      ? parseLiteralString(block, i)
+      : block[i] === "<"
+        ? parseHexString(block, i)
+        : parseTextArray(block, i);
     if (!token) continue;
     const operatorStart = skipSpaceAndComments(block, token.end);
-    if (block.slice(operatorStart, operatorStart + 2) === "Tj") {
+    const operator = block.slice(operatorStart, operatorStart + 2);
+    if (operator === "Tj" || operator === "TJ") {
       count++;
       if (token.decoded === target) found = { token, operatorEnd: operatorStart + 2 };
     }

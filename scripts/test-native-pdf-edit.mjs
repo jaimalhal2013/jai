@@ -5,7 +5,7 @@ import { join } from "node:path";
 import ts from "typescript";
 
 const require = createRequire(import.meta.url);
-const { PDFDocument, StandardFonts, rgb } = require("pdf-lib");
+const { PDFArray, PDFDocument, PDFRef, StandardFonts, decodePDFRawStream, rgb } = require("pdf-lib");
 
 const temporaryDirectory = await mkdtemp(join(process.cwd(), ".native-pdf-edit-test-"));
 try {
@@ -67,6 +67,26 @@ try {
       { str: fragmentRight, transform: [size, 0, 0, size, fragmentRightX, fragmentY], width: fragmentRightWidth, height: size, fontName: "Helvetica", fontFamily: "sans-serif" },
     ],
   };
+
+  // Rewrite the first source line to a legal TJ array with split strings and a kerning adjustment.
+  const rawContents = page.node.normalizedEntries().Contents;
+  const contentRefs = rawContents instanceof PDFArray ? rawContents.asArray() : [rawContents];
+  let tjFixtureCreated = false;
+  for (const entry of contentRefs) {
+    if (!(entry instanceof PDFRef)) continue;
+    const stream = source.context.lookup(entry);
+    const decoded = decodePDFRawStream(stream).decode();
+    let streamText = Buffer.from(decoded).toString("latin1");
+    const original = "(" + firstLine + ") Tj";
+    if (!streamText.includes(original)) continue;
+    streamText = streamText.replace(original, "[(DOCTORS) -0 ( FEES)] TJ");
+    const encoded = new Uint8Array(streamText.length);
+    for (let i = 0; i < streamText.length; i++) encoded[i] = streamText.charCodeAt(i) & 255;
+    source.context.assign(entry, source.context.flateStream(encoded));
+    tjFixtureCreated = true;
+    break;
+  }
+  assert.equal(tjFixtureCreated, true, "a source text operator should be converted into a TJ-array fixture");
 
   const reopenedSource = await PDFDocument.load(await source.save());
   const result = await replaceNativePdfText(reopenedSource, 0, selection, "CONSULTATION FEES");
