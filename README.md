@@ -44,7 +44,7 @@ Open http://localhost:3000.
 - Visual form builder: places fillable text fields, checkboxes, dropdowns and radio groups on a PDF page.
 - Split by size: creates page-preserving PDF parts with an approximate maximum size target; a single page can exceed the target.
 - Bates numbering: stamps sequential identifiers in the bottom-right of each page.
-- Remove annotations: removes page annotation dictionaries, including comments and links.
+- Remove annotations: removes all page annotation dictionaries, including comments, links and form widgets.\n- Remove hyperlinks: removes only clickable link annotations while preserving comments, form widgets, stamps and other annotations.
 
 
 - PDF to CSV: exports selectable text grouped into page and line rows; complex tables are not reconstructed.\n- PDF to Excel: groups positioned text into rows and heuristically separates columns using horizontal gaps. Review complex or irregular tables before relying on the worksheet.
@@ -127,4 +127,4 @@ The secure redaction preview uses the same PDF-coordinate placement state as the
 
 ## Automated PDF workflows
 
-The PDF Workflow tool chains supported operations into one repeatable, ordered process. Add, remove and reorder steps, then run the entire chain against one PDF in your browser. Current steps include page rotation, text watermarking, page numbering (supports `{page}` and `{pages}`), A4 resizing, flattening interactive forms, setting the document title, cropping equal margins, and removing annotations and links. Each step is applied to the output of the previous step; the original file remains unchanged. All processing stays on the device. Secure redaction, OCR, signing and other operations with specialized safety or configuration requirements remain separate tools rather than being silently approximated in a workflow.
+The PDF Workflow tool chains supported operations into one repeatable, ordered process. Add, remove and reorder steps, then run the entire chain against one PDF in your browser. Current steps include page rotation, text watermarking, page numbering (supports `{page}` and `{pages}`), A4 resizing, flattening interactive forms, setting the document title, cropping equal margins, and removing annotations or selectively removing hyperlinks. Each step is applied to the output of the previous step; the original file remains unchanged. All processing stays on the device. Secure redaction, OCR, signing and other operations with specialized safety or configuration requirements remain separate tools rather than being silently approximated in a workflow.
