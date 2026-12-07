@@ -117,7 +117,7 @@ assert.equal(canLocatePdfTextShowOperand("BT /F1 7 Tf (OTHER) Tj ET", "DOCTORS F
   metadataDocument.setKeywords(["pdf", "metadata", "regression"]);
   metadataDocument.setCreationDate(creationDate);
   metadataDocument.setModificationDate(modificationDate);
-  const reopenedMetadata = await PDFDocument.load(await metadataDocument.save());
+  const reopenedMetadata = await PDFDocument.load(await metadataDocument.save(), { updateMetadata: false });
   assert.equal(reopenedMetadata.getTitle(), "Metadata round-trip");
   assert.equal(reopenedMetadata.getAuthor(), "PDFLY Test");
   assert.equal(reopenedMetadata.getSubject(), "Metadata regression");
