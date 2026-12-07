@@ -49,9 +49,10 @@ try {
     }],
   };
 
-  const result = await replaceNativePdfText(source, 0, selection, "CONSULTATION FEES");
+  const reopenedSource = await PDFDocument.load(await source.save());
+  const result = await replaceNativePdfText(reopenedSource, 0, selection, "CONSULTATION FEES");
   assert.equal(result.ok, true, result.ok ? "" : result.reason);
-  const outputBytes = await source.save();
+  const outputBytes = await reopenedSource.save();
 
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   const parsedTask = pdfjs.getDocument({ data: outputBytes, disableFontFace: true, useSystemFonts: true, isEvalSupported: false });
