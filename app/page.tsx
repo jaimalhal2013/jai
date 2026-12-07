@@ -202,10 +202,10 @@ type FormFieldState={name:string;type:string;value:string;options:string[]};
 const isJpegFile=(file:File)=>file.type==="image/jpeg"||/\.jpe?g$/i.test(file.name);
 const isWebpFile=(file:File)=>file.type==="image/webp"||/\.webp$/i.test(file.name);
 const isSupportedImage=(file:File)=>isPngFile(file)||isJpegFile(file)||isWebpFile(file);
-async function embedImageFile(document:PDFDocument,file:File):Promise<any>{
+async function embedImageFile(pdfDocument:PDFDocument,file:File):Promise<any>{
  const bytes=await file.arrayBuffer();
- if(isPngFile(file))return document.embedPng(bytes);
- if(isJpegFile(file))return document.embedJpg(bytes);
+ if(isPngFile(file))return pdfDocument.embedPng(bytes);
+ if(isJpegFile(file))return pdfDocument.embedJpg(bytes);
  if(!isWebpFile(file))throw Error("Choose a PNG, JPG or WebP image.");
  if(typeof createImageBitmap!=="function")throw Error("This browser cannot decode WebP images. Convert the image to PNG or JPG and try again.");
  const bitmap=await createImageBitmap(file),canvas=document.createElement("canvas");
@@ -213,7 +213,7 @@ async function embedImageFile(document:PDFDocument,file:File):Promise<any>{
  const context=canvas.getContext("2d");if(!context){bitmap.close();throw Error("Could not create an image conversion canvas.");}
  context.drawImage(bitmap,0,0);bitmap.close();
  const png=await new Promise<ArrayBuffer>((resolve,reject)=>canvas.toBlob(blob=>blob?blob.arrayBuffer().then(resolve):reject(Error("Could not convert the WebP image.")),"image/png"));
- return document.embedPng(png);
+ return pdfDocument.embedPng(png);
 }
 
 
@@ -432,7 +432,8 @@ export default function Home(){
   if(!incoming)return;
   const accepted=Array.from(incoming).filter(f=>{
    const name=f.name.toLowerCase();
-   if(active==="images"||active==="merge"&&isSupportedImage(f))return isSupportedImage(f)||f.type==="application/pdf"||/\.pdf$/i.test(name);
+   if(active==="images")return isSupportedImage(f);
+   if(active==="merge")return isSupportedImage(f)||f.type==="application/pdf"||/\.pdf$/i.test(name);
    if(active==="word-to-pdf")return name.endsWith(".docx");
    if(active==="excel-to-pdf")return name.endsWith(".xlsx")||name.endsWith(".csv");
    return f.type==="application/pdf"||/\.pdf$/i.test(name);
