@@ -28,6 +28,7 @@ Open http://localhost:3000.
 - Visual page organizer with thumbnails, drag-to-reorder, rotate, duplicate, delete and undo
 - PDF-to-JPG export with adjustable render resolution (ZIP download)
 - PDF-to-PNG export with adjustable render resolution (ZIP download)
+- PDF-to-WebP export with adjustable render resolution and lossy image quality (ZIP download)
 - Grayscale PDF and horizontal flip tools (rasterized page output)
 - 2-up PDF layout (two pages per landscape sheet)\n- PDF-to-Text export for selectable text layers\n- Split PDF into two equal page-count files\n- Alternate & Mix pages from two PDFs in alternating order
 - Visual PDF editor for click-to-place text and images, rectangles, circles, whiteout, replacement overlays, web links and fillable single-line / multiline text, checkbox, dropdown and radio-group fields; includes a mouse, touch and stylus signature pad that embeds a transparent PNG signature
