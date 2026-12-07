@@ -697,3 +697,12 @@ html[data-theme="dark"] .theme-toggle{background:#193321!important;border-color:
 .pdf-existing-text-hit{position:absolute;display:block;overflow:hidden;white-space:pre;line-height:1;pointer-events:auto;cursor:text;color:transparent!important;background:rgba(36,155,89,.015);border:1px solid transparent;border-radius:2px;font-size:8px;user-select:text;touch-action:manipulation}
 .pdf-existing-text-hit:hover{background:rgba(36,155,89,.16)!important;border-color:rgba(36,155,89,.7)!important}
 .pdf-existing-text-hit.selected{background:rgba(36,155,89,.24)!important;border:1.5px solid #16864a!important;box-shadow:0 0 0 1px rgba(255,255,255,.8) inset}
+
+
+/* Text lines are hit-tested as grouped runs, not large placement rectangles. */
+.pdf-existing-text-layer{pointer-events:none}
+.pdf-existing-text-hit{pointer-events:auto;display:block;line-height:1;overflow:hidden;white-space:pre}
+.pdf-existing-text-hit.selected{background:rgba(36,155,89,.26)!important;border:1.5px solid #16864a!important;box-shadow:0 0 0 1px rgba(255,255,255,.85) inset,0 0 0 2px rgba(22,132,72,.16)}
+.editor-selection-overlay{border:1.5px solid #16864a!important;background:rgba(36,155,89,.035)!important}
+.editor-selection-label{background:#168448!important;color:#fff!important}
+html[data-theme="dark"] .editor-selection-overlay{background:rgba(90,210,130,.08)!important;border-color:#70e099!important}
