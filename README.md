@@ -18,7 +18,7 @@ Open http://localhost:3000.
 - Merge PDF files
 - Split a PDF into page-range files (ZIP)
 - Extract and delete pages
-- Rotate all pages or selected page ranges by 90°, 180° or 270°, and reorder pages
+- Rotate all pages or selected page ranges by 90°, 180° or 270°, reverse page order, insert blank pages before selected pages, and reorder pages
 - Add text watermarks and page numbers
 - Edit PDF title, author, subject, creator and comma-separated keyword metadata; inspect creator, producer, keywords and creation/modification dates in the information report
 - Flatten interactive forms
