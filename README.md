@@ -38,7 +38,7 @@ Open http://localhost:3000.
 - Add new text to a PDF page or all pages
 - Add a typed signature and date to a PDF page (not a certificate-based digital signature)
 - Highlight a custom rectangular area on a PDF page
-- Crop page viewports by trimming margins
+- Crop selected PDF pages by page range or all pages, using a custom margin on each edge. Unselected pages retain their crop box; cropping changes the visible viewport and does not erase underlying content.
 
 ## Advanced document tools
 
