@@ -725,3 +725,8 @@ html[data-theme="dark"] .editor-selection-overlay{background:rgba(90,210,130,.08
 .editor-inline-text-editor::placeholder{color:#8a978e;opacity:.85}
 html[data-theme="dark"] .editor-inline-text-editor{caret-color:#8de6a8}
 .editor-floating-toolbar select{height:23px;max-width:80px;padding:2px 4px;border:1px solid #52667d;border-radius:4px;background:#fff;color:#142235;font-size:11px}
+
+
+/* Keep native edit highlight tightly fitted to the selected PDF line */
+.workspace-editor .editor-selection-overlay:has(.editor-inline-text-editor[aria-label^="Edit selected text"]){min-height:8px}
+.workspace-editor .editor-selection-overlay:has(.editor-inline-text-editor[aria-label^="Edit selected text"]) .editor-inline-text-editor{padding:0;line-height:1.05}
