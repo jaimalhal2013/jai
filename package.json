@@ -9,7 +9,9 @@
     "lint": "eslint .",
     "predev": "node scripts/copy-pdf-worker.mjs",
     "prebuild": "node scripts/copy-pdf-worker.mjs",
-    "test:native-pdf": "node scripts/test-native-pdf-edit.mjs"
+    "test:native-pdf": "node scripts/test-native-pdf-edit.mjs",
+    "test:pdf-annotations": "node scripts/test-pdf-annotation-tools.mjs",
+    "test": "npm run test:native-pdf && npm run test:pdf-annotations"
   },
   "dependencies": {
     "jszip": "^3.10.1",
