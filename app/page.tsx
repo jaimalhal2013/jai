@@ -476,6 +476,31 @@ export default function Home(){
  function redoTextObjectChange(){const next=editorTextObjectRedo[editorTextObjectRedo.length-1];if(!next)return;setEditorTextObjectUndo(history=>[...history,editorTextObjects]);setEditorTextObjects(next);setEditorTextObjectRedo(history=>history.slice(0,-1));setActiveTextObjectId(null);setEditorPlacement(null);setEditorText("");}
  function selectTextObject(item:EditorTextObject){setEditorMode("text");setActiveTextObjectId(item.id);setEditorPage(item.page);setEditorPlacement({x:item.x,y:item.y});setEditorText(item.text);setEditorFont(item.font);setEditorFontSize(item.fontSize);setEditorTextColor(item.color);setEditorWidth(item.width);setEditorHeight(item.height);setEditorBold(Boolean(item.bold));setEditorItalic(Boolean(item.italic));setEditorTextAlign(item.align||"left");}
  function removeTextObject(id:string){pushTextObjectHistory();setEditorTextObjects(items=>items.filter(item=>item.id!==id));if(activeTextObjectId===id){setActiveTextObjectId(null);setEditorPlacement(null);setEditorText("");}}
+ useEffect(()=>{
+  if(active!=="editor")return;
+  const onKeyDown=(event:KeyboardEvent)=>{
+   const target=event.target as HTMLElement|null;
+   if(target?.isContentEditable||target?.closest("input,textarea,select,[contenteditable='true']"))return;
+   const graphic=activeGraphicObjectId?editorGraphicObjects.find(item=>item.id===activeGraphicObjectId):undefined;
+   const text=activeTextObjectId?editorTextObjects.find(item=>item.id===activeTextObjectId):undefined;
+   if(!graphic&&!text)return;
+   if(event.key==="Delete"||event.key==="Backspace"){
+    event.preventDefault();
+    if(graphic)removeGraphicObject(graphic.id);
+    else if(text)removeTextObject(text.id);
+    setNotice("Selected object deleted. Use the object history controls to undo.");
+    return;
+   }
+   const step=event.shiftKey?10:1;
+   const delta=event.key==="ArrowLeft"?{x:-step,y:0}:event.key==="ArrowRight"?{x:step,y:0}:event.key==="ArrowUp"?{x:0,y:step}:event.key==="ArrowDown"?{x:0,y:-step}:null;
+   if(!delta)return;
+   event.preventDefault();
+   if(graphic){pushGraphicObjectHistory();setEditorGraphicObjects(items=>items.map(item=>item.id===graphic.id?{...item,x:Math.max(0,item.x+delta.x),y:Math.max(0,item.y+delta.y)}:item));setEditorPlacement(current=>current?{x:Math.max(0,current.x+delta.x),y:Math.max(0,current.y+delta.y)}:current);}
+   else if(text){pushTextObjectHistory();setEditorTextObjects(items=>items.map(item=>item.id===text.id?{...item,x:Math.max(0,item.x+delta.x),y:Math.max(0,item.y+delta.y)}:item));setEditorPlacement(current=>current?{x:Math.max(0,current.x+delta.x),y:Math.max(0,current.y+delta.y)}:current);}
+  };
+  window.addEventListener("keydown",onKeyDown);
+  return()=>window.removeEventListener("keydown",onKeyDown);
+ },[active,activeGraphicObjectId,activeTextObjectId,editorGraphicObjects,editorTextObjects,editorGraphicObjectUndo,editorTextObjectUndo,editorPlacement]);
  function pushGraphicObjectHistory(){setEditorGraphicObjectUndo(history=>[...history.slice(-29),editorGraphicObjects]);setEditorGraphicObjectRedo([]);}
   function undoGraphicObjectChange(){const previous=editorGraphicObjectUndo[editorGraphicObjectUndo.length-1];if(!previous)return;setEditorGraphicObjectRedo(history=>[...history,editorGraphicObjects]);setEditorGraphicObjects(previous);setEditorGraphicObjectUndo(history=>history.slice(0,-1));setActiveGraphicObjectId(null);setEditorPlacement(null);}
   function redoGraphicObjectChange(){const next=editorGraphicObjectRedo[editorGraphicObjectRedo.length-1];if(!next)return;setEditorGraphicObjectUndo(history=>[...history,editorGraphicObjects]);setEditorGraphicObjects(next);setEditorGraphicObjectRedo(history=>history.slice(0,-1));setActiveGraphicObjectId(null);setEditorPlacement(null);}
