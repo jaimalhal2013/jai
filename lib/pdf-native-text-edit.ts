@@ -436,17 +436,18 @@ function collectCandidates(
   page: any,
   selection: PdfNativeSelection,
 ): TextCandidate[] {
-  const contents = page.node.normalizedEntries().Contents as PDFArray | undefined;
-  if (!contents) return [];
+  const rawContents = page.node.normalizedEntries().Contents as unknown;
+  if (!rawContents) return [];
+  const entries = rawContents instanceof PDFArray ? rawContents.asArray() : [rawContents];
   const streams: Array<{ ref: PDFRef; text: string }> = [];
-  for (const entry of contents.asArray()) {
+  for (const entry of entries) {
     if (!(entry instanceof PDFRef)) continue;
     try {
-      const stream = document.context.lookup(entry) as PDFRawStream;
+      const stream = document.context.lookup(entry, PDFRawStream);
       const text = bytesToBinaryString(decodePDFRawStream(stream).decode());
       streams.push({ ref: entry, text });
     } catch {
-      // A stream with an unsupported filter is skipped; the caller can use the visual fallback.
+      // Filter types that pdf-lib cannot safely decode are left untouched.
     }
   }
   const result: TextCandidate[] = [];
@@ -584,6 +585,15 @@ export async function replaceNativePdfText(
   const candidates = collectCandidates(document, page, selection);
   if (!candidates.length) {
     return { ok: false, reason: "PDFly could not safely map every selected text fragment to an editable text operator. No original text was changed." };
+  }
+  const distinctTextBlocks = new Set(candidates.map(candidate =>
+    candidate.streamRef.toString() + ":" + candidate.blockStart + ":" + candidate.blockEnd
+  ));
+  if (distinctTextBlocks.size !== candidates.length) {
+    return {
+      ok: false,
+      reason: "This line is encoded using multiple text-show operators inside one PDF text block. PDFly has not changed it because editing that run safely requires preserving its character-spacing operators.",
+    };
   }
   const first = candidates[0];
   if (candidates.some(candidate =>
