@@ -30,7 +30,7 @@ The app currently has dedicated tests for native text editing, annotations, page
 
 - [x] Make saved graphic objects (images, signatures, rectangles, ellipses) editable in place instead of always creating a second object.
 - [x] Add independent undo/redo history for graphic-object add, edit, duplicate, and delete operations.
-- [ ] Add direct selection handles for existing text and graphic objects on the page canvas.
+- [x] Add direct canvas hit targets for saved text and graphic objects, with active-object highlighting and direct selection.
 - [ ] Add multi-select, keyboard movement, alignment, layering, and delete-key behavior.
 - [ ] Add complete text formatting controls and safer support for more PDF font encodings.
 - [ ] Make undo/redo cover the full document editing session, not only pending placement or selected object collections.
@@ -89,7 +89,7 @@ The app currently has dedicated tests for native text editing, annotations, page
 
 ## Immediate next sequence
 
-1. Complete editor object selection and manipulation, then test editor history and PDF output.
+1. Add multi-select, keyboard movement, alignment, layering, and delete-key behavior; then test editor history and PDF output.
 2. Audit every existing catalogue entry against its advertised behavior and repair incomplete tools.
 3. Expand conversion fidelity and form workflows.
 4. Add missing Sejda-equivalent tool categories in focused modules.
