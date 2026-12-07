@@ -49,9 +49,30 @@ try {
     }],
   };
 
+  const fragmentLeft = "FOLLOW-UP";
+  const fragmentRight = "CHARGES";
+  const fragmentY = 740;
+  const fragmentLeftWidth = font.widthOfTextAtSize(fragmentLeft, size);
+  const fragmentRightX = 55 + fragmentLeftWidth + 2.4;
+  const fragmentRightWidth = font.widthOfTextAtSize(fragmentRight, size);
+  page.drawText(fragmentLeft, { x: 55, y: fragmentY, size, font, color: rgb(0, 0, 0) });
+  page.drawText(fragmentRight, { x: fragmentRightX, y: fragmentY, size, font, color: rgb(0, 0, 0) });
+  const multiFragmentSelection = {
+    str: fragmentLeft + " " + fragmentRight,
+    transform: [size, 0, 0, size, 55, fragmentY],
+    width: fragmentLeftWidth + 2.4 + fragmentRightWidth,
+    height: size,
+    fragments: [
+      { str: fragmentLeft, transform: [size, 0, 0, size, 55, fragmentY], width: fragmentLeftWidth, height: size, fontName: "Helvetica", fontFamily: "sans-serif" },
+      { str: fragmentRight, transform: [size, 0, 0, size, fragmentRightX, fragmentY], width: fragmentRightWidth, height: size, fontName: "Helvetica", fontFamily: "sans-serif" },
+    ],
+  };
+
   const reopenedSource = await PDFDocument.load(await source.save());
   const result = await replaceNativePdfText(reopenedSource, 0, selection, "CONSULTATION FEES");
   assert.equal(result.ok, true, result.ok ? "" : result.reason);
+  const multiResult = await replaceNativePdfText(reopenedSource, 0, multiFragmentSelection, "OUTPATIENT FOLLOW-UP", { align: "center" });
+  assert.equal(multiResult.ok, true, multiResult.ok ? "" : multiResult.reason);
   const outputBytes = await reopenedSource.save();
 
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
@@ -64,6 +85,8 @@ try {
     assert.equal((extracted.match(/CONSULTATION FEES/g) || []).length, 1, "replacement should appear exactly once");
     assert.equal((extracted.match(/DOCTORS FEES/g) || []).length, 1, "the other duplicate line should remain unchanged");
     assert.ok(extracted.includes(neighbour), "the neighbouring text column should remain unchanged");
+    assert.equal((extracted.match(/OUTPATIENT FOLLOW-UP/g) || []).length, 1, "a grouped line made of separate text fragments should become one replacement");
+    assert.ok(!extracted.includes(fragmentLeft) && !extracted.includes(fragmentRight), "the original fragments should no longer be searchable after replacement");
   } finally {
     await parsed.destroy();
   }

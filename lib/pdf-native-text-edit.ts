@@ -31,6 +31,7 @@ export type PdfNativeEditOptions = {
   fontFamily?: string;
   x?: number;
   y?: number;
+  align?: "left" | "center" | "right";
 };
 
 export type PdfNativeStyle = {
@@ -636,9 +637,17 @@ export async function replaceNativePdfText(
 
   const color = options.color ? parseHexColor(options.color) : null;
   if (options.color && !color) return { ok: false, reason: "Choose a valid text color." };
-  const movePosition = Number.isFinite(options.x) && Number.isFinite(options.y)
+  let movePosition = Number.isFinite(options.x) && Number.isFinite(options.y)
     ? [Number(options.x), Number(options.y)] as [number, number]
     : null;
+  if (movePosition && options.align && options.align !== "left") {
+    const renderedWidth = Math.min(sourceWidth, replacementWidth * horizontalScale / 100);
+    const remaining = Math.max(0, sourceWidth - renderedWidth);
+    movePosition = [
+      movePosition[0] + (options.align === "center" ? remaining / 2 : remaining),
+      movePosition[1],
+    ];
+  }
 
   const streamEdits = new Map<string, { ref: PDFRef; original: string; blocks: Array<{ start: number; end: number; block: string }> }>();
   candidates.forEach((candidate, index) => {
