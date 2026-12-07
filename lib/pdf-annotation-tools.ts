@@ -10,7 +10,9 @@ export type PdfHyperlink = {
 /** Resolve link annotations without changing the source document. */
 export function listPdfHyperlinks(document: PDFDocument): PdfHyperlink[] {
   const links: PdfHyperlink[] = [];
-  for (const [pageIndex, page] of document.getPages().entries()) {
+  const pages = document.getPages();
+  for (let pageIndex = 0; pageIndex < pages.length; pageIndex += 1) {
+    const page = pages[pageIndex];
     const annotations = page.node.Annots();
     if (!annotations) continue;
     for (let annotationIndex = 0; annotationIndex < annotations.size(); annotationIndex += 1) {
