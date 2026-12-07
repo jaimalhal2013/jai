@@ -423,10 +423,46 @@ export async function excelToPdf(file:File,fontId:string,customFont?:File|null):
  return output.save();
 }
 
+async function extractPdfTableRows(file:File):Promise<(string|number)[][]>{
+ const pdfjs=await getPdfJs(),task=pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false});
+ const source=await task.promise,rows:(string|number)[][]=[];
+ try{
+  for(let pageNumber=1;pageNumber<=source.numPages;pageNumber++){
+   const page=await source.getPage(pageNumber),content=await page.getTextContent();
+   const items=(content.items as any[]).filter(item=>typeof item.str==="string"&&item.str.trim()).map(item=>({
+    text:String(item.str).trim(),x:Number(item.transform?.[4]||0),y:Number(item.transform?.[5]||0),
+    width:Number(item.width||0),height:Number(item.height||Math.abs(item.transform?.[3]||10))
+   }));
+   const lines:{y:number;items:typeof items}[]=[];
+   for(const item of items.sort((a,b)=>Math.abs(b.y-a.y)>3?b.y-a.y:a.x-b.x)){
+    let line=lines.find(candidate=>Math.abs(candidate.y-item.y)<=3);
+    if(!line){line={y:item.y,items:[]};lines.push(line);}
+    line.items.push(item);
+   }
+   lines.sort((a,b)=>b.y-a.y);
+   let rowNumber=0;
+   for(const line of lines){
+    const ordered=line.items.sort((a,b)=>a.x-b.x),cells:string[]=[];
+    let current="",endX=0,previousHeight=10;
+    for(const item of ordered){
+     const gap=item.x-endX,threshold=Math.max(18,Math.max(previousHeight,item.height)*1.6);
+     if(current&&gap>threshold){cells.push(current.trim());current=item.text;}
+     else current+=(current?(gap>2?" ":""):"")+item.text;
+     endX=item.x+item.width;previousHeight=item.height||previousHeight;
+    }
+    if(current.trim())cells.push(current.trim());
+    if(cells.length){rowNumber++;rows.push([pageNumber,rowNumber,...cells]);}
+   }
+   page.cleanup();
+  }
+  return rows;
+ }finally{await source.destroy();}
+}
 export async function pdfToXlsx(file:File):Promise<Uint8Array>{
- const pages=await extractPdfLines(file),rows:(string|number)[][]=[["Page","Line","Extracted text"]];
- pages.forEach((lines,pageIndex)=>lines.forEach((line,lineIndex)=>rows.push([pageIndex+1,lineIndex+1,line])));
- return createXlsx(rows,"PDF text");
+ const rows=await extractPdfTableRows(file),maxColumns=Math.max(1,...rows.map(row=>row.length-2));
+ const header:(string|number)[]=["Page","Row"];
+ for(let column=1;column<=maxColumns;column++)header.push("Column "+column);
+ return createXlsx([header,...rows],"PDF tables");
 }
 
 export async function signPdfWithCertificate(file:File,certificate:File,passphrase:string,signerName:string,reason:string):Promise<Uint8Array>{
