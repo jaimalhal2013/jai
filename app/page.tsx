@@ -14,6 +14,7 @@ import { collectEditorTextObjects, getAlignedEditorObjectPosition, getEditorView
 import { getPdfFlipTransform } from "../lib/pdf-flip";
 import { addMergeContentsPages } from "../lib/pdf-merge-toc";
 import { buildAlternatePageOrder, type AlternateStart } from "../lib/pdf-alternate-mix";
+import { buildPdfBookmarkSections } from "../lib/pdf-split-bookmarks";
 import { assertNoInteractiveFormFieldsForMerge, createPdfFormField, flattenPdfFormsForMerge } from "../lib/pdf-form-fields";
 import { compressPdfPreservingContent, optimizePdfForWeb, repairPdfWithQpdf } from "../lib/qpdf-linearize";
 
@@ -1109,9 +1110,13 @@ if(!organizedPages.length)throw Error("Add a PDF and keep at least one page.");c
    }
    else if(active==="split-bookmarks"){
     const pdfjs=await loadPdfJs();const task=pdfjs.getDocument({data:new Uint8Array(await files[0].arrayBuffer()),isEvalSupported:false});const source=await task.promise;let outline:any[]=[];
-    try{const raw=await source.getOutline();const flatten=(items:any[])=>{for(const item of items||[]){outline.push(item);if(item.items?.length)flatten(item.items);}};flatten(raw||[]);const starts:{page:number;title:string}[]=[];for(const item of outline){if(!item.dest)continue;try{const dest=typeof item.dest==="string"?await source.getDestination(item.dest):item.dest;if(dest?.[0]){const page=await source.getPageIndex(dest[0]);if(Number.isInteger(page)&&page>=0)starts.push({page,title:item.title||"Bookmark"});}}catch{}}
-     starts.sort((a,b)=>a.page-b.page);const unique=starts.filter((item,index)=>index===0||item.page!==starts[index-1].page);if(!unique.length)throw Error("No usable PDF bookmarks were found. Create bookmarks first, then try again.");
-     const boundaries=unique[0].page>0?[{page:0,title:"Introduction"},...unique]:unique;const zip=new JSZip();for(let i=0;i<boundaries.length;i++){const first=boundaries[i].page;const last=i+1<boundaries.length?boundaries[i+1].page:source.numPages;const indices=Array.from({length:last-first},(_,n)=>first+n);if(!indices.length)continue;const part=await PDFDocument.create();(await part.copyPages(doc,indices)).forEach(p=>part.addPage(p));const safe=boundaries[i].title.replace(/[^a-z0-9-_ ]/gi,"").trim().replace(/\s+/g,"-").slice(0,50)||"section";zip.file((i+1)+"-"+safe+".pdf",await part.save());setProcessProgress((i+1)/boundaries.length);}await download(await zip.generateAsync({type:"uint8array"}),name+"-split-by-bookmarks.zip","application/zip");
+    try{
+     const raw=await source.getOutline();const flatten=(items:any[])=>{for(const item of items||[]){outline.push(item);if(item.items?.length)flatten(item.items);}};flatten(raw||[]);
+     const starts:{page:number;title:string}[]=[];
+     for(const item of outline){if(!item.dest)continue;try{const dest=typeof item.dest==="string"?await source.getDestination(item.dest):item.dest;if(dest?.[0]){const page=await source.getPageIndex(dest[0]);if(Number.isInteger(page)&&page>=0)starts.push({page,title:item.title||"Bookmark"});}}catch{}}
+     const sections=buildPdfBookmarkSections(source.numPages,starts);const zip=new JSZip();
+     for(let i=0;i<sections.length;i++){const section=sections[i];const part=await PDFDocument.create();(await part.copyPages(doc,section.pageIndices)).forEach(p=>part.addPage(p));const safe=section.title.replace(/[^a-z0-9-_ ]/gi,"").trim().replace(/\\s+/g,"-").slice(0,50)||"section";zip.file((i+1)+"-"+safe+".pdf",await part.save());setProcessProgress((i+1)/sections.length);}
+     await download(await zip.generateAsync({type:"uint8array"}),name+"-split-by-bookmarks.zip","application/zip");
     }finally{await source.destroy();}
    }
     else if(active==="split"){const groups=range.split(",").map(s=>parseRanges(s,count)).filter(a=>a.length);if(!groups.length)throw Error("Enter page ranges such as 1-3,4-6.");const zip=new JSZip();for(let i=0;i<groups.length;i++){const part=await PDFDocument.create();(await part.copyPages(doc,groups[i])).forEach(p=>part.addPage(p));zip.file(`${name}-part-${i+1}.pdf`,await part.save());}const blob=await zip.generateAsync({type:"uint8array"});await download(blob,name+"-split.zip","application/zip");}
