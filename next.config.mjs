@@ -12,8 +12,15 @@ const nextConfig = {
         fs: false,
         path: false,
         crypto: false,
-        process: false,
-        "node:fs/promises": false
+        process: false
+      };
+      config.resolve.alias = {
+        ...config.resolve.alias,
+        "node:fs$": false,
+        "node:fs/promises$": false,
+        "node:path$": false,
+        "node:crypto$": false,
+        "node:process$": false
       };
     }
     return config;
