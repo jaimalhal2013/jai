@@ -353,9 +353,9 @@ html,body{background:#080c16;color:#f7fbff}body{background:radial-gradient(ellip
 .main:has(>.workspace-editor){max-width:none;width:100%;padding:14px clamp(12px,1.8vw,28px) 24px}
 .workspace-editor>.panel{width:100%;max-width:none;margin-top:16px;padding:clamp(12px,1.4vw,22px)}
 .workspace-editor .visual-editor{width:100%;max-width:none;margin-top:14px;padding:12px}
-.workspace-editor .editor-page-wrap{width:100%;height:calc(100vh - 310px);min-height:480px;max-height:820px;overflow:auto;padding:20px}
-.workspace-editor .editor-canvas-layer{width:auto;max-width:100%;flex:0 0 auto}
-.workspace-editor .editor-canvas-layer>img{width:auto;max-width:100%;max-height:none;height:auto;object-fit:contain}
+.workspace-editor .editor-page-wrap{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;width:100%;height:calc(100vh - 310px);min-height:480px;max-height:820px;overflow:auto;padding:20px}
+.workspace-editor .editor-canvas-layer{justify-self:center;width:min(100%,900px);max-width:100%;margin-inline:auto;flex:0 0 auto}
+.workspace-editor .editor-canvas-layer>img{display:block;width:100%;max-width:100%;max-height:none;height:auto;object-fit:contain}
 .workspace-editor .editor-preview-head{margin-top:12px}
 .workspace-editor .pdfly-editor-workspace{margin-bottom:10px}
 .workspace-editor .editor-text-object-panel,.workspace-editor .editor-history-controls{margin-bottom:10px}
