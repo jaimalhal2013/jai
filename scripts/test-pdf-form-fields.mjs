@@ -60,7 +60,7 @@ try {
 
   assert.throws(
     () => assertNoInteractiveFormFieldsForMerge(reopened, "source-with-fields.pdf"),
-    /source-with-fields[.]pdf contains 5 interactive form field[(]s[)].*Flatten forms/s,
+    /source-with-fields[.]pdf contains 5 interactive form field[(]s[)].*Flatten interactive form fields before merging/s,
     "merge should refuse AcroForm inputs instead of silently dropping field trees",
   );
   assert.equal(
