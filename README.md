@@ -67,7 +67,7 @@ Open http://localhost:3000.
 
 
 - Deskew PDF: estimates small page skew angles from text-line projections and rotates rendered pages to correct them. Output is rasterized; review pages with large photographs or complex graphics.
-- Repair PDF: uses PDF.js recovery parsing to rebuild readable pages into a fresh PDF. Pages are rasterized, and pages the parser cannot render cannot be recovered.
+- Repair PDF: defaults to QPDF structural recovery and retains selectable content when possible. An explicit raster-recovery mode rebuilds only pages PDF.js can render, flattening text, links, forms and vectors. Neither mode can recover unreadable pages, and any rewrite can invalidate existing digital signatures.
 - HTML to PDF: renders sanitized HTML markup and inline CSS to A4 PDF in the browser. Scripts, embedded frames, and external linked resources are removed or not loaded.
 - PDF to TIFF: exports each page as an uncompressed RGB TIFF image at 144 DPI inside a ZIP archive.
 
