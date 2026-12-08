@@ -31,7 +31,7 @@ Open http://localhost:3000.
 - PDF-to-JPG export with adjustable render resolution (ZIP download)
 - PDF-to-PNG export with adjustable render resolution (ZIP download)
 - PDF-to-WebP export with adjustable render resolution and lossy image quality (ZIP download)
-- Grayscale PDF and horizontal flip tools (rasterized page output)
+- Grayscale PDF and horizontal/vertical flip tools (rasterized page output)
 - 2-up PDF layout (two pages per landscape sheet)\n- PDF-to-Text export for selectable text layers\n- Split PDF into two equal page-count files\n- Alternate & Mix pages from two PDFs in alternating order
 - Visual PDF editor for click-to-place text and images, rectangles, circles, whiteout, replacement overlays, web links and fillable single-line / multiline text, checkbox, dropdown and radio-group fields; includes a mouse, touch and stylus signature pad that embeds a transparent PNG signature
 - Fill existing interactive PDF form text, checkbox, dropdown and radio fields
@@ -72,7 +72,7 @@ Open http://localhost:3000.
 ## New page-layout and image tools
 
 - PDF-to-PNG exports each page as a lossless PNG in a ZIP archive.
-- Grayscale and horizontal flip render pages to images and rebuild the PDF. These operations flatten page content and do not preserve selectable text, links, form fields or vector objects.
+- Grayscale and horizontal/vertical flip render pages to images and rebuild the PDF. These operations flatten page content and do not preserve selectable text, links, form fields or vector objects.
 - 2-up places two source pages side by side on each landscape sheet. It is intended for print/layout use and may change the page dimensions.
 
 ## Web deployment
