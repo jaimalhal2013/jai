@@ -892,7 +892,10 @@ export default function Home(){
       const alignedX=item.align==="center"?px+Math.max(0,(boxWidth-textWidth)/2):item.align==="right"?px+Math.max(0,boxWidth-textWidth):px;
       target.drawText(item.text,{x:Math.min(pw-1,alignedX),y:py,size:pointSize,font:activeFont,color,maxWidth:boxWidth});
      }
-\n    if(editorMode==="text"){\n     if(!textObjects.length&&!editorGraphicObjects.length)throw Error("Add at least one text, image or signature object before exporting.");\n    }else if(editorMode==="replace"&&nativeReplacementDone){
+
+    if(editorMode==="text"){
+     if(!textObjects.length&&!editorGraphicObjects.length)throw Error("Add at least one text, image or signature object before exporting.");
+    }else if(editorMode==="replace"&&nativeReplacementDone){
      // The original PDF text operator was replaced in place. Do not draw a cover rectangle.
     }else{
      if(!editorPlacement)throw Error("Click the PDF preview to choose where to place the selected object.");
