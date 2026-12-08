@@ -31,6 +31,7 @@ jobs:
       - run: npm run test:pdf-flip
       - run: npm run test:qpdf-linearize
       - run: npm run test:pdf-find-replace
+      - run: npm run test:pdf-merge-toc
       - run: npm run build
       - name: Upload static website
         uses: actions/upload-artifact@v4
