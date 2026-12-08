@@ -36,7 +36,7 @@ The app currently has dedicated tests for native text editing, annotations, page
 - [x] Add undoable horizontal and vertical page alignment for one or more selected saved text objects or one or more selected graphic objects; selection is scoped to a single page.
 - [x] Add per-object front/back layer ordering controls for saved text, image, signature, and shape objects; ordering is scoped to the object's page and changes are undoable.
 - [x] Add keyboard arrow-key movement for the selected saved text or graphic object; Shift+Arrow moves in larger increments, and Delete/Backspace removes the selected object with undo history.
-- [ ] Add complete text formatting controls and safer support for more PDF font encodings.
+- [ ] Add complete text formatting controls and safer support for more PDF font encodings. Native replacement is now restricted to Type 1 fonts with an explicit WinAnsi encoding declaration; unsupported or implicit encodings are refused without changing the original text.
 - [ ] Make undo/redo cover the full document editing session, not only pending placement or selected object collections.
 - [ ] Verify object coordinates and appearance on rotated pages and pages with non-default crop boxes.
 
