@@ -10,7 +10,7 @@ import { inspectNativePdfTextStyle, replaceNativePdfText } from "../lib/pdf-nati
 import { listPdfHyperlinks, removePdfHyperlinks, replacePdfHyperlinkHost, updatePdfHyperlink } from "../lib/pdf-annotation-tools";
 import { setPdfPageLabels } from "../lib/pdf-page-labels";
 import { addPdfComment } from "../lib/pdf-comment-tools";
-import { collectEditorTextObjects, togglePageScopedEditorSelection, translateSelectedEditorObjects } from "../lib/pdf-editor-selection";
+import { collectEditorTextObjects, togglePageScopedEditorSelection, translateSelectedEditorGroups } from "../lib/pdf-editor-selection";
 
 type ToolId = "workflow"|"find"|"compare"|"merge"|"split"|"compress"|"rotate"|"delete"|"extract"|"extract-images"|"watermark"|"page-numbers"|"images"|"reorder"|"metadata"|"flatten"|"info"|"edit"|"sign"|"crop"|"annotate"|"comment"|"organize"|"pdf-to-jpg"|"editor"|"fill"|"protect"|"unlock"|"ocr"|"pdf-to-word"|"pdf-to-excel"|"word-to-pdf"|"excel-to-pdf"|"redact"|"certificate-sign"|"pdf-to-text"|"split-half"|"split-pages"|"split-odd-even"|"alternate-mix"|"pdf-to-png"|"grayscale"|"flip"|"n-up"|"split-size"|"split-text"|"bates"|"remove-annotations"|"remove-links"|"extract-links"|"edit-links"|"replace-link-host"|"bookmarks"|"split-bookmarks"|"resize"|"header-footer"|"pdf-to-csv"|"rename"|"pdf-to-ppt"|"repair"|"html-to-pdf"|"pdf-to-tiff"|"pdf-to-webp"|"reverse-pages"|"insert-blank-pages"|"page-size"|"page-labels"|"split-spreads"|"pdf-fonts"|"text-positions"|"deskew";
 type Tool = {id:ToolId;name:string;description:string;category:string;icon:typeof FileText};
@@ -503,8 +503,11 @@ export default function Home(){
    const delta=event.key==="ArrowLeft"?{x:-step,y:0}:event.key==="ArrowRight"?{x:step,y:0}:event.key==="ArrowUp"?{x:0,y:step}:event.key==="ArrowDown"?{x:0,y:-step}:null;
    if(!delta)return;
    event.preventDefault();
-   if(groupGraphics.length){pushGraphicObjectHistory();setEditorGraphicObjects(items=>translateSelectedEditorObjects(items,groupGraphics.map(item=>item.id),delta.x,delta.y));}
-   if(groupTexts.length){pushTextObjectHistory();setEditorTextObjects(items=>translateSelectedEditorObjects(items,groupTexts.map(item=>item.id),delta.x,delta.y));}
+   if(groupGraphics.length)pushGraphicObjectHistory();
+   if(groupTexts.length)pushTextObjectHistory();
+   const movedGroups=translateSelectedEditorGroups(editorTextObjects,editorGraphicObjects,groupTexts.map(item=>item.id),groupGraphics.map(item=>item.id),delta.x,delta.y);
+   if(groupGraphics.length)setEditorGraphicObjects(movedGroups.graphicItems);
+   if(groupTexts.length)setEditorTextObjects(movedGroups.textItems);
    const activeObject=(activeGraphicObjectId?groupGraphics.find(item=>item.id===activeGraphicObjectId):undefined)||(activeTextObjectId?groupTexts.find(item=>item.id===activeTextObjectId):undefined)||groupGraphics[0]||groupTexts[0];
    if(activeObject)setEditorPlacement({x:Math.max(0,activeObject.x+delta.x),y:Math.max(0,activeObject.y+delta.y)});
   };
