@@ -17,8 +17,9 @@
     "test:pdf-flip": "node scripts/test-pdf-flip.mjs",
     "test:qpdf-linearize": "node scripts/test-qpdf-linearize.mjs",
     "test:pdf-find-replace": "node scripts/test-pdf-find-replace.mjs",
-    "test": "npm run test:native-pdf && npm run test:pdf-annotations && npm run test:pdf-page-labels && npm run test:pdf-comments && npm run test:pdf-editor-selection && npm run test:pdf-flip && npm run test:qpdf-linearize && npm run test:pdf-find-replace && npm run test:pdf-merge-toc",
-    "test:pdf-merge-toc": "node scripts/test-pdf-merge-toc.mjs"
+    "test": "npm run test:native-pdf && npm run test:pdf-annotations && npm run test:pdf-page-labels && npm run test:pdf-comments && npm run test:pdf-editor-selection && npm run test:pdf-flip && npm run test:qpdf-linearize && npm run test:pdf-find-replace && npm run test:pdf-merge-toc && npm run test:pdf-form-fields",
+    "test:pdf-merge-toc": "node scripts/test-pdf-merge-toc.mjs",
+    "test:pdf-form-fields": "node scripts/test-pdf-form-fields.mjs"
   },
   "dependencies": {
     "jszip": "^3.10.1",
