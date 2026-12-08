@@ -55,7 +55,7 @@ try {
 
   assert.throws(
     () => assertNoInteractiveFormFieldsForMerge(reopened, "source-with-fields.pdf"),
-    /source-with-fields\\.pdf contains 5 interactive form field\\(s\\).*Flatten forms/s,
+    /source-with-fields[.]pdf contains 5 interactive form field[(]s[)].*Flatten forms/s,
     "merge should refuse AcroForm inputs instead of silently dropping field trees",
   );
   const plainDocument = await PDFDocument.create();
