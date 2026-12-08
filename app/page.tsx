@@ -379,7 +379,7 @@ export default function Home(){
   if(!["editor","redact"].includes(active)||!files[0])return;
   let cancelled=false;
   setEditorPreviewLoading(true);
-  renderPdfPage(files[0],editorPage,editorZoom).then(async result=>{
+  renderPdfPage(files[0],editorPage,1).then(async result=>{
    if(cancelled)return;
    editorViewportRef.current=result.viewport;
    setEditorPreview(result.dataUrl);
@@ -388,7 +388,7 @@ export default function Home(){
   }).catch(error=>{if(!cancelled)setNotice(error instanceof Error?error.message:"Could not render this PDF page.");})
    .finally(()=>{if(!cancelled)setEditorPreviewLoading(false);});
   return()=>{cancelled=true;};
- },[active,files,editorPage,editorZoom]);
+ },[active,files,editorPage]);
  useEffect(()=>{
   if(active!=="editor"||!["text","replace"].includes(editorMode)||!files[0]||!editorPlacement||(editorMode==="text"&&!autoMatchPdfStyle))return;
   let cancelled=false;
