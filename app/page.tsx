@@ -705,7 +705,8 @@ export default function Home(){
    }
    else if(active==="compare"){
     const pdfjs=await loadPdfJs();
-    const tasks=await Promise.all(files.map(async file=>pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false})));
+    const buffers=await Promise.all(files.map(file=>file.arrayBuffer()));
+    const tasks=buffers.map(buffer=>pdfjs.getDocument({data:new Uint8Array(buffer),isEvalSupported:false}));
     const sources:any[]=[];
     try{
      sources.push(...await Promise.all(tasks.map(task=>task.promise)));
