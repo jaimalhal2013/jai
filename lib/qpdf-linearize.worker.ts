@@ -2,7 +2,7 @@ import createModule from "@soulehshaikh99/qpdf-wasm";
 import { hasLinearizationDictionary } from "./qpdf-linearize";
 
 const wasmUrl = new URL("@soulehshaikh99/qpdf-wasm/dist/qpdf.wasm", import.meta.url).href;
-type WorkerMessage = { file: File; options?: { linearize?: boolean; optimizeImages?: boolean; jpegQuality?: number } };
+type WorkerMessage = { file: File; options?: { linearize?: boolean; optimizeImages?: boolean; jpegQuality?: number; repair?: boolean } };
 type WorkerReply = { bytes?: ArrayBuffer; warnings?: boolean; error?: string };
 
 const workerScope = self as unknown as {
@@ -25,19 +25,18 @@ workerScope.onmessage = async ({ data }) => {
     qpdf.FS.mount(qpdf.WORKERFS, { blobs: [{ name: "input.pdf", data: data.file }] }, "/in");
     mounted = true;
 
-    const args = [
-      "/in/input.pdf",
-      "--object-streams=generate",
-      "--compress-streams=y",
-      "--recompress-flate",
-      "--compression-level=9",
-    ];
-    if (options.optimizeImages) args.push("--optimize-images", `--jpeg-quality=${jpegQuality}`);
-    if (options.linearize) args.push("--linearize");
+    const args = ["/in/input.pdf"];
+    if (options.repair) {
+      args.push("--preserve-unreferenced");
+    } else {
+      args.push("--object-streams=generate", "--compress-streams=y", "--recompress-flate", "--compression-level=9");
+      if (options.optimizeImages) args.push("--optimize-images", `--jpeg-quality=${jpegQuality}`);
+      if (options.linearize) args.push("--linearize");
+    }
     args.push("/out.pdf");
     const exitCode = qpdf.callMain(args);
     if (exitCode !== 0 && exitCode !== 3) {
-      throw new Error("QPDF could not optimize this file. If it is password-protected, unlock it first; if damaged, try Repair PDF.");
+      throw new Error(options.repair ? "QPDF could not recover this file. Try raster recovery if PDF.js can still read its pages, or unlock it first." : "QPDF could not optimize this file. If it is password-protected, unlock it first; if damaged, try Repair PDF.");
     }
 
     const bytes = qpdf.FS.readFile("/out.pdf").slice();
