@@ -1,4 +1,4 @@
-import { PDFDict, PDFDocument, PDFName, PDFPage, PDFRef, StandardFonts, rgb } from "pdf-lib";
+import { PDFDocument, PDFName, PDFPage, StandardFonts, rgb } from "pdf-lib";
 
 export type PdfFormFieldKind = "text" | "multiline" | "checkbox" | "dropdown" | "radio";
 
@@ -95,13 +95,14 @@ export function flattenPdfFormsForMerge(document: PDFDocument, filename: string)
     for (const page of document.getPages()) {
       const annotations = page.node.Annots();
       if (!annotations) continue;
-      const widgetRefs = annotations.asArray().filter((annotationRef) => {
-        if (!(annotationRef instanceof PDFRef)) return false;
+      // Work from the end because PDFArray indices shift as entries are removed.
+      for (let index = annotations.size() - 1; index >= 0; index--) {
+        const annotationRef = annotations.get(index);
         const annotation = document.context.lookup(annotationRef);
-        return annotation instanceof PDFDict &&
-          annotation.get(PDFName.of("Subtype"))?.toString() === "/Widget";
-      });
-      widgetRefs.forEach((widgetRef) => page.node.removeAnnot(widgetRef as PDFRef));
+        const subtype = (annotation as { get?: (key: unknown) => unknown } | undefined)
+          ?.get?.(PDFName.of("Subtype"));
+        if (subtype?.toString() === "/Widget") annotations.remove(index);
+      }
     }
     const remaining = document.getForm().getFields().length;
     if (remaining !== 0) {
