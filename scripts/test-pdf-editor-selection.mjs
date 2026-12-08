@@ -1,0 +1,34 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import ts from "typescript";
+
+const directory = await mkdtemp(join(process.cwd(), ".pdf-editor-selection-test-"));
+try {
+  const source = await readFile(join(process.cwd(), "lib/pdf-editor-selection.ts"), "utf8");
+  const compiled = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2019, esModuleInterop: true },
+  }).outputText;
+  const helperPath = join(directory, "pdf-editor-selection.cjs");
+  await writeFile(helperPath, compiled, "utf8");
+  const { togglePageScopedEditorSelection, translateSelectedEditorObjects } = createRequire(import.meta.url)(helperPath);
+
+  const texts = [{ id: "t1", page: 1, x: 10, y: 20 }, { id: "t2", page: 1, x: 30, y: 40 }, { id: "t3", page: 2, x: 50, y: 60 }];
+  const graphics = [{ id: "g1", page: 1, x: 70, y: 80 }, { id: "g2", page: 2, x: 90, y: 100 }];
+  const mixed = togglePageScopedEditorSelection(texts[1], ["t1"], ["g1"], texts, graphics);
+  assert.deepEqual(mixed, { selectedIds: ["t1", "t2"], otherSelectedIds: ["g1"], reset: false });
+
+  const deselected = togglePageScopedEditorSelection(texts[0], ["t1"], ["g1"], texts, graphics);
+  assert.deepEqual(deselected, { selectedIds: [], otherSelectedIds: ["g1"], reset: false });
+
+  const changedPage = togglePageScopedEditorSelection(texts[2], ["t1"], ["g1"], texts, graphics);
+  assert.deepEqual(changedPage, { selectedIds: ["t3"], otherSelectedIds: [], reset: true });
+
+  const moved = translateSelectedEditorObjects(texts, ["t1", "t3"], -15, 5);
+  assert.deepEqual(moved.map(({ x, y }) => [x, y]), [[0, 25], [30, 40], [35, 65]]);
+  assert.deepEqual(translateSelectedEditorObjects(texts, [], 10, 10), texts);
+  console.log("PDF editor selection tests passed.");
+} finally {
+  await rm(directory, { recursive: true, force: true });
+}
