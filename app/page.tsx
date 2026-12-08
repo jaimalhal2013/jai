@@ -13,7 +13,7 @@ import { addPdfComment } from "../lib/pdf-comment-tools";
 import { collectEditorTextObjects, getAlignedEditorObjectPosition, getEditorViewportPdfBounds, togglePageScopedEditorSelection, translateSelectedEditorGroups } from "../lib/pdf-editor-selection";
 import { getPdfFlipTransform } from "../lib/pdf-flip";
 import { addMergeContentsPages } from "../lib/pdf-merge-toc";
-import { createPdfFormField } from "../lib/pdf-form-fields";
+import { assertNoInteractiveFormFieldsForMerge, createPdfFormField } from "../lib/pdf-form-fields";
 import { compressPdfPreservingContent, optimizePdfForWeb, repairPdfWithQpdf } from "../lib/qpdf-linearize";
 
 type ToolId = "workflow"|"find"|"compare"|"merge"|"split"|"compress"|"optimize-web"|"rotate"|"delete"|"extract"|"extract-images"|"watermark"|"page-numbers"|"images"|"reorder"|"metadata"|"flatten"|"info"|"edit"|"sign"|"crop"|"annotate"|"comment"|"organize"|"pdf-to-jpg"|"editor"|"fill"|"protect"|"unlock"|"ocr"|"pdf-to-word"|"pdf-to-excel"|"word-to-pdf"|"excel-to-pdf"|"redact"|"certificate-sign"|"pdf-to-text"|"split-half"|"split-pages"|"split-odd-even"|"alternate-mix"|"pdf-to-png"|"grayscale"|"flip"|"n-up"|"split-size"|"split-text"|"bates"|"remove-annotations"|"remove-links"|"extract-links"|"edit-links"|"replace-link-host"|"bookmarks"|"split-bookmarks"|"resize"|"header-footer"|"pdf-to-csv"|"rename"|"pdf-to-ppt"|"repair"|"html-to-pdf"|"pdf-to-tiff"|"pdf-to-webp"|"reverse-pages"|"insert-blank-pages"|"page-size"|"page-labels"|"split-spreads"|"pdf-fonts"|"text-positions"|"deskew";
@@ -977,7 +977,7 @@ if(!organizedPages.length)throw Error("Add a PDF and keep at least one page.");c
      for(const sourceFile of files){
       const firstOutputPage=out.getPageCount(),isPdf=sourceFile.type==="application/pdf"||/\.pdf$/i.test(sourceFile.name);
       if(isPdf){
-       const source=await PDFDocument.load(await sourceFile.arrayBuffer()),key=sourceFile.name+"::"+sourceFile.size+"::"+sourceFile.lastModified;
+       const source=await PDFDocument.load(await sourceFile.arrayBuffer()),key=sourceFile.name+"::"+sourceFile.size+"::"+sourceFile.lastModified;assertNoInteractiveFormFieldsForMerge(source,sourceFile.name);
        const selectedRange=(mergePageRanges[key]||"").trim(),indices=selectedRange?parseRanges(selectedRange,source.getPageCount()):source.getPageIndices();
        if(!indices.length)throw Error("Choose at least one page from "+sourceFile.name+".");
        const copied=await out.copyPages(source,indices);
