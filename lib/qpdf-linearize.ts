@@ -4,13 +4,13 @@ export function hasLinearizationDictionary(bytes: Uint8Array): boolean {
   // for the token anywhere in the header lets comments or unrelated objects
   // produce a false positive, so validate the required dictionary entries.
   const header = new TextDecoder("latin1").decode(bytes.subarray(0, Math.min(bytes.length, 4096)));
-  const firstObject = header.match(/(?:^|\\s)\\d+\\s+\\d+\\s+obj\\b([\\s\\S]*?)\\bendobj\\b/);
+  const firstObject = header.match(/(?:^|\s)\d+\s+\d+\s+obj\b([\s\S]*?)\bendobj\b/);
   if (!firstObject) return false;
-  const dictionary = firstObject[1].match(/<<([\\s\\S]*?)>>/);
+  const dictionary = firstObject[1].match(/<<([\s\S]*?)>>/);
   if (!dictionary) return false;
   const body = dictionary[1];
   const number = (key: string) => {
-    const match = body.match(new RegExp("(?:^|\\\\s)/" + key + "\\\\s+([0-9]+(?:\\\\.[0-9]+)?)"));
+    const match = body.match(new RegExp("(?:^|\\s)/" + key + "\\s+([0-9]+(?:\\.[0-9]+)?)"));
     return match ? Number(match[1]) : NaN;
   };
   if (number("Linearized") !== 1) return false;
@@ -18,7 +18,7 @@ export function hasLinearizationDictionary(bytes: Uint8Array): boolean {
     const value = number(key);
     if (!Number.isSafeInteger(value) || value <= 0) return false;
   }
-  const hint = body.match(/(?:^|\\s)\\/H\\s*\\[\\s*(\\d+)\\s+(\\d+)\\s*\\]/);
+  const hint = body.match(/(?:^|\s)\/H\s*\[\s*(\d+)\s+(\d+)\s*\]/);
   return Boolean(hint && Number(hint[1]) > 0 && Number(hint[2]) > 0);
 }
 
