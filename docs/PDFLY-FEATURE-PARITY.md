@@ -32,7 +32,7 @@ The app currently has dedicated tests for native text editing, annotations, page
 - [x] Add independent undo/redo history for graphic-object add, edit, duplicate, and delete operations.
 - [x] Add direct canvas hit targets for saved text and graphic objects, with active-object highlighting and direct selection.
 - [ ] Add multi-select and alignment.
-- [x] Add per-object front/back layer ordering controls for saved text, image, signature, and shape objects; layer changes are undoable.
+- [x] Add per-object front/back layer ordering controls for saved text, image, signature, and shape objects; ordering is scoped to the object's page and changes are undoable.
 - [x] Add keyboard arrow-key movement for the selected saved text or graphic object; Shift+Arrow moves in larger increments, and Delete/Backspace removes the selected object with undo history.
 - [ ] Add complete text formatting controls and safer support for more PDF font encodings.
 - [ ] Make undo/redo cover the full document editing session, not only pending placement or selected object collections.
@@ -91,7 +91,7 @@ The app currently has dedicated tests for native text editing, annotations, page
 
 ## Immediate next sequence
 
-1. Add multi-select, alignment, and layering; then test keyboard editing history and PDF output.
+1. Add multi-select and alignment; then test keyboard editing history, page-scoped layer ordering, and PDF output.
 2. Audit every existing catalogue entry against its advertised behavior and repair incomplete tools.
 3. Expand conversion fidelity and form workflows.
 4. Add missing Sejda-equivalent tool categories in focused modules.
