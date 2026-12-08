@@ -139,14 +139,15 @@ export async function ocrPdf(file:File,language:string,fontId:string,progress?:P
  const pdfjs=await getPdfJs(),task=pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false});
  const source=await task.promise,output=await PDFDocument.create();
  if(source.numPages>100){await source.destroy();throw new Error("OCR is limited to 100 pages per run. Split larger documents first.");}
- const worker=await createWorker(language as any,1,{
-  workerPath:"https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/worker.min.js",
-  corePath:"https://cdn.jsdelivr.net/npm/tesseract.js-core@6.0.0",
-  langPath:"https://tessdata.projectnaptha.com/4.0.0",
-  logger:(message:any)=>{if(message.status==="recognizing text")progress?.(Math.max(0,Math.min(1,message.progress||0)),"Recognizing text…");}
- } as any);
+ let worker:any=null;
  const pageTexts:string[]=[];
  try{
+  worker=await createWorker(language as any,1,{
+   workerPath:"https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/worker.min.js",
+   corePath:"https://cdn.jsdelivr.net/npm/tesseract.js-core@6.0.0",
+   langPath:"https://tessdata.projectnaptha.com/4.0.0",
+   logger:(message:any)=>{if(message.status==="recognizing text")progress?.(Math.max(0,Math.min(1,message.progress||0)),"Recognizing text…");}
+  } as any);
   const font=await embedDocumentFont(output,fontId,customFont);
   for(let number=1;number<=source.numPages;number++){
    progress?.((number-1)/source.numPages,"Rendering page "+number+" of "+source.numPages);
@@ -168,7 +169,7 @@ export async function ocrPdf(file:File,language:string,fontId:string,progress?:P
   }
   progress?.(1,"Preparing searchable PDF and text export");
   return {pdfBytes:await output.save({useObjectStreams:false}),text:pageTexts.join("\n\n")};
- }finally{await worker.terminate();await source.destroy();}
+ }finally{if(worker)await worker.terminate();await source.destroy();}
 }
 
 function groupLines(items:any[]):string[]{
