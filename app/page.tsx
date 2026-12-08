@@ -790,15 +790,17 @@ export default function Home(){
    else if(active==="compress"&&compressMode==="preserve"){
     const result=await compressPdfPreservingContent(files[0],Math.round(Number(compressQuality)*100));
     await download(result.bytes,base(files[0].name)+"-compressed.pdf");
-    const delta=((files[0].size-result.bytes.byteLength)/1048576).toFixed(2);
-    setNotice("Content-preserving QPDF compression: "+(files[0].size/1048576).toFixed(2)+" MB → "+(result.bytes.byteLength/1048576).toFixed(2)+" MB (saved "+delta+" MB). Text, links, form fields and vector content are preserved."+(result.warnings?" QPDF reported recoverable warnings; review the output.":""));
+    const delta=(files[0].size-result.bytes.byteLength)/1048576;
+    const change=delta>=0?"saved "+delta.toFixed(2)+" MB":"increased by "+Math.abs(delta).toFixed(2)+" MB";
+    setNotice("Content-preserving QPDF compression: "+(files[0].size/1048576).toFixed(2)+" MB → "+(result.bytes.byteLength/1048576).toFixed(2)+" MB ("+change+"). Text, links, form fields and vector content are preserved."+(result.warnings?" QPDF reported recoverable warnings; review the output.":""));
    }
    else if(active==="compress"){
     const advanced=await import("../lib/advanced-pdf");
     const bytes=await advanced.compressPdf(files[0],Number(compressScale),Number(compressQuality),(value,message)=>{setProcessProgress(value);setNotice(message);});
     await download(bytes,base(files[0].name)+"-compressed.pdf");
-    const delta=((files[0].size-bytes.byteLength)/1048576).toFixed(2);
-    setNotice("Raster compression result: "+(files[0].size/1048576).toFixed(2)+" MB → "+(bytes.byteLength/1048576).toFixed(2)+" MB (saved "+delta+" MB). Selectable text, links and form fields are not preserved.");
+    const delta=(files[0].size-bytes.byteLength)/1048576;
+    const change=delta>=0?"saved "+delta.toFixed(2)+" MB":"increased by "+Math.abs(delta).toFixed(2)+" MB";
+    setNotice("Raster compression result: "+(files[0].size/1048576).toFixed(2)+" MB → "+(bytes.byteLength/1048576).toFixed(2)+" MB ("+change+"). Selectable text, links and form fields are not preserved.");
    }
    else if(active==="ocr"){
     const advanced=await import("../lib/advanced-pdf");
