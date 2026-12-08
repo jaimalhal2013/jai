@@ -26,6 +26,7 @@ Open http://localhost:3000.
 - Flatten interactive forms
 - Convert JPG, PNG and WebP images to PDF
 - Optimize PDF for Web: use QPDF WebAssembly in a dedicated browser worker (100 MB input limit) to linearize PDFs for Fast Web View and recompress PDF streams/object structures without rasterizing page content; output is checked for the linearization dictionary.
+- Compress PDF with two modes: content-preserving QPDF stream/object/JPEG optimization, or more aggressive rasterized page compression.
 - Basic PDF re-save / object-stream optimization
 - Export PDF information report, per-page dimensions/orientation and selectable-text font inventory
 - Visual page organizer with thumbnails, drag-to-reorder, rotate, duplicate, delete and undo
@@ -101,7 +102,7 @@ GitHub Actions verifies the project with `npm install`, `npm run lint`, and `npm
 
 ## Important limitations
 - The font library includes 28 curated and bundled choices plus a searchable 1,996-family Google Fonts catalogue. Google font files are downloaded and embedded only when selected. You can also upload compatible TTF/OTF fonts. Not every Google family includes Devanagari glyphs; the included Indian-script fonts are recommended for Hindi and Marathi. Complex conjunct shaping may vary between PDF readers.
-- Image-based compression rasterizes pages and removes selectable text, links, form fields and vector elements. It may not shrink every PDF. Optimize for Web is a separate structural rewrite: it preserves page content but does not guarantee a smaller file, requires a supported unencrypted input, and can invalidate existing digital signatures.
+- Content-preserving QPDF compression recompresses eligible images/streams and object structures but may not shrink every file; raster compression can reduce scanned PDFs more aggressively but removes selectable text, links, form fields and vector elements. Both QPDF operations rewrite the document and can invalidate existing digital signatures. Optimize for Web additionally linearizes output for Fast Web View, requires an unencrypted supported input, and does not guarantee a smaller file.
 - PDF-to-Word extracts text into an editable DOCX and keeps detected table rows as delimited text; original layout, table styling and images are not reproduced. PDF-to-Excel uses positional heuristics to separate columns, so complex or irregular tables need review. Word-to-PDF preserves paragraph text and table-cell order but not original styling. Excel-to-PDF preserves wide columns and wraps long cell text, but may omit charts, images and advanced spreadsheet formatting.
 - OCR downloads its runtime and requested language data from public CDNs on first use. Documents stay in the browser. Review recognition accuracy and Hindi/Marathi shaping before relying on the output.
 - Secure redaction rasterizes every page and burns the selected area into the page image. This removes underlying page objects but also flattens all pages, removes selectable text, links, forms and vectors.
