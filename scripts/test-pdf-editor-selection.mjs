@@ -43,7 +43,7 @@ try {
   assert.deepEqual(getAlignedEditorObjectPosition(alignmentTarget, rotatedCropBounds, "center"), { x: 450, y: 450 });
   assert.deepEqual(getAlignedEditorObjectPosition(alignmentTarget, rotatedCropBounds, "right"), { x: 800, y: 450 });
   assert.deepEqual(getAlignedEditorObjectPosition(alignmentTarget, rotatedCropBounds, "top"), { x: 350, y: 750 });
-  assert.deepEqual(getAlignedEditorObjectPosition(alignmentTarget, rotatedCropBounds, "middle"), { x: 350, y: 575 });
+  assert.deepEqual(getAlignedEditorObjectPosition(alignmentTarget, rotatedCropBounds, "middle"), { x: 350, y: 475 });
   assert.deepEqual(getAlignedEditorObjectPosition(alignmentTarget, rotatedCropBounds, "bottom"), { x: 350, y: 200 });
   const collected = collectEditorTextObjects(texts.slice(0, 2), "t1", { ...texts[0], text: "Updated" });
   assert.deepEqual(collected.map((item) => item.id), ["t2", "t1"]);
