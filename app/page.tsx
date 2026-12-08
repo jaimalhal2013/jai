@@ -706,8 +706,9 @@ export default function Home(){
    else if(active==="compare"){
     const pdfjs=await loadPdfJs();
     const tasks=await Promise.all(files.map(async file=>pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false})));
-    const sources=await Promise.all(tasks.map(task=>task.promise));
+    const sources:any[]=[];
     try{
+     sources.push(...await Promise.all(tasks.map(task=>task.promise)));
      const output=await PDFDocument.create(),helvetica=await output.embedFont(StandardFonts.Helvetica),bold=await output.embedFont(StandardFonts.HelveticaBold);
      const counts=sources.map(source=>source.numPages),total=Math.max(...counts);let changedTotal=0,comparedTotal=0;
      const render=async(source:any,pageNo:number)=>{
@@ -748,7 +749,7 @@ export default function Home(){
      }
      await download(await output.save(),base(files[0].name)+"-vs-"+base(files[1].name)+"-comparison.pdf");
      setNotice("Visual comparison complete across "+total+" page(s). Approximate changed-pixel rate: "+(comparedTotal?(changedTotal/comparedTotal*100).toFixed(2):"0.00")+"%. Each report page shows Version A, Version B and a red-highlighted difference view side by side. Pixel differences are approximate; review them for meaningful changes.");
-    }finally{await Promise.all(sources.map(source=>source.destroy()));}
+    }finally{await Promise.all(tasks.map(async(task,index)=>{if(sources[index])await sources[index].destroy();else await task.destroy();}));}
    }
    else if(active==="html-to-pdf"){
     const {jsPDF}=await import("jspdf");const doc=new jsPDF({unit:"pt",format:"a4"});const frame=document.createElement("iframe");frame.style.position="fixed";frame.style.left="-10000px";frame.style.width="794px";frame.style.height="1123px";document.body.appendChild(frame);try{const frameDoc=frame.contentDocument;if(!frameDoc)throw Error("Could not create the HTML preview document.");const parsed=new DOMParser().parseFromString(htmlSource,"text/html");parsed.querySelectorAll("script,iframe,object,embed,link,base").forEach(node=>node.remove());parsed.querySelectorAll("*").forEach(node=>Array.from(node.attributes).forEach(attribute=>{if(/^on/i.test(attribute.name)||/^(href|src|xlink:href)$/i.test(attribute.name)&&/^\s*javascript:/i.test(attribute.value))node.removeAttribute(attribute.name);}));frameDoc.open();frameDoc.write("<!doctype html><html><head><meta charset='utf-8'><style>body{font-family:Arial,sans-serif;color:#202124;font-size:12pt;line-height:1.5;margin:48px;overflow-wrap:anywhere}img{max-width:100%;height:auto}table{border-collapse:collapse;max-width:100%}td,th{border:1px solid #999;padding:6px}pre{white-space:pre-wrap}</style></head><body>"+parsed.body.innerHTML+"</body></html>");frameDoc.close();await new Promise<void>((resolve,reject)=>{const start=Date.now();const check=()=>{if(frameDoc.readyState==="complete"||Date.now()-start>4000)resolve();else window.setTimeout(check,80);};check();});await doc.html(frameDoc.body,{x:0,y:0,width:595.28,windowWidth:794,autoPaging:"text",html2canvas:{scale:1,useCORS:false,logging:false},callback:(output:any)=>output.save("jai-html-document.pdf")});}finally{frame.remove();}setNotice("PDF created from the supplied HTML. External resources and scripts are not loaded; review the PDF before sharing.");
