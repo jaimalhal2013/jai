@@ -1,4 +1,4 @@
-import { PDFDocument, PDFName, PDFPage, StandardFonts, rgb } from "pdf-lib";
+import { PDFDocument, PDFPage, StandardFonts, rgb } from "pdf-lib";
 
 export type PdfFormFieldKind = "text" | "multiline" | "checkbox" | "dropdown" | "radio";
 
@@ -88,20 +88,25 @@ export function flattenPdfFormsForMerge(document: PDFDocument, filename: string)
   if (!fieldCount) return 0;
 
   try {
+    // Capture exact widget object references before pdf-lib removes the
+    // field tree. Its 1.17 flatten routine can leave those refs in page Annots.
+    const widgetRefs = new Set<string>();
+    for (const field of form.getFields()) {
+      widgetRefs.add(field.ref.toString());
+      for (const widget of field.acroField.getWidgets()) {
+        const widgetRef = document.context.getObjectRef(widget.dict);
+        if (widgetRef) widgetRefs.add(widgetRef.toString());
+      }
+    }
+
     form.flatten();
-    // pdf-lib 1.17 can leave widget annotation references on the page even
-    // after removing their field-tree entries. Strip those widget annotations
-    // explicitly so page copying cannot carry orphaned interactive controls.
+
+    // Remove only the source form widgets, preserving links and other annotations.
     for (const page of document.getPages()) {
       const annotations = page.node.Annots();
       if (!annotations) continue;
-      // Work from the end because PDFArray indices shift as entries are removed.
       for (let index = annotations.size() - 1; index >= 0; index--) {
-        const annotationRef = annotations.get(index);
-        const annotation = document.context.lookup(annotationRef);
-        const subtype = (annotation as { get?: (key: unknown) => unknown } | undefined)
-          ?.get?.(PDFName.of("Subtype"));
-        if (subtype?.toString() === "/Widget") annotations.remove(index);
+        if (widgetRefs.has(annotations.get(index).toString())) annotations.remove(index);
       }
     }
     const remaining = document.getForm().getFields().length;
