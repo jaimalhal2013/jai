@@ -12,7 +12,7 @@ try {
   }).outputText;
   const helperPath = join(directory, "pdf-editor-selection.cjs");
   await writeFile(helperPath, compiled, "utf8");
-  const { togglePageScopedEditorSelection, translateSelectedEditorObjects, translateSelectedEditorGroups, collectEditorTextObjects } = createRequire(import.meta.url)(helperPath);
+  const { togglePageScopedEditorSelection, translateSelectedEditorObjects, translateSelectedEditorGroups, collectEditorTextObjects, getEditorViewportPdfBounds, getAlignedEditorObjectPosition } = createRequire(import.meta.url)(helperPath);
 
   const texts = [{ id: "t1", page: 1, x: 10, y: 20, text: "First" }, { id: "t2", page: 1, x: 30, y: 40, text: "Second" }, { id: "t3", page: 2, x: 50, y: 60, text: "Third" }];
   const graphics = [{ id: "g1", page: 1, x: 70, y: 80 }, { id: "g2", page: 2, x: 90, y: 100 }];
@@ -32,6 +32,19 @@ try {
   assert.deepEqual(mixedMove.textItems.map(({ x, y }) => [x, y]), [[0, 14], [30, 40], [50, 60]]);
   assert.deepEqual(mixedMove.graphicItems.map(({ x, y }) => [x, y]), [[60, 74], [90, 100]]);
   assert.equal(mixedMove.graphicItems[0].x - mixedMove.textItems[0].x, 60);
+  const rotatedCropBounds = getEditorViewportPdfBounds({
+    width: 600,
+    height: 800,
+    convertToPdfPoint: (x, y) => [100 + y, 800 - x],
+  });
+  assert.deepEqual(rotatedCropBounds, { left: 100, right: 900, bottom: 200, top: 800 });
+  const alignmentTarget = { x: 350, y: 450, width: "100", height: "50" };
+  assert.deepEqual(getAlignedEditorObjectPosition(alignmentTarget, rotatedCropBounds, "left"), { x: 100, y: 450 });
+  assert.deepEqual(getAlignedEditorObjectPosition(alignmentTarget, rotatedCropBounds, "center"), { x: 450, y: 450 });
+  assert.deepEqual(getAlignedEditorObjectPosition(alignmentTarget, rotatedCropBounds, "right"), { x: 800, y: 450 });
+  assert.deepEqual(getAlignedEditorObjectPosition(alignmentTarget, rotatedCropBounds, "top"), { x: 350, y: 750 });
+  assert.deepEqual(getAlignedEditorObjectPosition(alignmentTarget, rotatedCropBounds, "middle"), { x: 350, y: 575 });
+  assert.deepEqual(getAlignedEditorObjectPosition(alignmentTarget, rotatedCropBounds, "bottom"), { x: 350, y: 200 });
   const collected = collectEditorTextObjects(texts.slice(0, 2), "t1", { ...texts[0], text: "Updated" });
   assert.deepEqual(collected.map((item) => item.id), ["t2", "t1"]);
   assert.equal(collected[1].text, "Updated");
