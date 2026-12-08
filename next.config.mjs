@@ -12,6 +12,7 @@ const nextConfig = {
         fs: false,
         path: false,
         crypto: false,
+        process: false,
         "node:fs/promises": false
       };
     }
