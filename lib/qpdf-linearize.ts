@@ -1,3 +1,9 @@
+export function hasLinearizationDictionary(bytes: Uint8Array): boolean {
+  if (!bytes.byteLength) return false;
+  const header = new TextDecoder("latin1").decode(bytes.subarray(0, Math.min(bytes.length, 1024)));
+  return header.includes("/Linearized");
+}
+
 export type PdfWebOptimizationResult = {
   bytes: Uint8Array;
   warnings: boolean;
