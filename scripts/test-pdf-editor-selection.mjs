@@ -26,11 +26,12 @@ try {
   assert.deepEqual(changedPage, { selectedIds: ["t3"], otherSelectedIds: [], reset: true });
 
   const moved = translateSelectedEditorObjects(texts, ["t1", "t3"], -15, 5);
-  assert.deepEqual(moved.map(({ x, y }) => [x, y]), [[0, 25], [30, 40], [35, 65]]);
+  assert.deepEqual(moved.map(({ x, y }) => [x, y]), [[0, 25], [30, 40], [40, 65]]);
   assert.deepEqual(translateSelectedEditorObjects(texts, [], 10, 10), texts);
-  const mixedMove = translateSelectedEditorGroups(texts, graphics, ["t1"], ["g1"], 4, -6);
-  assert.deepEqual(mixedMove.textItems.map(({ x, y }) => [x, y]), [[14, 14], [30, 40], [50, 60]]);
-  assert.deepEqual(mixedMove.graphicItems.map(({ x, y }) => [x, y]), [[74, 74], [90, 100]]);
+  const mixedMove = translateSelectedEditorGroups(texts, graphics, ["t1"], ["g1"], -15, -6);
+  assert.deepEqual(mixedMove.textItems.map(({ x, y }) => [x, y]), [[0, 14], [30, 40], [50, 60]]);
+  assert.deepEqual(mixedMove.graphicItems.map(({ x, y }) => [x, y]), [[60, 74], [90, 100]]);
+  assert.equal(mixedMove.graphicItems[0].x - mixedMove.textItems[0].x, 60);
   const collected = collectEditorTextObjects(texts.slice(0, 2), "t1", { ...texts[0], text: "Updated" });
   assert.deepEqual(collected.map((item) => item.id), ["t2", "t1"]);
   assert.equal(collected[1].text, "Updated");
