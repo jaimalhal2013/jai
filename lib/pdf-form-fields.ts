@@ -74,3 +74,19 @@ export async function createPdfFormField(
 
   return name;
 }
+
+/**
+ * pdf-lib copies page objects during merge but does not preserve the source
+ * document's catalog-level AcroForm field tree. Refuse these inputs rather
+ * than silently shipping a merged PDF with broken or missing form fields.
+ */
+export function assertNoInteractiveFormFieldsForMerge(document: PDFDocument, filename: string): void {
+  const fieldCount = document.getForm().getFields().length;
+  if (fieldCount > 0) {
+    throw new Error(
+      filename + " contains " + fieldCount + " interactive form field(s). " +
+      "PDFly cannot preserve interactive form fields during merge yet. " +
+      "Run Flatten forms on this file first, then add it again.",
+    );
+  }
+}
