@@ -131,6 +131,7 @@ Every item below must be audited against the actual code path and a real output 
 | Merge | Multiple PDFs and supported images, per-input page selection, ordering, optional bookmarks/labels | Not yet audited end-to-end |
 | Alternate/mix | Interleave pages from multiple inputs with configurable front/back order | Not yet audited end-to-end |
 | Compare | Side-by-side or overlay comparison with useful difference output | Not yet audited end-to-end |
+| Repair | Structural cross-reference/object recovery, optional raster fallback for pages still readable | QPDF structural recovery plus explicit PDF.js raster fallback implemented; malformed-file real-fixture QA pending |
 | Split | Ranges, each page, odd/even, size, text, bookmarks, and scanned spreads | Not yet audited end-to-end |
 | Page organizer | Drag ordering, rotate, duplicate, delete, insert, crop and resize | Not yet audited end-to-end |
 | Editor | Existing text edit, text insertion, image/shape/link placement, whiteout, annotations, full history | Partial; editor workstream remains open |
