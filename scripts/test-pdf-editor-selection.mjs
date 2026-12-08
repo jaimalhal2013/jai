@@ -12,7 +12,7 @@ try {
   }).outputText;
   const helperPath = join(directory, "pdf-editor-selection.cjs");
   await writeFile(helperPath, compiled, "utf8");
-  const { togglePageScopedEditorSelection, translateSelectedEditorObjects, collectEditorTextObjects } = createRequire(import.meta.url)(helperPath);
+  const { togglePageScopedEditorSelection, translateSelectedEditorObjects, translateSelectedEditorGroups, collectEditorTextObjects } = createRequire(import.meta.url)(helperPath);
 
   const texts = [{ id: "t1", page: 1, x: 10, y: 20, text: "First" }, { id: "t2", page: 1, x: 30, y: 40, text: "Second" }, { id: "t3", page: 2, x: 50, y: 60, text: "Third" }];
   const graphics = [{ id: "g1", page: 1, x: 70, y: 80 }, { id: "g2", page: 2, x: 90, y: 100 }];
@@ -28,6 +28,9 @@ try {
   const moved = translateSelectedEditorObjects(texts, ["t1", "t3"], -15, 5);
   assert.deepEqual(moved.map(({ x, y }) => [x, y]), [[0, 25], [30, 40], [35, 65]]);
   assert.deepEqual(translateSelectedEditorObjects(texts, [], 10, 10), texts);
+  const mixedMove = translateSelectedEditorGroups(texts, graphics, ["t1"], ["g1"], 4, -6);
+  assert.deepEqual(mixedMove.textItems.map(({ x, y }) => [x, y]), [[14, 14], [30, 40], [50, 60]]);
+  assert.deepEqual(mixedMove.graphicItems.map(({ x, y }) => [x, y]), [[74, 74], [90, 100]]);
   const collected = collectEditorTextObjects(texts.slice(0, 2), "t1", { ...texts[0], text: "Updated" });
   assert.deepEqual(collected.map((item) => item.id), ["t2", "t1"]);
   assert.equal(collected[1].text, "Updated");
