@@ -65,6 +65,7 @@ Keep untouched copies of all fixtures for comparison.
 
 - [ ] In browser developer tools, confirm selected PDF bytes are not sent to an application-server endpoint during editing, QPDF optimization, or export.
 - [ ] Test QPDF optimization near the 100 MB input limit and confirm larger inputs receive the explicit size-limit error without freezing the tab.
+- [ ] Confirm Optimize for Web accepts QPDF's real linearized output and rejects ordinary PDFs, incomplete linearization dictionaries, and marker-like text in comments or later objects.
 - [ ] Confirm the downloaded PDF opens and has the expected page count, page sizes, rotations, and visible content.
 - [ ] Record browser/device version, fixture names, pass/fail results, and any reproducible defects.
 
