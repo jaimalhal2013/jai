@@ -76,17 +76,40 @@ export async function createPdfFormField(
 }
 
 /**
- * pdf-lib copies page objects during merge but does not preserve the source
- * document's catalog-level AcroForm field tree. Refuse these inputs rather
- * than silently shipping a merged PDF with broken or missing form fields.
+ * pdf-lib page copying does not retain the catalog-level AcroForm field tree.
+ * Flatten fields on the in-memory source before copying pages so their widget
+ * appearances become page content and remain visible in the merged output.
+ * The returned count lets the UI disclose that those fields are no longer
+ * interactive after merging.
  */
+export function flattenPdfFormsForMerge(document: PDFDocument, filename: string): number {
+  const form = document.getForm();
+  const fieldCount = form.getFields().length;
+  if (!fieldCount) return 0;
+
+  try {
+    form.flatten();
+    const remaining = document.getForm().getFields().length;
+    if (remaining !== 0) {
+      throw new Error("Some interactive fields could not be flattened.");
+    }
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : "Unknown form error.";
+    throw new Error(
+      "Could not safely flatten form fields in " + filename + ". " +
+      "No merged file was created. Open the file in the Flatten forms tool first. " + detail,
+    );
+  }
+  return fieldCount;
+}
+
+/** Refuse form-bearing inputs when the user has not opted into flattening. */
 export function assertNoInteractiveFormFieldsForMerge(document: PDFDocument, filename: string): void {
   const fieldCount = document.getForm().getFields().length;
   if (fieldCount > 0) {
     throw new Error(
       filename + " contains " + fieldCount + " interactive form field(s). " +
-      "PDFly cannot preserve interactive form fields during merge yet. " +
-      "Run Flatten forms on this file first, then add it again.",
+      "Enable “Flatten form fields before merging” or flatten this file first.",
     );
   }
 }
