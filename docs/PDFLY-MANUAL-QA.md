@@ -30,6 +30,9 @@ Keep untouched copies of all fixtures for comparison.
 ## Desktop Chrome
 
 - [ ] Load the app and open each fixture in the visual editor.
+- [ ] On a wide desktop window, confirm the PDF page is horizontally centered in the viewer, uses the available workspace width without stretching beyond its page aspect ratio, and does not remain pinned to the left with a large unused blank area.
+- [ ] Use Zoom out and Zoom in at several levels; confirm the visible page size changes, the page remains centered when it fits, and horizontal/vertical scrolling remains available when zoomed beyond the viewer.
+- [ ] Resize the browser from desktop to tablet and narrow mobile widths; confirm the page stays centered at fit width without clipping, and the editing/text-selection overlays remain aligned with the page.
 - [ ] Select text, image, signature, and shape objects directly from the rendered page; confirm the highlighted hit target matches the visible object.
 - [ ] Ctrl/Cmd-click and Shift-click objects on one page to build a mixed text/graphic selection.
 - [ ] Select an object on another page and confirm the previous page's selection is cleared.
