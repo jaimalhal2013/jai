@@ -109,7 +109,7 @@ export function assertNoInteractiveFormFieldsForMerge(document: PDFDocument, fil
   if (fieldCount > 0) {
     throw new Error(
       filename + " contains " + fieldCount + " interactive form field(s). " +
-      "Enable “Flatten form fields before merging” or flatten this file first.",
+      "Enable “Flatten interactive form fields before merging” or flatten this file first.",
     );
   }
 }
