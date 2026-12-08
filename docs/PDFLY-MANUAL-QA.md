@@ -18,6 +18,7 @@ Keep untouched copies of all fixtures for comparison.
 ## Merge and navigation
 
 - [ ] Add files in mixed order, use **Sort files A–Z**, and confirm numeric filename ordering is natural (for example, `file 2` before `file 10`); confirm per-file page-range selections stay attached to the correct files.
+- [ ] In the page organizer, drag pages to reorder, rotate, duplicate and delete pages; use Undo and Redo repeatedly and confirm each operation restores the expected page order and rotation before exporting.
 - [ ] Merge multiple PDFs and images with per-file page ranges, then enable the optional cover page, source-file footers, source bookmarks, and linked table of contents.
 - [ ] Merge a PDF containing filled text, multiline, checkbox, dropdown, and radio fields with **Flatten interactive form fields before merging** enabled; verify values and widget appearances remain visible, fields are no longer interactive, and the output opens in two independent PDF viewers.
 - [ ] Repeat with form flattening disabled; confirm the merge stops with an actionable message and does not create a misleading output file.
