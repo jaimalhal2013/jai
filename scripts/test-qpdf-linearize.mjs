@@ -40,14 +40,32 @@ try {
     const reopened = await PDFDocument.load(output);
     assert.equal(reopened.getPageCount(), 1, "QPDF should preserve the source page count");
     assert.equal(reopened.getPage(0).getWidth(), 612, "QPDF should preserve page dimensions");
+    const checkCode = qpdf.callMain(["--check", "/output.pdf"]);
+    assert.ok(checkCode === 0 || checkCode === 3, "QPDF should structurally validate its linearized output");
+
+    const compressionCode = qpdf.callMain([
+      "/input.pdf", "--object-streams=generate", "--compress-streams=y",
+      "--recompress-flate", "--compression-level=9", "--optimize-images",
+      "--jpeg-quality=62", "/compressed.pdf",
+    ]);
+    assert.ok(compressionCode === 0 || compressionCode === 3, `qpdf content-preserving compression should succeed, received ${compressionCode}`);
+    const compressed = qpdf.FS.readFile("/compressed.pdf").slice();
+    assert.equal(hasLinearizationDictionary(compressed), false, "ordinary content-preserving compression should not require linearization");
+    const reopenedCompressed = await PDFDocument.load(compressed);
+    assert.equal(reopenedCompressed.getPageCount(), 1, "content-preserving compression should retain page count");
+    assert.equal(reopenedCompressed.getPage(0).getWidth(), 612, "content-preserving compression should retain page dimensions");
+    const compressedCheckCode = qpdf.callMain(["--check", "/compressed.pdf"]);
+    assert.ok(compressedCheckCode === 0 || compressedCheckCode === 3, "QPDF should structurally validate its compressed output");
+    qpdf.FS.unlink("/compressed.pdf");
     qpdf.FS.unlink("/output.pdf");
     qpdf.FS.unlink("/input.pdf");
   } finally {
+    try { qpdf.FS.unlink("/compressed.pdf"); } catch {}
     try { qpdf.FS.unlink("/output.pdf"); } catch {}
     try { qpdf.FS.unlink("/input.pdf"); } catch {}
   }
 
-  console.log("QPDF linearization tests passed: header verification and real WASM optimization round trip.");
+  console.log("QPDF linearization tests passed: header verification plus real WASM linearization and content-preserving compression round trips.");
 } finally {
   await rm(temporaryDirectory, { recursive: true, force: true });
 }
