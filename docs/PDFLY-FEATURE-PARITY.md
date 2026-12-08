@@ -128,7 +128,7 @@ Every item below must be audited against the actual code path and a real output 
 
 | Area | Required parity behavior | PDFly verification |
 |---|---|---|
-| Merge | Multiple PDFs and supported images, per-input page selection, ordering, optional bookmarks, clickable table of contents and source labels | Per-file page selection, cover page, source footers, top-level bookmarks and linked contents pages implemented; merge AcroForm preservation and real-file QA remain open |
+| Merge | Multiple PDFs and supported images, per-input page selection, ordering, optional bookmarks, clickable table of contents and source labels | Per-file page selection, cover page, source footers, top-level bookmarks and linked contents pages implemented; merge now rejects interactive AcroForm inputs with instructions to flatten first rather than silently losing fields. Native AcroForm preservation and real-file QA remain open |
 | Alternate/mix | Interleave pages from multiple inputs with configurable front/back order | Not yet audited end-to-end |
 | Compare | Side-by-side or overlay comparison with useful difference output | Not yet audited end-to-end |
 | Repair | Structural cross-reference/object recovery, optional raster fallback for pages still readable | QPDF structural recovery plus explicit PDF.js raster fallback implemented; malformed-file real-fixture QA pending |
