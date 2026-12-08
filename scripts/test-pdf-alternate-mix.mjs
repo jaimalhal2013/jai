@@ -26,7 +26,7 @@ assert.deepEqual(pairs(buildAlternatePageOrder(4, 1, "second")), [
 assert.deepEqual(buildAlternatePageOrder(0, 2), [
   { sourceIndex: 1, pageIndex: 0 }, { sourceIndex: 1, pageIndex: 1 },
 ]);
-assert.deepEqual(buildAlternatePageOrder(0, 0), []);
+assert.throws(() => buildAlternatePageOrder(0, 0), /At least one source PDF must contain a page/);
 assert.throws(() => buildAlternatePageOrder(-1, 2), /non-negative integers/);
 assert.throws(() => buildAlternatePageOrder(1.5, 2), /non-negative integers/);
 assert.throws(() => buildAlternatePageOrder(Number.NaN, 1), /non-negative integers/);
