@@ -13,7 +13,7 @@ try {
   const modulePath = join(temporaryDirectory, "pdf-merge-toc.cjs");
   await writeFile(modulePath, compiled, "utf8");
   const requireFromTemp = createRequire(join(temporaryDirectory, "test.cjs"));
-  const { PDFDocument } = requireFromTemp("pdf-lib");
+  const { PDFDocument, PDFArray, PDFDict, PDFName } = requireFromTemp("pdf-lib");
   const { addMergeContentsPages } = requireFromTemp(modulePath);
 
   const document = await PDFDocument.create();
@@ -34,6 +34,20 @@ try {
   const reopened = await PDFDocument.load(output);
   assert.equal(reopened.getPageCount(), 3, "contents insertion must retain all source pages");
   assert.equal(reopened.getPage(0).node.Annots()?.size(), 2, "internal links should survive serialization");
+
+  const withCover = await PDFDocument.create();
+  withCover.addPage([300, 400]);
+  withCover.addPage([300, 400]);
+  await addMergeContentsPages(withCover, [{ title: "Covered source.pdf", pageIndex: 1 }], 1);
+  assert.equal(withCover.getPageCount(), 3, "contents should be inserted after the optional cover");
+  const coverContentsLinks = withCover.getPage(1).node.Annots();
+  const firstLink = coverContentsLinks?.lookup(0, PDFDict);
+  const firstDestination = firstLink?.lookup(PDFName.of("Dest"), PDFArray);
+  assert.equal(
+    firstDestination?.get(0).toString(),
+    withCover.getPage(2).ref.toString(),
+    "contents links must keep pointing to the source page after insertion",
+  );
 
   const many = await PDFDocument.create();
   many.addPage([300, 400]);
