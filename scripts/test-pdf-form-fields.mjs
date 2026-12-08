@@ -14,7 +14,7 @@ try {
   await writeFile(modulePath, compiled, "utf8");
   const requireFromTemp = createRequire(join(temporaryDirectory, "test.cjs"));
   const { PDFDocument } = requireFromTemp("pdf-lib");
-  const { assertNoInteractiveFormFieldsForMerge, createPdfFormField } = requireFromTemp(modulePath);
+  const { assertNoInteractiveFormFieldsForMerge, createPdfFormField, flattenPdfFormsForMerge } = requireFromTemp(modulePath);
 
   const document = await PDFDocument.create();
   const page = document.addPage([400, 600]);
@@ -52,12 +52,32 @@ try {
   assert.equal(form.getCheckBox(checkboxName).isChecked(), false);
   assert.deepEqual(form.getDropdown(dropdownName).getOptions(), ["Draft", "Review", "Approved"]);
   assert.deepEqual(form.getRadioGroup(radioName).getOptions(), ["Yes", "No", "Maybe"]);
+  form.getTextField(textName).setText("Filled name");
+  form.getTextField(multilineName).setText("First line\\nSecond line");
+  form.getCheckBox(checkboxName).check();
+  form.getDropdown(dropdownName).select("Approved");
+  form.getRadioGroup(radioName).select("Yes");
 
   assert.throws(
     () => assertNoInteractiveFormFieldsForMerge(reopened, "source-with-fields.pdf"),
     /source-with-fields[.]pdf contains 5 interactive form field[(]s[)].*Flatten forms/s,
     "merge should refuse AcroForm inputs instead of silently dropping field trees",
   );
+  assert.equal(
+    flattenPdfFormsForMerge(reopened, "source-with-fields.pdf"),
+    5,
+    "merge should flatten every source form field and report how many were changed",
+  );
+  assert.equal(reopened.getForm().getFields().length, 0, "flattening should remove the interactive field tree");
+  assert.equal(reopened.getPage(0).node.Annots()?.size() || 0, 0, "flattening should remove widget annotations");
+  const merged = await PDFDocument.create();
+  const copiedPages = await merged.copyPages(reopened, [0]);
+  copiedPages.forEach((copiedPage) => merged.addPage(copiedPage));
+  const mergedBytes = await merged.save();
+  const mergedAgain = await PDFDocument.load(mergedBytes);
+  assert.equal(mergedAgain.getPageCount(), 1, "flattened source pages should copy into a merged output");
+  assert.equal(mergedAgain.getForm().getFields().length, 0, "merged output should not contain broken interactive field references");
+  assert.ok(mergedAgain.getPage(0).node.Contents(), "flattened field appearances should remain as page content after merge");
   const plainDocument = await PDFDocument.create();
   plainDocument.addPage([300, 400]);
   assert.doesNotThrow(
@@ -90,7 +110,7 @@ try {
     /positive and finite/,
   );
 
-  console.log("PDF form tests passed: field creation, serialization, validation and safe merge guard.");
+  console.log("PDF form tests passed: field creation, serialization, validation, flattening and merge output.");
 } finally {
   await rm(temporaryDirectory, { recursive: true, force: true });
 }
