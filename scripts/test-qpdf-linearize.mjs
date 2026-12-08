@@ -40,9 +40,10 @@ try {
   page.drawText("QPDF WEB OPTIMIZATION REGRESSION", {
     x: 48, y: 720, size: 16, font: await sourcePdf.embedFont(StandardFonts.Helvetica),
   });
+  const sourceBytes = new Uint8Array(await sourcePdf.save());
   const qpdf = await createModule({ noInitialRun: true });
   try {
-    qpdf.FS.writeFile("/input.pdf", new Uint8Array(await sourcePdf.save()));
+    qpdf.FS.writeFile("/input.pdf", sourceBytes);
     const exitCode = qpdf.callMain([
       "/input.pdf", "--object-streams=generate", "--compress-streams=y",
       "--recompress-flate", "--linearize", "/output.pdf",
@@ -71,16 +72,38 @@ try {
     assert.ok((await extractFirstPageText(compressed)).includes("QPDF WEB OPTIMIZATION REGRESSION"), "content-preserving compression should retain selectable text");
     const compressedCheckCode = qpdf.callMain(["--check", "/compressed.pdf"]);
     assert.ok(compressedCheckCode === 0 || compressedCheckCode === 3, "QPDF should structurally validate its compressed output");
+
+    const damagedBytes = sourceBytes.slice();
+    const damagedText = new TextDecoder("latin1").decode(damagedBytes);
+    const startXref = damagedText.lastIndexOf("startxref");
+    assert.ok(startXref >= 0, "test fixture should include a startxref pointer");
+    const pointerStart = damagedText.indexOf("\\n", startXref) + 1;
+    const pointerEnd = damagedText.indexOf("\\n", pointerStart);
+    assert.ok(pointerStart > startXref && pointerEnd > pointerStart, "test fixture should include an xref offset line");
+    damagedBytes.fill(0x30, pointerStart, pointerEnd);
+    qpdf.FS.writeFile("/damaged.pdf", damagedBytes);
+    const repairCode = qpdf.callMain(["/damaged.pdf", "--preserve-unreferenced", "/repaired.pdf"]);
+    assert.ok(repairCode === 0 || repairCode === 3, `qpdf should recover a damaged xref pointer, received ${repairCode}`);
+    const repaired = qpdf.FS.readFile("/repaired.pdf").slice();
+    const reopenedRepaired = await PDFDocument.load(repaired);
+    assert.equal(reopenedRepaired.getPageCount(), 1, "QPDF repair should retain recoverable pages");
+    assert.ok((await extractFirstPageText(repaired)).includes("QPDF WEB OPTIMIZATION REGRESSION"), "QPDF repair should preserve selectable text");
+    const repairedCheckCode = qpdf.callMain(["--check", "/repaired.pdf"]);
+    assert.ok(repairedCheckCode === 0 || repairedCheckCode === 3, "QPDF should structurally validate its repaired output");
+    qpdf.FS.unlink("/repaired.pdf");
+    qpdf.FS.unlink("/damaged.pdf");
     qpdf.FS.unlink("/compressed.pdf");
     qpdf.FS.unlink("/output.pdf");
     qpdf.FS.unlink("/input.pdf");
   } finally {
+    try { qpdf.FS.unlink("/repaired.pdf"); } catch {}
+    try { qpdf.FS.unlink("/damaged.pdf"); } catch {}
     try { qpdf.FS.unlink("/compressed.pdf"); } catch {}
     try { qpdf.FS.unlink("/output.pdf"); } catch {}
     try { qpdf.FS.unlink("/input.pdf"); } catch {}
   }
 
-  console.log("QPDF linearization tests passed: header verification plus real WASM linearization and content-preserving compression round trips.");
+  console.log("QPDF tests passed: structural repair, linearization, content-preserving compression and selectable-text preservation.");
 } finally {
   await rm(temporaryDirectory, { recursive: true, force: true });
 }
