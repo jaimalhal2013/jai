@@ -33,3 +33,14 @@ export function translateSelectedEditorObjects<T extends EditorPositionedItem>(
     ? { ...item, x: Math.max(0, item.x + deltaX), y: Math.max(0, item.y + deltaY) }
     : item);
 }
+
+export function collectEditorTextObjects<T extends { id: string }>(
+  savedObjects: readonly T[],
+  activeObjectId: string | null,
+  currentObject: T | null,
+): T[] {
+  const saved = currentObject
+    ? savedObjects.filter((item) => item.id !== activeObjectId)
+    : [...savedObjects];
+  return currentObject ? [...saved, currentObject] : saved;
+}
