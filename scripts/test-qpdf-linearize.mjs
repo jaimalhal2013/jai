@@ -77,8 +77,8 @@ try {
     const damagedText = new TextDecoder("latin1").decode(damagedBytes);
     const startXref = damagedText.lastIndexOf("startxref");
     assert.ok(startXref >= 0, "test fixture should include a startxref pointer");
-    const pointerStart = damagedText.indexOf("\\n", startXref) + 1;
-    const pointerEnd = damagedText.indexOf("\\n", pointerStart);
+    const pointerStart = damagedText.indexOf("\n", startXref) + 1;
+    const pointerEnd = damagedText.indexOf("\n", pointerStart);
     assert.ok(pointerStart > startXref && pointerEnd > pointerStart, "test fixture should include an xref offset line");
     damagedBytes.fill(0x30, pointerStart, pointerEnd);
     qpdf.FS.writeFile("/damaged.pdf", damagedBytes);
