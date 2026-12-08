@@ -52,7 +52,7 @@ export async function addMergeContentsPages(
       pageEntries.forEach((entry, localIndex) => {
         const entryIndex = firstEntry + localIndex;
         const y = PAGE_HEIGHT - 116 - localIndex * 22;
-        const label = entry.title.trim().replace(/\\s+/g, " ").slice(0, 100);
+        const label = entry.title.trim().replace(/\s+/g, " ").slice(0, 100);
         const pageNumber = entry.pageIndex + (entry.pageIndex >= insertAt ? pageCount : 0) + 1;
         page.drawText(label, {
           x: 44, y, size: 10, font: bodyFont, color: rgb(0.12, 0.16, 0.23), maxWidth: 440,
