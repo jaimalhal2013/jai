@@ -4,17 +4,23 @@ export function hasLinearizationDictionary(bytes: Uint8Array): boolean {
   return header.includes("/Linearized");
 }
 
-export type PdfWebOptimizationResult = {
+export type PdfQpdfResult = {
   bytes: Uint8Array;
   warnings: boolean;
 };
 
-export function optimizePdfForWeb(file: File): Promise<PdfWebOptimizationResult> {
+export type PdfQpdfOptions = {
+  linearize?: boolean;
+  optimizeImages?: boolean;
+  jpegQuality?: number;
+};
+
+export function runQpdfOperation(file: File, options: PdfQpdfOptions = {}): Promise<PdfQpdfResult> {
   if (typeof Worker === "undefined") {
     return Promise.reject(new Error("This browser does not support background PDF optimization."));
   }
   const worker = new Worker(new URL("./qpdf-linearize.worker.ts", import.meta.url), { type: "module" });
-  return new Promise<PdfWebOptimizationResult>((resolve, reject) => {
+  return new Promise<PdfQpdfResult>((resolve, reject) => {
     worker.onmessage = (event: MessageEvent<{ bytes?: ArrayBuffer; warnings?: boolean; error?: string }>) => {
       if (event.data.error) {
         reject(new Error(event.data.error));
@@ -27,6 +33,14 @@ export function optimizePdfForWeb(file: File): Promise<PdfWebOptimizationResult>
       resolve({ bytes: new Uint8Array(event.data.bytes), warnings: Boolean(event.data.warnings) });
     };
     worker.onerror = event => reject(new Error(event.message || "The PDF optimization worker failed."));
-    worker.postMessage({ file });
+    worker.postMessage({ file, options });
   }).finally(() => worker.terminate());
+}
+
+export function optimizePdfForWeb(file: File): Promise<PdfQpdfResult> {
+  return runQpdfOperation(file, { linearize: true });
+}
+
+export function compressPdfPreservingContent(file: File, jpegQuality: number): Promise<PdfQpdfResult> {
+  return runQpdfOperation(file, { optimizeImages: true, jpegQuality });
 }
