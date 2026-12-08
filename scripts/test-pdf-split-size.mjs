@@ -25,11 +25,15 @@ try {
   const third = document.addPage([300, 400]);
   third.drawText("THIRD PAGE CONTENT", { x: 20, y: 350, font, size: 14 });
 
-  const onePage = await PDFDocument.create();
-  (await onePage.copyPages(document, [0])).forEach(page => onePage.addPage(page));
-  const onePageBytes = (await onePage.save()).byteLength;
+  const singlePageSizes = [];
+  for (let pageIndex = 0; pageIndex < document.getPageCount(); pageIndex++) {
+    const singlePage = await PDFDocument.create();
+    (await singlePage.copyPages(document, [pageIndex])).forEach(page => singlePage.addPage(page));
+    singlePageSizes.push((await singlePage.save()).byteLength);
+  }
+  const sizeLimit = Math.max(...singlePageSizes) + 16;
   const progress = [];
-  const groups = await buildPdfSizeGroups(document, onePageBytes + 16, (done, total) => progress.push([done, total]));
+  const groups = await buildPdfSizeGroups(document, sizeLimit, (done, total) => progress.push([done, total]));
   assert.deepEqual(groups.flat(), [0, 1, 2], "all source pages should appear exactly once and in order");
   assert.ok(groups.length > 1, "the tight target should split the source into multiple outputs");
   assert.deepEqual(progress, [[1, 3], [2, 3], [3, 3]], "progress should report each measured source page");
@@ -37,7 +41,7 @@ try {
   for (const group of groups) {
     const output = await PDFDocument.create();
     (await output.copyPages(document, group)).forEach(page => output.addPage(page));
-    assert.ok((await output.save()).byteLength <= onePageBytes + 16, "every emitted group should stay within the byte target");
+    assert.ok((await output.save()).byteLength <= sizeLimit, "every emitted group should stay within the byte target");
   }
 
   await assert.rejects(
