@@ -45,6 +45,20 @@ try {
   assert.deepEqual(getAlignedEditorObjectPosition(alignmentTarget, rotatedCropBounds, "top"), { x: 350, y: 750 });
   assert.deepEqual(getAlignedEditorObjectPosition(alignmentTarget, rotatedCropBounds, "middle"), { x: 350, y: 475 });
   assert.deepEqual(getAlignedEditorObjectPosition(alignmentTarget, rotatedCropBounds, "bottom"), { x: 350, y: 200 });
+
+  const graphicsPageReset = togglePageScopedEditorSelection(graphics[1], ["t1"], ["g1"], texts, graphics);
+  assert.deepEqual(graphicsPageReset, { selectedIds: [], otherSelectedIds: ["g2"], reset: true });
+  const graphicsOnlyMove = translateSelectedEditorGroups(texts, graphics, [], ["g1"], 12, 8);
+  assert.deepEqual(graphicsOnlyMove.graphicItems.map(({ x, y }) => [x, y]), [[82, 88], [90, 100]]);
+  assert.deepEqual(graphicsOnlyMove.textItems, texts);
+  const noOpMixedMove = translateSelectedEditorGroups(texts, graphics, ["missing-text"], ["missing-graphic"], 12, 8);
+  assert.deepEqual(noOpMixedMove.textItems, texts);
+  assert.deepEqual(noOpMixedMove.graphicItems, graphics);
+  assert.throws(() => getEditorViewportPdfBounds({
+    width: 100,
+    height: 100,
+    convertToPdfPoint: (x, y) => [x === 0 && y === 0 ? Number.NaN : x, y],
+  }), /invalid coordinates/i);
   const collected = collectEditorTextObjects(texts.slice(0, 2), "t1", { ...texts[0], text: "Updated" });
   assert.deepEqual(collected.map((item) => item.id), ["t2", "t1"]);
   assert.equal(collected[1].text, "Updated");
