@@ -1,3 +1,5 @@
+import webpack from "webpack";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: "export",
@@ -22,6 +24,9 @@ const nextConfig = {
         "node:crypto$": false,
         "node:process$": false
       };
+      config.plugins.push(new webpack.NormalModuleReplacementPlugin(/^node:/, resource => {
+        resource.request = resource.request.replace(/^node:/, "");
+      }));
     }
     return config;
   }
