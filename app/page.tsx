@@ -34,7 +34,7 @@ const tools:Tool[]=[
 {id:"bookmarks",name:"Create Bookmarks",description:"Add a clickable PDF outline from page numbers and titles.",category:"Edit",icon:FileText},
 {id:"resize",name:"Resize PDF",description:"Change page dimensions to common paper sizes or custom dimensions.",category:"Organize",icon:Crop},
 {id:"header-footer",name:"Header & Footer",description:"Add custom header and footer text with optional page numbering.",category:"Edit",icon:FileText},
-{id:"compress",name:"PDF compression",description:"Reduce file size with adjustable page resolution and JPEG quality.",category:"Optimize",icon:Zap},
+{id:"compress",name:"PDF compression",description:"Compress PDFs with content-preserving QPDF optimization or explicitly rasterized page compression.",category:"Optimize",icon:Zap},
 {id:"optimize-web",name:"Optimize PDF for Web",description:"Linearize and structurally optimize a PDF for fast web viewing without rasterizing its pages.",category:"Optimize",icon:Zap},
 {id:"rotate",name:"Rotate PDF",description:"Rotate all pages or selected page ranges by 90, 180 or 270 degrees.",category:"Organize",icon:RotateCw},
 {id:"delete",name:"Delete pages",description:"Remove selected pages from a document.",category:"Organize",icon:Trash2},
