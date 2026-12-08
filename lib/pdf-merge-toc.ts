@@ -13,7 +13,7 @@ export async function addMergeContentsPages(
   document: PDFDocument,
   entries: MergeContentsEntry[],
   insertAt: number,
-): number {
+): Promise<number> {
   if (!entries.length) throw new Error("Add at least one source file before creating a contents page.");
   if (!Number.isInteger(insertAt) || insertAt < 0 || insertAt > document.getPageCount()) {
     throw new Error("The contents page insertion position is invalid.");
@@ -53,7 +53,7 @@ export async function addMergeContentsPages(
         const entryIndex = firstEntry + localIndex;
         const y = PAGE_HEIGHT - 116 - localIndex * 22;
         const label = entry.title.trim().replace(/\\s+/g, " ").slice(0, 100);
-        const pageNumber = entry.pageIndex + pageCount + 1;
+        const pageNumber = entry.pageIndex + (entry.pageIndex >= insertAt ? pageCount : 0) + 1;
         page.drawText(label, {
           x: 44, y, size: 10, font: bodyFont, color: rgb(0.12, 0.16, 0.23), maxWidth: 440,
         });
