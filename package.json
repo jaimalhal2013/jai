@@ -15,7 +15,8 @@
     "test:pdf-comments": "node scripts/test-pdf-comment-tools.mjs",
     "test:pdf-editor-selection": "node scripts/test-pdf-editor-selection.mjs",
     "test:pdf-flip": "node scripts/test-pdf-flip.mjs",
-    "test": "npm run test:native-pdf && npm run test:pdf-annotations && npm run test:pdf-page-labels && npm run test:pdf-comments && npm run test:pdf-editor-selection && npm run test:pdf-flip"
+    "test:qpdf-linearize": "node scripts/test-qpdf-linearize.mjs",
+    "test": "npm run test:native-pdf && npm run test:pdf-annotations && npm run test:pdf-page-labels && npm run test:pdf-comments && npm run test:pdf-editor-selection && npm run test:pdf-flip && npm run test:qpdf-linearize"
   },
   "dependencies": {
     "jszip": "^3.10.1",
