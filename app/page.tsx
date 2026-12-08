@@ -10,7 +10,7 @@ import { inspectNativePdfTextStyle, replaceNativePdfText } from "../lib/pdf-nati
 import { listPdfHyperlinks, removePdfHyperlinks, replacePdfHyperlinkHost, updatePdfHyperlink } from "../lib/pdf-annotation-tools";
 import { setPdfPageLabels } from "../lib/pdf-page-labels";
 import { addPdfComment } from "../lib/pdf-comment-tools";
-import { togglePageScopedEditorSelection, translateSelectedEditorObjects } from "../lib/pdf-editor-selection";
+import { collectEditorTextObjects, togglePageScopedEditorSelection, translateSelectedEditorObjects } from "../lib/pdf-editor-selection";
 
 type ToolId = "workflow"|"find"|"compare"|"merge"|"split"|"compress"|"rotate"|"delete"|"extract"|"extract-images"|"watermark"|"page-numbers"|"images"|"reorder"|"metadata"|"flatten"|"info"|"edit"|"sign"|"crop"|"annotate"|"comment"|"organize"|"pdf-to-jpg"|"editor"|"fill"|"protect"|"unlock"|"ocr"|"pdf-to-word"|"pdf-to-excel"|"word-to-pdf"|"excel-to-pdf"|"redact"|"certificate-sign"|"pdf-to-text"|"split-half"|"split-pages"|"split-odd-even"|"alternate-mix"|"pdf-to-png"|"grayscale"|"flip"|"n-up"|"split-size"|"split-text"|"bates"|"remove-annotations"|"remove-links"|"extract-links"|"edit-links"|"replace-link-host"|"bookmarks"|"split-bookmarks"|"resize"|"header-footer"|"pdf-to-csv"|"rename"|"pdf-to-ppt"|"repair"|"html-to-pdf"|"pdf-to-tiff"|"pdf-to-webp"|"reverse-pages"|"insert-blank-pages"|"page-size"|"page-labels"|"split-spreads"|"pdf-fonts"|"text-positions"|"deskew";
 type Tool = {id:ToolId;name:string;description:string;category:string;icon:typeof FileText};
@@ -873,10 +873,8 @@ export default function Home(){
     }
 
     const currentTextObject=editorMode==="text"&&editorPlacement&&editorText.trim()?{id:activeTextObjectId||"current",page:editorPage,x:editorPlacement.x,y:editorPlacement.y,text:editorText,font:editorFont,fontSize:editorFontSize,color:editorTextColor,width:editorWidth,height:editorHeight,bold:editorBold,italic:editorItalic,align:editorTextAlign}:null;
-    if(editorMode==="text"){
-     const textObjects=[...queuedTextObjects.filter(item=>item.id!==activeTextObjectId),...(currentTextObject?[currentTextObject]:[])];
-     if(!textObjects.length&&!editorGraphicObjects.length)throw Error("Add at least one text, image or signature object before exporting.");
-     const fontCache=new Map<string,any>();
+    const textObjects=collectEditorTextObjects(queuedTextObjects,activeTextObjectId,currentTextObject);
+    const fontCache=new Map<string,any>();
      for(const item of textObjects){
       const target=doc.getPage(item.page-1);const {width:pw,height:ph}=target.getSize();
       const px=Math.max(0,Math.min(item.x,pw-1)),py=Math.max(0,Math.min(item.y,ph-1));
@@ -894,7 +892,7 @@ export default function Home(){
       const alignedX=item.align==="center"?px+Math.max(0,(boxWidth-textWidth)/2):item.align==="right"?px+Math.max(0,boxWidth-textWidth):px;
       target.drawText(item.text,{x:Math.min(pw-1,alignedX),y:py,size:pointSize,font:activeFont,color,maxWidth:boxWidth});
      }
-    }else if(editorMode==="replace"&&nativeReplacementDone){
+\n    if(editorMode==="text"){\n     if(!textObjects.length&&!editorGraphicObjects.length)throw Error("Add at least one text, image or signature object before exporting.");\n    }else if(editorMode==="replace"&&nativeReplacementDone){
      // The original PDF text operator was replaced in place. Do not draw a cover rectangle.
     }else{
      if(!editorPlacement)throw Error("Click the PDF preview to choose where to place the selected object.");
