@@ -1,0 +1,84 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import ts from "typescript";
+
+const temporaryDirectory = await mkdtemp(join(process.cwd(), ".pdf-form-fields-test-"));
+try {
+  const source = await readFile(join(process.cwd(), "lib/pdf-form-fields.ts"), "utf8");
+  const compiled = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2019 },
+  }).outputText;
+  const modulePath = join(temporaryDirectory, "pdf-form-fields.cjs");
+  await writeFile(modulePath, compiled, "utf8");
+  const requireFromTemp = createRequire(join(temporaryDirectory, "test.cjs"));
+  const { PDFDocument } = requireFromTemp("pdf-lib");
+  const { createPdfFormField } = requireFromTemp(modulePath);
+
+  const document = await PDFDocument.create();
+  const page = document.addPage([400, 600]);
+  const textName = await createPdfFormField(document, page, {
+    kind: "text", x: 20, y: 520, width: 180, height: 28,
+  });
+  const multilineName = await createPdfFormField(document, page, {
+    kind: "multiline", x: 20, y: 450, width: 180, height: 55,
+  });
+  const checkboxName = await createPdfFormField(document, page, {
+    kind: "checkbox", x: 220, y: 520, width: 24, height: 24,
+  });
+  const dropdownName = await createPdfFormField(document, page, {
+    kind: "dropdown", x: 20, y: 380, width: 180, height: 28,
+    options: ["Draft", "Review", "Approved"],
+  });
+  const radioName = await createPdfFormField(document, page, {
+    kind: "radio", x: 220, y: 380, width: 150, height: 72,
+    options: ["Yes", "No", "Maybe"],
+  });
+
+  assert.deepEqual(
+    [textName, multilineName, checkboxName, dropdownName, radioName],
+    ["jai_field_1", "jai_field_2", "jai_field_3", "jai_field_4", "jai_field_5"],
+    "field names should be deterministic and unique",
+  );
+  assert.equal(page.node.Annots()?.size(), 7, "radio options should each have a widget annotation");
+
+  const output = await document.save();
+  const reopened = await PDFDocument.load(output);
+  const form = reopened.getForm();
+  assert.equal(form.getFields().length, 5, "all field types should survive serialization");
+  assert.equal(form.getTextField(textName).getText(), "");
+  assert.equal(form.getTextField(multilineName).isMultiline(), true);
+  assert.equal(form.getCheckBox(checkboxName).isChecked(), false);
+  assert.deepEqual(form.getDropdown(dropdownName).getOptions(), ["Draft", "Review", "Approved"]);
+  assert.deepEqual(form.getRadioGroup(radioName).getOptions(), ["Yes", "No", "Maybe"]);
+
+  await assert.rejects(
+    createPdfFormField(reopened, reopened.getPage(0), {
+      kind: "dropdown", x: 20, y: 300, width: 100, height: 24, options: [],
+    }),
+    /at least one dropdown option/,
+  );
+  await assert.rejects(
+    createPdfFormField(reopened, reopened.getPage(0), {
+      kind: "radio", x: 20, y: 300, width: 100, height: 24, options: ["Only one"],
+    }),
+    /at least two radio choices/,
+  );
+  await assert.rejects(
+    createPdfFormField(reopened, reopened.getPage(0), {
+      kind: "text", x: 390, y: 300, width: 30, height: 24,
+    }),
+    /fit inside the selected PDF page/,
+  );
+  await assert.rejects(
+    createPdfFormField(reopened, reopened.getPage(0), {
+      kind: "text", x: 20, y: 300, width: Number.NaN, height: 24,
+    }),
+    /positive and finite/,
+  );
+
+  console.log("PDF form field tests passed: text, multiline, checkbox, dropdown, radio, serialization and validation.");
+} finally {
+  await rm(temporaryDirectory, { recursive: true, force: true });
+}
