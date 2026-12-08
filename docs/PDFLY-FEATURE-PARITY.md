@@ -96,7 +96,7 @@ The app currently has dedicated tests for native text editing, annotations, page
 
 1. Verify mixed-group keyboard history, page-scoped layer ordering, group alignment, and exported PDF output on representative rotated/cropped pages.
 2. Audit every existing catalogue entry against its advertised behavior and repair incomplete tools.
-3. Expand conversion fidelity and form workflows.
+3. Expand conversion fidelity and form workflows; verify created fields in desktop and Android PDF viewers, then implement reliable flattening and merge preservation.
 4. Add missing Sejda-equivalent tool categories in focused modules.
 5. Run the complete test suite, lint, production build, and real-file browser QA before calling the product parity-ready.
 
@@ -135,7 +135,7 @@ Every item below must be audited against the actual code path and a real output 
 | Split | Ranges, each page, odd/even, size, text, bookmarks, and scanned spreads | Not yet audited end-to-end |
 | Page organizer | Drag ordering, rotate, duplicate, delete, insert, crop and resize | Not yet audited end-to-end |
 | Editor | Existing text edit, text insertion, image/shape/link placement, whiteout, annotations, full history | Partial; editor workstream remains open |
-| Forms | Create, fill, edit, and flatten supported AcroForm fields with appearance preservation | Not yet audited end-to-end |
+| Forms | Create, fill, edit, and flatten supported AcroForm fields with appearance preservation | Partial; text, multiline, checkbox, dropdown, and radio field creation now has serialization/round-trip tests plus invalid-input checks. Existing-field appearance handling, flattening, merge preservation, and browser QA remain open |
 | Signatures | Draw/type/upload appearance and cryptographic certificate signing | Not yet audited end-to-end |
 | Conversion | Office round-trip, table/layout fidelity, image export, selectable text export | Not yet audited end-to-end |
 | OCR | Searchable output, language packs, orientation handling, confidence/error reporting | Not yet audited end-to-end |
