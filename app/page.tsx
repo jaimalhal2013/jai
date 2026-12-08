@@ -289,6 +289,7 @@ export default function Home(){
  useEffect(()=>{const saved=window.localStorage.getItem("pdfly-theme");const enabled=saved?saved==="dark":true;setDarkMode(enabled);document.documentElement.dataset.theme=enabled?"dark":"light";},[]);
  useEffect(()=>{document.documentElement.dataset.theme=darkMode?"dark":"light";window.localStorage.setItem("pdfly-theme",darkMode?"dark":"light");},[darkMode]);
  const [installPrompt,setInstallPrompt]=useState<any>(null),[installed,setInstalled]=useState(false);
+  useEffect(()=>{const selected=[...selectedTextObjectIds.map(id=>editorTextObjects.find(item=>item.id===id)),...selectedGraphicObjectIds.map(id=>editorGraphicObjects.find(item=>item.id===id))].filter((item):item is EditorTextObject|EditorGraphicObject=>Boolean(item));if(selected.some(item=>item.page!==editorPage)){setSelectedTextObjectIds([]);setSelectedGraphicObjectIds([]);setActiveTextObjectId(null);setActiveGraphicObjectId(null);setEditorPlacement(null);setEditorText("");}},[editorPage,selectedTextObjectIds,selectedGraphicObjectIds,editorTextObjects,editorGraphicObjects]);
   useEffect(()=>{
    const onPrompt=(event:Event)=>{event.preventDefault();setInstallPrompt(event);};
    const onInstalled=()=>{setInstalled(true);setInstallPrompt(null);};
