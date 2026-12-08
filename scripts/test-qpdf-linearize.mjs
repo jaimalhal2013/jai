@@ -29,10 +29,16 @@ try {
   await writeFile(modulePath, compiled, "utf8");
   const { hasLinearizationDictionary } = await import(pathToFileURL(modulePath).href);
 
-  const linearized = new TextEncoder().encode("%PDF-1.7\n%binary\n1 0 obj\n<< /Linearized 1 /L 1234 >>");
-  const ordinary = new TextEncoder().encode("%PDF-1.7\n1 0 obj\n<< /Type /Catalog >>");
-  assert.equal(hasLinearizationDictionary(linearized), true, "a linearization dictionary near the file header should be detected");
+  const linearized = new TextEncoder().encode("%PDF-1.7\\n%binary\\n1 0 obj\\n<< /Linearized 1 /L 1234 /H [100 200] /O 3 /E 900 /N 4 /T 1100 >>\\nendobj");
+  const ordinary = new TextEncoder().encode("%PDF-1.7\\n1 0 obj\\n<< /Type /Catalog >>\\nendobj");
+  const commentOnly = new TextEncoder().encode("%PDF-1.7\\n% /Linearized 1 /L 1234 /H [100 200] /O 3 /E 900 /N 4 /T 1100\\n1 0 obj\\n<< /Type /Catalog >>\\nendobj");
+  const incomplete = new TextEncoder().encode("%PDF-1.7\\n1 0 obj\\n<< /Linearized 1 /L 1234 >>\\nendobj");
+  const laterObject = new TextEncoder().encode("%PDF-1.7\\n1 0 obj\\n<< /Type /Catalog >>\\nendobj\\n2 0 obj\\n<< /Linearized 1 /L 1234 /H [100 200] /O 3 /E 900 /N 4 /T 1100 >>\\nendobj");
+  assert.equal(hasLinearizationDictionary(linearized), true, "a complete first-object linearization dictionary should be detected");
   assert.equal(hasLinearizationDictionary(ordinary), false, "ordinary PDFs should not be reported as linearized");
+  assert.equal(hasLinearizationDictionary(commentOnly), false, "a marker in a PDF comment must not pass verification");
+  assert.equal(hasLinearizationDictionary(incomplete), false, "a partial linearization dictionary must not pass verification");
+  assert.equal(hasLinearizationDictionary(laterObject), false, "a marker in a later object must not pass verification");
   assert.equal(hasLinearizationDictionary(new Uint8Array()), false, "empty output must fail verification");
 
   const sourcePdf = await PDFDocument.create();
