@@ -1,0 +1,47 @@
+# PDFly manual browser QA checklist
+
+Use this checklist before marking the editor selection and native-text changes release-ready. These checks require real browser rendering and cannot be replaced by unit tests.
+
+## Test files
+
+Prepare local PDFs containing:
+- A normal portrait page with selectable Helvetica/WinAnsi text, a second duplicate text line, an image, a signature, and at least two shapes.
+- A page with page rotation set to 90 degrees and another with 270 degrees.
+- A page whose CropBox has a non-zero lower-left origin and is smaller than its MediaBox.
+- A mixed-size document containing portrait and landscape pages.
+- A Type 1 font with an explicit WinAnsiEncoding declaration and a separate Type 1 font whose Encoding entry is absent or uses a different encoding.
+
+Keep untouched copies of all fixtures for comparison.
+
+## Desktop Chrome
+
+- [ ] Load the app and open each fixture in the visual editor.
+- [ ] Select text, image, signature, and shape objects directly from the rendered page; confirm the highlighted hit target matches the visible object.
+- [ ] Ctrl/Cmd-click and Shift-click objects on one page to build a mixed text/graphic selection.
+- [ ] Select an object on another page and confirm the previous page's selection is cleared.
+- [ ] Move a mixed group with arrow keys and Shift+Arrow; confirm relative spacing is unchanged.
+- [ ] Move a group against the left and bottom page edges; confirm all selected objects stop together and relative spacing is preserved.
+- [ ] Align a mixed selection left, center, right, top, middle, and bottom; confirm the positions against the visible page bounds.
+- [ ] Change pages and confirm selection does not leak between pages.
+- [ ] Delete a mixed selection, undo, and redo; confirm both object collections update together.
+- [ ] Change layer order for text and graphic objects; confirm ordering is page-scoped and undoable.
+- [ ] Export the edited PDF, reopen it in a separate viewer, and confirm text and graphic objects are present at the expected positions.
+- [ ] On the explicit WinAnsi fixture, replace a selected text line and confirm the replacement is searchable while duplicate and neighboring lines remain unchanged.
+- [ ] On unsupported or implicit-encoding fixtures, confirm direct replacement is refused and the original text remains unchanged.
+
+## Android Chrome
+
+- [ ] Open the same PDFs on an Android device in Chrome.
+- [ ] Tap text, images, signatures, and shapes; confirm hit targets are large enough to select without activating nearby objects.
+- [ ] Scroll and zoom the page; confirm object hit targets stay aligned with their objects.
+- [ ] Use available touch gestures to select and reposition objects; confirm controls remain usable and no accidental page scroll blocks interaction.
+- [ ] Switch pages, undo/redo edits, change layer order, and export the result.
+- [ ] Reopen the exported PDF and visually compare rotated, cropped, and mixed-size pages.
+
+## Privacy and output checks
+
+- [ ] In browser developer tools, confirm selected PDF bytes are not sent to an application-server endpoint during editing or export.
+- [ ] Confirm the downloaded PDF opens and has the expected page count, page sizes, rotations, and visible content.
+- [ ] Record browser/device version, fixture names, pass/fail results, and any reproducible defects.
+
+Do not mark rotated/cropped alignment or Android touch interaction as verified until these checks have been completed on real files and devices.
