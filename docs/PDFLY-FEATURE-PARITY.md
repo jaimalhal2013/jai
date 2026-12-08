@@ -92,7 +92,7 @@ The app currently has dedicated tests for native text editing, annotations, page
 
 ## Immediate next sequence
 
-1. Add multi-select and alignment; then test keyboard editing history, page-scoped layer ordering, and PDF output.
+1. Add multi-select with group movement/alignment; then verify keyboard editing history, page-scoped layer ordering, and exported PDF output.
 2. Audit every existing catalogue entry against its advertised behavior and repair incomplete tools.
 3. Expand conversion fidelity and form workflows.
 4. Add missing Sejda-equivalent tool categories in focused modules.
