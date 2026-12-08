@@ -34,6 +34,7 @@ jobs:
       - run: npm run test:pdf-merge-toc
       - run: npm run test:pdf-form-fields
       - run: npm run test:pdf-alternate-mix
+      - run: npm run test:pdf-split-bookmarks
       - run: npm run build
       - name: Upload static website
         uses: actions/upload-artifact@v4
