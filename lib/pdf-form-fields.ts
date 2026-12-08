@@ -91,9 +91,11 @@ export function flattenPdfFormsForMerge(document: PDFDocument, filename: string)
     // Capture exact widget object references before pdf-lib removes the
     // field tree. Its 1.17 flatten routine can leave those refs in page Annots.
     const widgetRefs = new Set<string>();
+    const widgetDictionaries = new Set<unknown>();
     for (const field of form.getFields()) {
       widgetRefs.add(field.ref.toString());
       for (const widget of field.acroField.getWidgets()) {
+        widgetDictionaries.add(widget.dict);
         const widgetRef = document.context.getObjectRef(widget.dict);
         if (widgetRef) widgetRefs.add(widgetRef.toString());
       }
@@ -106,7 +108,9 @@ export function flattenPdfFormsForMerge(document: PDFDocument, filename: string)
       const annotations = page.node.Annots();
       if (!annotations) continue;
       for (let index = annotations.size() - 1; index >= 0; index--) {
-        if (widgetRefs.has(annotations.get(index).toString())) annotations.remove(index);
+        const annotationRef = annotations.get(index);
+        const annotation = document.context.lookup(annotationRef);
+        if (widgetRefs.has(annotationRef.toString()) || widgetDictionaries.has(annotation)) annotations.remove(index);
       }
     }
     const remaining = document.getForm().getFields().length;
