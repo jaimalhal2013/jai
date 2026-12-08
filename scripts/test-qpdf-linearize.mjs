@@ -6,6 +6,19 @@ import ts from "typescript";
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import createModule from "@soulehshaikh99/qpdf-wasm";
 
+async function extractFirstPageText(bytes) {
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const task = pdfjs.getDocument({ data: bytes, disableFontFace: true, useSystemFonts: true, isEvalSupported: false });
+  const document = await task.promise;
+  try {
+    const page = await document.getPage(1);
+    const content = await page.getTextContent();
+    return content.items.map(item => "str" in item ? item.str : "").join(" ");
+  } finally {
+    await document.destroy();
+  }
+}
+
 const temporaryDirectory = await mkdtemp(join(process.cwd(), ".qpdf-linearize-test-"));
 try {
   const source = await readFile(join(process.cwd(), "lib/qpdf-linearize.ts"), "utf8");
@@ -40,6 +53,7 @@ try {
     const reopened = await PDFDocument.load(output);
     assert.equal(reopened.getPageCount(), 1, "QPDF should preserve the source page count");
     assert.equal(reopened.getPage(0).getWidth(), 612, "QPDF should preserve page dimensions");
+    assert.ok((await extractFirstPageText(output)).includes("QPDF WEB OPTIMIZATION REGRESSION"), "QPDF linearization should preserve selectable text");
     const checkCode = qpdf.callMain(["--check", "/output.pdf"]);
     assert.ok(checkCode === 0 || checkCode === 3, "QPDF should structurally validate its linearized output");
 
@@ -54,6 +68,7 @@ try {
     const reopenedCompressed = await PDFDocument.load(compressed);
     assert.equal(reopenedCompressed.getPageCount(), 1, "content-preserving compression should retain page count");
     assert.equal(reopenedCompressed.getPage(0).getWidth(), 612, "content-preserving compression should retain page dimensions");
+    assert.ok((await extractFirstPageText(compressed)).includes("QPDF WEB OPTIMIZATION REGRESSION"), "content-preserving compression should retain selectable text");
     const compressedCheckCode = qpdf.callMain(["--check", "/compressed.pdf"]);
     assert.ok(compressedCheckCode === 0 || compressedCheckCode === 3, "QPDF should structurally validate its compressed output");
     qpdf.FS.unlink("/compressed.pdf");
