@@ -75,3 +75,49 @@ export function translateSelectedEditorGroups<T extends EditorPositionedItem, U 
     graphicItems: move(graphicItems, selectedGraphicIds),
   };
 }
+
+export type EditorPageBounds = { left: number; right: number; bottom: number; top: number };
+export type EditorAlignmentAxis = "left" | "center" | "right" | "top" | "middle" | "bottom";
+
+export function getEditorViewportPdfBounds(viewport: {
+  width: number;
+  height: number;
+  convertToPdfPoint: (x: number, y: number) => number[];
+}): EditorPageBounds {
+  const corners = [
+    [0, 0],
+    [viewport.width, 0],
+    [0, viewport.height],
+    [viewport.width, viewport.height],
+  ].map(([x, y]) => viewport.convertToPdfPoint(x, y));
+  const xValues = corners.map((point) => Number(point[0]));
+  const yValues = corners.map((point) => Number(point[1]));
+  if ([...xValues, ...yValues].some((value) => !Number.isFinite(value))) {
+    throw new Error("The PDF page viewport returned invalid coordinates.");
+  }
+  return {
+    left: Math.min(...xValues),
+    right: Math.max(...xValues),
+    bottom: Math.min(...yValues),
+    top: Math.max(...yValues),
+  };
+}
+
+export function getAlignedEditorObjectPosition(
+  item: { x: number; y: number; width: string; height: string },
+  bounds: EditorPageBounds,
+  axis: EditorAlignmentAxis,
+): { x: number; y: number } {
+  const width = Math.max(0, Number(item.width) || 0);
+  const height = Math.max(0, Number(item.height) || 0);
+  return {
+    x: axis === "left" ? bounds.left
+      : axis === "right" ? bounds.right - width
+      : axis === "center" ? (bounds.left + bounds.right - width) / 2
+      : item.x,
+    y: axis === "bottom" ? bounds.bottom
+      : axis === "top" ? bounds.top - height
+      : axis === "middle" ? (bounds.bottom + bounds.top - height) / 2
+      : item.y,
+  };
+}
