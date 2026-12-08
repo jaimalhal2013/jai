@@ -17,6 +17,7 @@ Keep untouched copies of all fixtures for comparison.
 
 ## Merge and navigation
 
+- [ ] Add files in mixed order, use **Sort files A–Z**, and confirm numeric filename ordering is natural (for example, `file 2` before `file 10`); confirm per-file page-range selections stay attached to the correct files.
 - [ ] Merge multiple PDFs and images with per-file page ranges, then enable the optional cover page, source-file footers, source bookmarks, and linked table of contents.
 - [ ] Open the merged PDF in at least two independent PDF viewers; verify each contents entry jumps to the first included page of the corresponding source file and displayed page numbers account for the cover and contents pages.
 - [ ] Merge enough source files to create more than 30 contents entries; verify the contents continues on a second page and every link remains correct.
