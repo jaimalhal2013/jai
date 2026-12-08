@@ -11,6 +11,7 @@ Prepare local PDFs containing:
 - A mixed-size document containing portrait and landscape pages.
 - An asymmetric page containing text, a photograph, a visible hyperlink, and AcroForm text/checkbox fields; use an unsigned copy for structural optimization checks.
 - A Type 1 font with an explicit WinAnsiEncoding declaration and a separate Type 1 font whose Encoding entry is absent or uses a different encoding.
+- A damaged PDF with an intentionally incorrect `startxref` offset, plus a more severely damaged fixture that PDF.js may still partially render.
 
 Keep untouched copies of all fixtures for comparison.
 
