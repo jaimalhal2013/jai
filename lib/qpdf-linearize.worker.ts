@@ -46,7 +46,7 @@ workerScope.onmessage = async ({ data }) => {
     workerScope.postMessage({ bytes: bytes.buffer, warnings: exitCode === 3 }, [bytes.buffer]);
   } catch (error) {
     workerScope.postMessage({
-      error: error instanceof Error ? error.message : "Could not optimize this PDF for web viewing.",
+      error: error instanceof Error ? error.message : "Could not process this PDF with QPDF.",
     });
   } finally {
     if (qpdf) {
