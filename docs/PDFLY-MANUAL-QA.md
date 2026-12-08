@@ -30,7 +30,7 @@ Keep untouched copies of all fixtures for comparison.
 - [ ] Combine the contents option with bookmarks and verify both navigation mechanisms target the same source pages.
 - [ ] Confirm source pages, page dimensions, rotations, and selectable text remain intact after adding the contents section.
 
-## Desktop Chrome
+## Split by bookmarks\n\n- [ ] Split a PDF whose first bookmark starts after page 1; verify the leading pages are exported as an **Introduction** section.\n- [ ] Split a PDF with bookmarks at the first page and at later chapter starts; verify every output contains the expected contiguous page range.\n- [ ] Include nested bookmarks and multiple bookmarks targeting the same page; verify duplicate destinations do not create empty or duplicate output sections and the first outline entry for that page supplies the filename.\n- [ ] Include a bookmark on the final page; verify the final output contains that page.\n- [ ] Try a PDF with no usable outline destinations; verify an actionable error appears and no empty ZIP is downloaded.\n- [ ] Open each exported PDF and confirm its page count, visible content, and filename correspond to the bookmark section.\n\n## Desktop Chrome
 
 - [ ] Load the app and open each fixture in the visual editor.
 - [ ] On a wide desktop window, confirm the PDF page is horizontally centered in the viewer, uses the available workspace width without stretching beyond its page aspect ratio, and does not remain pinned to the left with a large unused blank area.
