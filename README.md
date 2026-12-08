@@ -25,6 +25,7 @@ Open http://localhost:3000.
 - Edit PDF title, author, subject, creator and comma-separated keyword metadata; inspect creator, producer, keywords and creation/modification dates in the information report
 - Flatten interactive forms
 - Convert JPG, PNG and WebP images to PDF
+- Optimize PDF for Web: use QPDF WebAssembly in a browser worker to linearize PDFs for Fast Web View and recompress PDF streams/object structures without rasterizing page content.
 - Basic PDF re-save / object-stream optimization
 - Export PDF information report, per-page dimensions/orientation and selectable-text font inventory
 - Visual page organizer with thumbnails, drag-to-reorder, rotate, duplicate, delete and undo
@@ -76,7 +77,7 @@ Open http://localhost:3000.
 - 2-up places two source pages side by side on each landscape sheet. It is intended for print/layout use and may change the page dimensions.
 
 ## Web deployment
-PDF page previews, PDF-to-JPG/PNG conversion, grayscale export and page flipping use Mozilla PDF.js in the browser. Its matching worker file is copied into the static public assets before development and production builds.
+PDF page previews, PDF-to-JPG/PNG conversion, grayscale export and page flipping use Mozilla PDF.js in the browser. Optimize PDF for Web uses a locally bundled QPDF WebAssembly module inside a dedicated browser worker. Its matching worker file is copied into the static public assets before development and production builds.
 
 The project uses Next.js static export (`out/`) and GitHub Pages. No application backend or server-side file storage is required.
 
@@ -100,7 +101,7 @@ GitHub Actions verifies the project with `npm install`, `npm run lint`, and `npm
 
 ## Important limitations
 - The font library includes 28 curated and bundled choices plus a searchable 1,996-family Google Fonts catalogue. Google font files are downloaded and embedded only when selected. You can also upload compatible TTF/OTF fonts. Not every Google family includes Devanagari glyphs; the included Indian-script fonts are recommended for Hindi and Marathi. Complex conjunct shaping may vary between PDF readers.
-- Compression rasterizes pages and removes selectable text, links, form fields and vector elements. It may not shrink every PDF.
+- Image-based compression rasterizes pages and removes selectable text, links, form fields and vector elements. It may not shrink every PDF. Optimize for Web is a separate structural rewrite: it preserves page content but does not guarantee a smaller file, requires a supported unencrypted input, and can invalidate existing digital signatures.
 - PDF-to-Word extracts text into an editable DOCX and keeps detected table rows as delimited text; original layout, table styling and images are not reproduced. PDF-to-Excel uses positional heuristics to separate columns, so complex or irregular tables need review. Word-to-PDF preserves paragraph text and table-cell order but not original styling. Excel-to-PDF preserves wide columns and wraps long cell text, but may omit charts, images and advanced spreadsheet formatting.
 - OCR downloads its runtime and requested language data from public CDNs on first use. Documents stay in the browser. Review recognition accuracy and Hindi/Marathi shaping before relying on the output.
 - Secure redaction rasterizes every page and burns the selected area into the page image. This removes underlying page objects but also flattens all pages, removes selectable text, links, forms and vectors.
