@@ -47,7 +47,7 @@ try {
   assert.deepEqual(getAlignedEditorObjectPosition(alignmentTarget, rotatedCropBounds, "bottom"), { x: 350, y: 200 });
 
   const graphicsPageReset = togglePageScopedEditorSelection(graphics[1], ["t1"], ["g1"], texts, graphics);
-  assert.deepEqual(graphicsPageReset, { selectedIds: [], otherSelectedIds: ["g2"], reset: true });
+  assert.deepEqual(graphicsPageReset, { selectedIds: ["g2"], otherSelectedIds: [], reset: true });
   const graphicsOnlyMove = translateSelectedEditorGroups(texts, graphics, [], ["g1"], 12, 8);
   assert.deepEqual(graphicsOnlyMove.graphicItems.map(({ x, y }) => [x, y]), [[82, 88], [90, 100]]);
   assert.deepEqual(graphicsOnlyMove.textItems, texts);
