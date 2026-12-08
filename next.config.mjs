@@ -1,4 +1,4 @@
-import webpack from "webpack";
+import webpack from "next/dist/compiled/webpack/webpack-lib.js";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
