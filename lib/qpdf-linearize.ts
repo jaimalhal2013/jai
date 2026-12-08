@@ -13,6 +13,7 @@ export type PdfQpdfOptions = {
   linearize?: boolean;
   optimizeImages?: boolean;
   jpegQuality?: number;
+  repair?: boolean;
 };
 
 export function runQpdfOperation(file: File, options: PdfQpdfOptions = {}): Promise<PdfQpdfResult> {
@@ -43,4 +44,8 @@ export function optimizePdfForWeb(file: File): Promise<PdfQpdfResult> {
 
 export function compressPdfPreservingContent(file: File, jpegQuality: number): Promise<PdfQpdfResult> {
   return runQpdfOperation(file, { optimizeImages: true, jpegQuality });
+}
+
+export function repairPdfWithQpdf(file: File): Promise<PdfQpdfResult> {
+  return runQpdfOperation(file, { repair: true });
 }
