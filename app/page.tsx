@@ -712,7 +712,9 @@ export default function Home(){
      const output=await PDFDocument.create(),helvetica=await output.embedFont(StandardFonts.Helvetica),bold=await output.embedFont(StandardFonts.HelveticaBold);
      const counts=sources.map(source=>source.numPages),total=Math.max(...counts);let changedTotal=0,comparedTotal=0;
      const render=async(source:any,pageNo:number)=>{
-      const page=await source.getPage(pageNo),viewport=page.getViewport({scale:0.55}),canvas=document.createElement("canvas");
+      const page=await source.getPage(pageNo),baseViewport=page.getViewport({scale:1});
+      const scale=Math.min(0.55,2400/Math.max(baseViewport.width,baseViewport.height),Math.sqrt(4000000/(baseViewport.width*baseViewport.height)));
+      const viewport=page.getViewport({scale}),canvas=document.createElement("canvas");
       canvas.width=Math.max(1,Math.ceil(viewport.width));canvas.height=Math.max(1,Math.ceil(viewport.height));
       const context=canvas.getContext("2d");if(!context)throw Error("Could not create comparison preview.");
       context.fillStyle="#fff";context.fillRect(0,0,canvas.width,canvas.height);await page.render({canvasContext:context,viewport}).promise;page.cleanup();return canvas;
@@ -735,6 +737,7 @@ export default function Home(){
       const encodePng=(canvas:HTMLCanvasElement)=>new Promise<ArrayBuffer>((resolve,reject)=>canvas.toBlob(blob=>blob?blob.arrayBuffer().then(resolve):reject(Error("Could not encode comparison image.")),"image/png"));
       const [aPng,bPng,diffPng]=await Promise.all([encodePng(a),encodePng(b),encodePng(diff)]);
       const images=await Promise.all([aPng,bPng,diffPng].map(png=>output.embedPng(png)));
+      for(const canvas of [left,right,a,b,diff])if(canvas){canvas.width=0;canvas.height=0;}
       const report=output.addPage([842,595]),columns=[{x:24,label:"Version A",image:images[0]},{x:293,label:"Version B",image:images[1]},{x:562,label:"Difference",image:images[2]}];
       report.drawText("PDF comparison · Page "+pageNo,{x:24,y:558,size:18,font:bold,color:rgb(.12,.16,.23)});
       report.drawText((left?"A page available":"Page missing in A")+" · "+(right?"B page available":"Page missing in B"),{x:24,y:538,size:9,font:helvetica,color:rgb(.35,.38,.44)});
