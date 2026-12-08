@@ -9,7 +9,7 @@ const PAGE_WIDTH = 595.28;
 const PAGE_HEIGHT = 841.89;
 const ENTRIES_PER_PAGE = 30;
 
-export function addMergeContentsPages(
+export async function addMergeContentsPages(
   document: PDFDocument,
   entries: MergeContentsEntry[],
   insertAt: number,
@@ -29,13 +29,9 @@ export function addMergeContentsPages(
 
   const destinations = entries.map(entry => originalPages[entry.pageIndex]);
   const pageCount = Math.ceil(entries.length / ENTRIES_PER_PAGE);
-  const titleFont = document.embedFont
-    ? null
-    : null;
-  void titleFont;
   const headingFontPromise = document.embedFont(StandardFonts.HelveticaBold);
   const bodyFontPromise = document.embedFont(StandardFonts.Helvetica);
-  return Promise.all([headingFontPromise, bodyFontPromise]).then(([headingFont, bodyFont]) => {
+  const [headingFont, bodyFont] = await Promise.all([headingFontPromise, bodyFontPromise]);
     const contentsPages = Array.from({ length: pageCount }, (_, index) =>
       document.insertPage(insertAt + index, [PAGE_WIDTH, PAGE_HEIGHT]),
     );
@@ -81,6 +77,5 @@ export function addMergeContentsPages(
       });
     });
 
-    return pageCount;
-  });
+  return pageCount;
 }
