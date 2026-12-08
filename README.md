@@ -79,7 +79,7 @@ Open http://localhost:3000.
 ## Web deployment
 PDF page previews, PDF-to-JPG/PNG conversion, grayscale export and page flipping use Mozilla PDF.js in the browser. Optimize PDF for Web uses a locally bundled QPDF WebAssembly module inside a dedicated browser worker. Its matching worker file is copied into the static public assets before development and production builds.
 
-The project uses Next.js static export (`out/`) and GitHub Pages. No application backend or server-side file storage is required.
+The project uses Next.js static export (`out/`) and GitHub Pages. No application backend or server-side file storage is required. The QPDF WebAssembly engine is bundled into the static build; third-party license texts and notices are in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
 
 ## Privacy and limitations
 PDF operations are client-side. Files are processed in the browser and are not sent to an application server. The service worker caches the app shell and static assets so the interface can reopen offline after an initial online visit; user-selected PDFs and generated downloads are not stored for offline use. Avoid using shared or public devices for sensitive documents, and keep your own backups.
