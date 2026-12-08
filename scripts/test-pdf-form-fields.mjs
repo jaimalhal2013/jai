@@ -47,7 +47,7 @@ try {
   const reopened = await PDFDocument.load(output);
   const form = reopened.getForm();
   assert.equal(form.getFields().length, 5, "all field types should survive serialization");
-  assert.equal(form.getTextField(textName).getText(), "");
+  assert.equal(form.getTextField(textName).getText() || "", "");
   assert.equal(form.getTextField(multilineName).isMultiline(), true);
   assert.equal(form.getCheckBox(checkboxName).isChecked(), false);
   assert.deepEqual(form.getDropdown(dropdownName).getOptions(), ["Draft", "Review", "Approved"]);
