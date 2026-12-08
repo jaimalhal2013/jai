@@ -29,8 +29,11 @@ export function translateSelectedEditorObjects<T extends EditorPositionedItem>(
 ): T[] {
   if (!selectedIds.length || (!deltaX && !deltaY)) return [...items];
   const selected = new Set(selectedIds);
+  const moving = items.filter((item) => selected.has(item.id));
+  const boundedDeltaX = moving.length ? Math.max(deltaX, -Math.min(...moving.map((item) => item.x))) : deltaX;
+  const boundedDeltaY = moving.length ? Math.max(deltaY, -Math.min(...moving.map((item) => item.y))) : deltaY;
   return items.map((item) => selected.has(item.id)
-    ? { ...item, x: Math.max(0, item.x + deltaX), y: Math.max(0, item.y + deltaY) }
+    ? { ...item, x: item.x + boundedDeltaX, y: item.y + boundedDeltaY }
     : item);
 }
 
@@ -53,8 +56,22 @@ export function translateSelectedEditorGroups<T extends EditorPositionedItem, U 
   deltaX: number,
   deltaY: number,
 ): { textItems: T[]; graphicItems: U[] } {
+  const selectedText = textItems.filter((item) => selectedTextIds.includes(item.id));
+  const selectedGraphics = graphicItems.filter((item) => selectedGraphicIds.includes(item.id));
+  const moving = [...selectedText, ...selectedGraphics];
+  if (!moving.length || (!deltaX && !deltaY)) {
+    return { textItems: [...textItems], graphicItems: [...graphicItems] };
+  }
+  const boundedDeltaX = Math.max(deltaX, -Math.min(...moving.map((item) => item.x)));
+  const boundedDeltaY = Math.max(deltaY, -Math.min(...moving.map((item) => item.y)));
+  const move = <T extends EditorPositionedItem>(items: readonly T[], ids: readonly string[]): T[] => {
+    const selected = new Set(ids);
+    return items.map((item) => selected.has(item.id)
+      ? { ...item, x: item.x + boundedDeltaX, y: item.y + boundedDeltaY }
+      : item);
+  };
   return {
-    textItems: translateSelectedEditorObjects(textItems, selectedTextIds, deltaX, deltaY),
-    graphicItems: translateSelectedEditorObjects(graphicItems, selectedGraphicIds, deltaX, deltaY),
+    textItems: move(textItems, selectedTextIds),
+    graphicItems: move(graphicItems, selectedGraphicIds),
   };
 }
