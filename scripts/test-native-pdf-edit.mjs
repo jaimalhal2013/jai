@@ -156,7 +156,7 @@ assert.equal(canLocatePdfTextShowOperand("BT /F1 7 Tf (OTHER) Tj ET", "DOCTORS F
   assert.equal(savedFields.getTextField("test_multiline_field").isMultiline(), true, "multiline field flags should survive PDF serialization");
   assert.equal(savedFields.getCheckBox("test_checkbox").isChecked(), true, "checkbox state should survive PDF serialization");
   assert.deepEqual(savedFields.getDropdown("test_dropdown").getOptions(), ["Draft", "Review", "Approved"], "dropdown choices should survive PDF serialization");
-  assert.equal(savedFields.getDropdown("test_dropdown").getSelected(), "Review", "dropdown selection should survive PDF serialization");
+  assert.deepEqual(savedFields.getDropdown("test_dropdown").getSelected(), ["Review"], "dropdown selection should survive PDF serialization");
   const savedRadio = savedFields.getRadioGroup("test_radio_group");
   assert.deepEqual(savedRadio.getOptions(), ["Yes", "No"], "radio choices should survive PDF serialization");
   assert.equal(savedRadio.getSelected(), "No", "selected radio choice should survive PDF serialization");
