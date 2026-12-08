@@ -1,4 +1,4 @@
-import { PDFDocument, PDFPage, StandardFonts, rgb } from "pdf-lib";
+import { PDFDict, PDFDocument, PDFName, PDFPage, PDFRef, StandardFonts, rgb } from "pdf-lib";
 
 export type PdfFormFieldKind = "text" | "multiline" | "checkbox" | "dropdown" | "radio";
 
@@ -89,6 +89,20 @@ export function flattenPdfFormsForMerge(document: PDFDocument, filename: string)
 
   try {
     form.flatten();
+    // pdf-lib 1.17 can leave widget annotation references on the page even
+    // after removing their field-tree entries. Strip those widget annotations
+    // explicitly so page copying cannot carry orphaned interactive controls.
+    for (const page of document.getPages()) {
+      const annotations = page.node.Annots();
+      if (!annotations) continue;
+      const widgetRefs = annotations.asArray().filter((annotationRef) => {
+        if (!(annotationRef instanceof PDFRef)) return false;
+        const annotation = document.context.lookup(annotationRef);
+        return annotation instanceof PDFDict &&
+          annotation.get(PDFName.of("Subtype"))?.toString() === "/Widget";
+      });
+      widgetRefs.forEach((widgetRef) => page.node.removeAnnot(widgetRef as PDFRef));
+    }
     const remaining = document.getForm().getFields().length;
     if (remaining !== 0) {
       throw new Error("Some interactive fields could not be flattened.");
