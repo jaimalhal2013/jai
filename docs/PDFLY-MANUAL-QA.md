@@ -9,6 +9,7 @@ Prepare local PDFs containing:
 - A page with page rotation set to 90 degrees and another with 270 degrees.
 - A page whose CropBox has a non-zero lower-left origin and is smaller than its MediaBox.
 - A mixed-size document containing portrait and landscape pages.
+- An asymmetric page containing text, a photograph, a visible hyperlink, and AcroForm text/checkbox fields; use an unsigned copy for structural optimization checks.
 - A Type 1 font with an explicit WinAnsiEncoding declaration and a separate Type 1 font whose Encoding entry is absent or uses a different encoding.
 
 Keep untouched copies of all fixtures for comparison.
@@ -40,7 +41,8 @@ Keep untouched copies of all fixtures for comparison.
 
 ## Privacy and output checks
 
-- [ ] In browser developer tools, confirm selected PDF bytes are not sent to an application-server endpoint during editing or export.
+- [ ] In browser developer tools, confirm selected PDF bytes are not sent to an application-server endpoint during editing, QPDF optimization, or export.
+- [ ] Test QPDF optimization near the 100 MB input limit and confirm larger inputs receive the explicit size-limit error without freezing the tab.
 - [ ] Confirm the downloaded PDF opens and has the expected page count, page sizes, rotations, and visible content.
 - [ ] Record browser/device version, fixture names, pass/fail results, and any reproducible defects.
 
