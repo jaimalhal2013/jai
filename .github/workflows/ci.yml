@@ -29,6 +29,7 @@ jobs:
       - run: npm run test:pdf-comments
       - run: npm run test:pdf-editor-selection
       - run: npm run test:pdf-flip
+      - run: npm run test:qpdf-linearize
       - run: npm run build
       - name: Upload static website
         uses: actions/upload-artifact@v4
