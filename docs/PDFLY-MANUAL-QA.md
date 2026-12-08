@@ -15,6 +15,14 @@ Prepare local PDFs containing:
 
 Keep untouched copies of all fixtures for comparison.
 
+## Merge and navigation
+
+- [ ] Merge multiple PDFs and images with per-file page ranges, then enable the optional cover page, source-file footers, source bookmarks, and linked table of contents.
+- [ ] Open the merged PDF in at least two independent PDF viewers; verify each contents entry jumps to the first included page of the corresponding source file and displayed page numbers account for the cover and contents pages.
+- [ ] Merge enough source files to create more than 30 contents entries; verify the contents continues on a second page and every link remains correct.
+- [ ] Combine the contents option with bookmarks and verify both navigation mechanisms target the same source pages.
+- [ ] Confirm source pages, page dimensions, rotations, and selectable text remain intact after adding the contents section.
+
 ## Desktop Chrome
 
 - [ ] Load the app and open each fixture in the visual editor.
