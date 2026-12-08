@@ -1,4 +1,5 @@
 import createModule from "@soulehshaikh99/qpdf-wasm";
+import { hasLinearizationDictionary } from "./qpdf-linearize";
 
 const wasmUrl = new URL("@soulehshaikh99/qpdf-wasm/dist/qpdf.wasm", import.meta.url).href;
 type WorkerMessage = { file: File };
@@ -35,6 +36,7 @@ workerScope.onmessage = async ({ data }) => {
     }
 
     const bytes = qpdf.FS.readFile("/out.pdf").slice();
+    if (!hasLinearizationDictionary(bytes)) throw new Error("QPDF returned a file without a valid Fast Web View linearization marker.");
     workerScope.postMessage({ bytes: bytes.buffer, warnings: exitCode === 3 }, [bytes.buffer]);
   } catch (error) {
     workerScope.postMessage({
