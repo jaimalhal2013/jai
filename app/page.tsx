@@ -15,6 +15,7 @@ import { getPdfFlipTransform } from "../lib/pdf-flip";
 import { addMergeContentsPages } from "../lib/pdf-merge-toc";
 import { buildAlternatePageOrder, type AlternateStart } from "../lib/pdf-alternate-mix";
 import { buildPdfBookmarkSections } from "../lib/pdf-split-bookmarks";
+import { buildPdfSizeGroups } from "../lib/pdf-split-size";
 import { assertNoInteractiveFormFieldsForMerge, createPdfFormField, flattenPdfFormsForMerge } from "../lib/pdf-form-fields";
 import { compressPdfPreservingContent, optimizePdfForWeb, repairPdfWithQpdf } from "../lib/qpdf-linearize";
 
@@ -1085,9 +1086,9 @@ if(!organizedPages.length)throw Error("Add a PDF and keep at least one page.");c
     if(groups.length<2)throw Error("The phrase must appear on at least one page after the first page to create multiple files.");const zip=new JSZip();for(let i=0;i<groups.length;i++){const part=await PDFDocument.create();(await part.copyPages(doc,groups[i])).forEach(p=>part.addPage(p));zip.file(name+"-section-"+(i+1)+".pdf",await part.save());setProcessProgress((i+1)/groups.length);}await download(await zip.generateAsync({type:"uint8array"}),name+"-split-by-text.zip","application/zip");
    }
    else if(active==="split-size"){
-    const maxBytes=Math.max(.1,Number(splitMaxMb)||10)*1048576;const groups:number[][]=[];let current:number[]=[];
-    for(let i=0;i<count;i++){const trial=[...current,i];const test=await PDFDocument.create();(await test.copyPages(doc,trial)).forEach(p=>test.addPage(p));const size=(await test.save()).byteLength;if(size>maxBytes&&current.length){groups.push(current);current=[i];}else current=trial;setProcessProgress((i+1)/count);}if(current.length)groups.push(current);
-    const zip=new JSZip();for(let i=0;i<groups.length;i++){const part=await PDFDocument.create();(await part.copyPages(doc,groups[i])).forEach(p=>part.addPage(p));zip.file(name+"-part-"+(i+1)+".pdf",await part.save());}await download(await zip.generateAsync({type:"uint8array"}),name+"-split-by-size.zip","application/zip");
+    const maxBytes=Math.max(.1,Number(splitMaxMb)||10)*1048576;
+    const groups=await buildPdfSizeGroups(doc,maxBytes,(completed,total)=>setProcessProgress(completed/total));
+    const zip=new JSZip();for(let i=0;i<groups.length;i++){const part=await PDFDocument.create();(await part.copyPages(doc,groups[i])).forEach(p=>part.addPage(p));const bytes=await part.save();if(bytes.byteLength>maxBytes)throw Error("A split output exceeded the selected size limit. Increase the limit and try again.");zip.file(name+"-part-"+(i+1)+".pdf",bytes);}await download(await zip.generateAsync({type:"uint8array"}),name+"-split-by-size.zip","application/zip");
    }
    else if(active==="bates"){
     const start=Math.max(1,Math.floor(Number(batesStart)||1));const prefix=batesPrefix.trim();if(!prefix)throw Error("Enter a Bates prefix.");const font=await doc.embedFont(StandardFonts.Helvetica);doc.getPages().forEach((p,i)=>{const {width}=p.getSize();const label=prefix+"-"+String(start+i).padStart(6,"0");p.drawText(label,{x:width-150,y:18,size:9,font,color:rgb(.2,.2,.2)});});await download(await doc.save(),name+"-bates-numbered.pdf");
