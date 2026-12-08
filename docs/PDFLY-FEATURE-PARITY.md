@@ -138,7 +138,7 @@ Every item below must be audited against the actual code path and a real output 
 | Signatures | Draw/type/upload appearance and cryptographic certificate signing | Not yet audited end-to-end |
 | Conversion | Office round-trip, table/layout fidelity, image export, selectable text export | Not yet audited end-to-end |
 | OCR | Searchable output, language packs, orientation handling, confidence/error reporting | Not yet audited end-to-end |
-| Compression | Image downsampling/recompression, lossless optimization, measurable size report | Not yet audited end-to-end |
+| Compression | Content-preserving QPDF stream/object/JPEG optimization plus optional rasterized page compression; compare size and fidelity | Both modes implemented; real-file size/fidelity comparison pending |
 | Optimize for Web | QPDF linearization/Fast Web View, stream/object recompression, structural output verification | Implemented with browser-worker QPDF WASM, output-marker verification, and a real WASM round-trip CI test; pending browser-worker verification on deployed static hosting |
 | Security | Password/permissions behavior, safe unlock, irreversible redaction, output verification | Not yet audited end-to-end |
 | Reliability | Large-file handling, cancellation, progress, memory cleanup, malformed/encrypted inputs | Not yet audited end-to-end |
