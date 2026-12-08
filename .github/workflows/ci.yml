@@ -27,6 +27,7 @@ jobs:
       - run: npm run test:pdf-annotations
       - run: npm run test:pdf-page-labels
       - run: npm run test:pdf-comments
+      - run: npm run test:pdf-editor-selection
       - run: npm run build
       - name: Upload static website
         uses: actions/upload-artifact@v4
