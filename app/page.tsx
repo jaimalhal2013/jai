@@ -503,8 +503,8 @@ export default function Home(){
    const delta=event.key==="ArrowLeft"?{x:-step,y:0}:event.key==="ArrowRight"?{x:step,y:0}:event.key==="ArrowUp"?{x:0,y:step}:event.key==="ArrowDown"?{x:0,y:-step}:null;
    if(!delta)return;
    event.preventDefault();
-   if(groupGraphics.length){pushGraphicObjectHistory();const ids=new Set(groupGraphics.map(item=>item.id));setEditorGraphicObjects(items=>translateSelectedEditorObjects(items,groupGraphics.map(item=>item.id),delta.x,delta.y));const selected=groupGraphics.find(item=>item.id===activeGraphicObjectId)||groupGraphics[0];setEditorPlacement({x:Math.max(0,selected.x+delta.x),y:Math.max(0,selected.y+delta.y)});}
-   if(groupTexts.length){pushTextObjectHistory();const ids=new Set(groupTexts.map(item=>item.id));setEditorTextObjects(items=>translateSelectedEditorObjects(items,groupTexts.map(item=>item.id),delta.x,delta.y));const selected=groupTexts.find(item=>item.id===activeTextObjectId)||groupTexts[0];setEditorPlacement({x:Math.max(0,selected.x+delta.x),y:Math.max(0,selected.y+delta.y)});}
+   if(groupGraphics.length){pushGraphicObjectHistory();setEditorGraphicObjects(items=>translateSelectedEditorObjects(items,groupGraphics.map(item=>item.id),delta.x,delta.y));const selected=groupGraphics.find(item=>item.id===activeGraphicObjectId)||groupGraphics[0];setEditorPlacement({x:Math.max(0,selected.x+delta.x),y:Math.max(0,selected.y+delta.y)});}
+   if(groupTexts.length){pushTextObjectHistory();setEditorTextObjects(items=>translateSelectedEditorObjects(items,groupTexts.map(item=>item.id),delta.x,delta.y));const selected=groupTexts.find(item=>item.id===activeTextObjectId)||groupTexts[0];setEditorPlacement({x:Math.max(0,selected.x+delta.x),y:Math.max(0,selected.y+delta.y)});}
   };
   window.addEventListener("keydown",onKeyDown);
   return()=>window.removeEventListener("keydown",onKeyDown);
