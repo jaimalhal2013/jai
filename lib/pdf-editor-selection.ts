@@ -44,3 +44,17 @@ export function collectEditorTextObjects<T extends { id: string }>(
     : [...savedObjects];
   return currentObject ? [...saved, currentObject] : saved;
 }
+
+export function translateSelectedEditorGroups<T extends EditorPositionedItem, U extends EditorPositionedItem>(
+  textItems: readonly T[],
+  graphicItems: readonly U[],
+  selectedTextIds: readonly string[],
+  selectedGraphicIds: readonly string[],
+  deltaX: number,
+  deltaY: number,
+): { textItems: T[]; graphicItems: U[] } {
+  return {
+    textItems: translateSelectedEditorObjects(textItems, selectedTextIds, deltaX, deltaY),
+    graphicItems: translateSelectedEditorObjects(graphicItems, selectedGraphicIds, deltaX, deltaY),
+  };
+}
