@@ -14,7 +14,7 @@ try {
   await writeFile(modulePath, compiled, "utf8");
   const requireFromTemp = createRequire(join(temporaryDirectory, "test.cjs"));
   const { PDFDocument } = requireFromTemp("pdf-lib");
-  const { createPdfFormField } = requireFromTemp(modulePath);
+  const { assertNoInteractiveFormFieldsForMerge, createPdfFormField } = requireFromTemp(modulePath);
 
   const document = await PDFDocument.create();
   const page = document.addPage([400, 600]);
@@ -53,6 +53,18 @@ try {
   assert.deepEqual(form.getDropdown(dropdownName).getOptions(), ["Draft", "Review", "Approved"]);
   assert.deepEqual(form.getRadioGroup(radioName).getOptions(), ["Yes", "No", "Maybe"]);
 
+  assert.throws(
+    () => assertNoInteractiveFormFieldsForMerge(reopened, "source-with-fields.pdf"),
+    /source-with-fields\\.pdf contains 5 interactive form field\\(s\\).*Flatten forms/s,
+    "merge should refuse AcroForm inputs instead of silently dropping field trees",
+  );
+  const plainDocument = await PDFDocument.create();
+  plainDocument.addPage([300, 400]);
+  assert.doesNotThrow(
+    () => assertNoInteractiveFormFieldsForMerge(plainDocument, "plain.pdf"),
+    "ordinary PDFs should remain eligible for merge",
+  );
+
   await assert.rejects(
     createPdfFormField(reopened, reopened.getPage(0), {
       kind: "dropdown", x: 20, y: 300, width: 100, height: 24, options: [],
@@ -78,7 +90,7 @@ try {
     /positive and finite/,
   );
 
-  console.log("PDF form field tests passed: text, multiline, checkbox, dropdown, radio, serialization and validation.");
+  console.log("PDF form tests passed: field creation, serialization, validation and safe merge guard.");
 } finally {
   await rm(temporaryDirectory, { recursive: true, force: true });
 }
