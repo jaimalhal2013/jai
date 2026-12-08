@@ -25,7 +25,7 @@ Open http://localhost:3000.
 - Edit PDF title, author, subject, creator and comma-separated keyword metadata; inspect creator, producer, keywords and creation/modification dates in the information report
 - Flatten interactive forms
 - Convert JPG, PNG and WebP images to PDF
-- Optimize PDF for Web: use QPDF WebAssembly in a browser worker to linearize PDFs for Fast Web View and recompress PDF streams/object structures without rasterizing page content.
+- Optimize PDF for Web: use QPDF WebAssembly in a dedicated browser worker (100 MB input limit) to linearize PDFs for Fast Web View and recompress PDF streams/object structures without rasterizing page content; output is checked for the linearization dictionary.
 - Basic PDF re-save / object-stream optimization
 - Export PDF information report, per-page dimensions/orientation and selectable-text font inventory
 - Visual page organizer with thumbnails, drag-to-reorder, rotate, duplicate, delete and undo
