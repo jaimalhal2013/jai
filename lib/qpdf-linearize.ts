@@ -27,7 +27,7 @@ export function runQpdfOperation(file: File, options: PdfQpdfOptions = {}): Prom
         return;
       }
       if (!event.data.bytes) {
-        reject(new Error("QPDF did not return an optimized PDF."));
+        reject(new Error("QPDF did not return a processed PDF."));
         return;
       }
       resolve({ bytes: new Uint8Array(event.data.bytes), warnings: Boolean(event.data.warnings) });
