@@ -135,7 +135,7 @@ assert.equal(canLocatePdfTextShowOperand("BT /F1 7 Tf (OTHER) Tj ET", "DOCTORS F
   textField.addToPage(formPage, { x: 30, y: 160, width: 180, height: 22, font: await formDocument.embedFont(StandardFonts.Helvetica) });
   const multilineField = form.createTextField("test_multiline_field");
   multilineField.enableMultiline();
-  multilineField.setText("First line\\nSecond line");
+  multilineField.setText("First line\nSecond line");
   multilineField.addToPage(formPage, { x: 30, y: 130, width: 180, height: 26, font: await formDocument.embedFont(StandardFonts.Helvetica) });
   const checkbox = form.createCheckBox("test_checkbox");
   checkbox.check();
@@ -152,7 +152,7 @@ assert.equal(canLocatePdfTextShowOperand("BT /F1 7 Tf (OTHER) Tj ET", "DOCTORS F
   const savedForm = await PDFDocument.load(await formDocument.save());
   const savedFields = savedForm.getForm();
   assert.equal(savedFields.getTextField("test_text_field").getText(), "Sample response", "text field values should survive PDF serialization");
-  assert.equal(savedFields.getTextField("test_multiline_field").getText(), "First line\\nSecond line", "multiline text field values should survive PDF serialization");
+  assert.equal(savedFields.getTextField("test_multiline_field").getText(), "First line\nSecond line", "multiline text field values should survive PDF serialization");
   assert.equal(savedFields.getTextField("test_multiline_field").isMultiline(), true, "multiline field flags should survive PDF serialization");
   assert.equal(savedFields.getCheckBox("test_checkbox").isChecked(), true, "checkbox state should survive PDF serialization");
   assert.deepEqual(savedFields.getDropdown("test_dropdown").getOptions(), ["Draft", "Review", "Approved"], "dropdown choices should survive PDF serialization");
