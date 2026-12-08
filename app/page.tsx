@@ -358,15 +358,15 @@ export default function Home(){
  useEffect(()=>{
   if(active!=="editor"||!files[0]){setPdfTextItems([]);setSelectedPdfTextItem(null);return;}
   let cancelled=false;
-  (async()=>{try{
+  (async()=>{let pdf:any=null;try{
    const pdfjs=await loadPdfJs();
-   const pdf=await pdfjs.getDocument({data:await files[0].arrayBuffer(),isEvalSupported:false}).promise;
+   pdf=await pdfjs.getDocument({data:await files[0].arrayBuffer(),isEvalSupported:false}).promise;
    const page=await pdf.getPage(editorPage);
    const content=await page.getTextContent();
    const viewport=page.getViewport({scale:1});
    const lines=groupPdfTextLines(content.items as any[],content.styles as any,viewport);
    if(!cancelled)setPdfTextItems(lines);
-  }catch{if(!cancelled)setPdfTextItems([]);}})();
+  }catch{if(!cancelled)setPdfTextItems([]);}finally{if(pdf)await pdf.destroy();}})();
   return()=>{cancelled=true;};
  },[active,files,editorPage]);
  useEffect(()=>{
@@ -387,10 +387,11 @@ export default function Home(){
   if(active!=="editor"||!["text","replace"].includes(editorMode)||!files[0]||!editorPlacement||(editorMode==="text"&&!autoMatchPdfStyle))return;
   let cancelled=false;
   (async()=>{
+   let pdf:any=null;
    try{
     const pdfjs=await loadPdfJs();
     const loading=pdfjs.getDocument({data:await files[0].arrayBuffer(),isEvalSupported:false});
-    const pdf=await loading.promise;
+    pdf=await loading.promise;
     const page=await pdf.getPage(editorPage);
     const content=await page.getTextContent();
     let nearest:any=null,nearestDistance=Infinity;
@@ -424,7 +425,7 @@ export default function Home(){
      return normalized.length>3&&(name.includes(normalized)||normalized.includes(name));
     });
     if(candidate)setEditorFont(candidate.id);
-   }catch(error){if(!cancelled)setDetectedPdfStyle(null);}
+   }catch(error){if(!cancelled)setDetectedPdfStyle(null);}finally{if(pdf)await pdf.destroy();}
   })();
   return()=>{cancelled=true;};
  },[active,editorMode,files,editorPage,editorPlacement,autoMatchPdfStyle]);
