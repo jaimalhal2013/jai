@@ -483,26 +483,30 @@ export default function Home(){
   const onKeyDown=(event:KeyboardEvent)=>{
    const target=event.target as HTMLElement|null;
    if(target?.isContentEditable||target?.closest("input,textarea,select,[contenteditable='true']"))return;
+   const graphics=selectedGraphicObjectIds.map(id=>editorGraphicObjects.find(item=>item.id===id)).filter((item):item is EditorGraphicObject=>Boolean(item));
+   const texts=selectedTextObjectIds.map(id=>editorTextObjects.find(item=>item.id===id)).filter((item):item is EditorTextObject=>Boolean(item));
    const graphic=activeGraphicObjectId?editorGraphicObjects.find(item=>item.id===activeGraphicObjectId):undefined;
    const text=activeTextObjectId?editorTextObjects.find(item=>item.id===activeTextObjectId):undefined;
-   if(!graphic&&!text)return;
+   const groupGraphics=graphics.length?graphics:(graphic?[graphic]:[]);
+   const groupTexts=texts.length?texts:(text?[text]:[]);
+   if(!groupGraphics.length&&!groupTexts.length)return;
    if(event.key==="Delete"||event.key==="Backspace"){
     event.preventDefault();
-    if(graphic)removeGraphicObject(graphic.id);
-    else if(text)removeTextObject(text.id);
-    setNotice("Selected object deleted. Use the object history controls to undo.");
+    if(groupGraphics.length){const ids=new Set(groupGraphics.map(item=>item.id));pushGraphicObjectHistory();setEditorGraphicObjects(items=>items.filter(item=>!ids.has(item.id)));setSelectedGraphicObjectIds([]);setActiveGraphicObjectId(null);}
+    if(groupTexts.length){const ids=new Set(groupTexts.map(item=>item.id));pushTextObjectHistory();setEditorTextObjects(items=>items.filter(item=>!ids.has(item.id)));setSelectedTextObjectIds([]);setActiveTextObjectId(null);}
+    setEditorPlacement(null);setEditorText("");setNotice("Selected objects deleted. Use object history to undo each group.");
     return;
    }
    const step=event.shiftKey?10:1;
    const delta=event.key==="ArrowLeft"?{x:-step,y:0}:event.key==="ArrowRight"?{x:step,y:0}:event.key==="ArrowUp"?{x:0,y:step}:event.key==="ArrowDown"?{x:0,y:-step}:null;
    if(!delta)return;
    event.preventDefault();
-   if(graphic){pushGraphicObjectHistory();setEditorGraphicObjects(items=>items.map(item=>item.id===graphic.id?{...item,x:Math.max(0,item.x+delta.x),y:Math.max(0,item.y+delta.y)}:item));setEditorPlacement(current=>current?{x:Math.max(0,current.x+delta.x),y:Math.max(0,current.y+delta.y)}:current);}
-   else if(text){pushTextObjectHistory();setEditorTextObjects(items=>items.map(item=>item.id===text.id?{...item,x:Math.max(0,item.x+delta.x),y:Math.max(0,item.y+delta.y)}:item));setEditorPlacement(current=>current?{x:Math.max(0,current.x+delta.x),y:Math.max(0,current.y+delta.y)}:current);}
+   if(groupGraphics.length){pushGraphicObjectHistory();const ids=new Set(groupGraphics.map(item=>item.id));setEditorGraphicObjects(items=>items.map(item=>ids.has(item.id)?{...item,x:Math.max(0,item.x+delta.x),y:Math.max(0,item.y+delta.y)}:item));const selected=groupGraphics.find(item=>item.id===activeGraphicObjectId)||groupGraphics[0];setEditorPlacement({x:Math.max(0,selected.x+delta.x),y:Math.max(0,selected.y+delta.y)});}
+   if(groupTexts.length){pushTextObjectHistory();const ids=new Set(groupTexts.map(item=>item.id));setEditorTextObjects(items=>items.map(item=>ids.has(item.id)?{...item,x:Math.max(0,item.x+delta.x),y:Math.max(0,item.y+delta.y)}:item));const selected=groupTexts.find(item=>item.id===activeTextObjectId)||groupTexts[0];setEditorPlacement({x:Math.max(0,selected.x+delta.x),y:Math.max(0,selected.y+delta.y)});}
   };
   window.addEventListener("keydown",onKeyDown);
   return()=>window.removeEventListener("keydown",onKeyDown);
- },[active,activeGraphicObjectId,activeTextObjectId,editorGraphicObjects,editorTextObjects,editorGraphicObjectUndo,editorTextObjectUndo,editorPlacement]);
+ },[active,activeGraphicObjectId,activeTextObjectId,selectedGraphicObjectIds,selectedTextObjectIds,editorGraphicObjects,editorTextObjects,editorGraphicObjectUndo,editorTextObjectUndo,editorPlacement]);
  function pushGraphicObjectHistory(){setEditorGraphicObjectUndo(history=>[...history.slice(-29),editorGraphicObjects]);setEditorGraphicObjectRedo([]);}
   function undoGraphicObjectChange(){const previous=editorGraphicObjectUndo[editorGraphicObjectUndo.length-1];if(!previous)return;setEditorGraphicObjectRedo(history=>[...history,editorGraphicObjects]);setEditorGraphicObjects(previous);setEditorGraphicObjectUndo(history=>history.slice(0,-1));setActiveGraphicObjectId(null);setEditorPlacement(null);}
   function redoGraphicObjectChange(){const next=editorGraphicObjectRedo[editorGraphicObjectRedo.length-1];if(!next)return;setEditorGraphicObjectUndo(history=>[...history,editorGraphicObjects]);setEditorGraphicObjects(next);setEditorGraphicObjectRedo(history=>history.slice(0,-1));setActiveGraphicObjectId(null);setEditorPlacement(null);}
