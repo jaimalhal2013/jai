@@ -133,7 +133,7 @@ Every item below must be audited against the actual code path and a real output 
 | Compare | Side-by-side or overlay comparison with useful difference output | Not yet audited end-to-end |
 | Repair | Structural cross-reference/object recovery, optional raster fallback for pages still readable | QPDF structural recovery plus explicit PDF.js raster fallback implemented; malformed-file real-fixture QA pending |
 | Split | Ranges, each page, odd/even, size, text, bookmarks, and scanned spreads | Not yet audited end-to-end |
-| Page organizer | Drag ordering, rotate, duplicate, delete, insert, crop and resize | Not yet audited end-to-end |
+| Page organizer | Drag ordering, rotate, duplicate, delete, insert, crop and resize | Partial; drag ordering, rotation, duplication, deletion, undo/redo history and export are implemented. Insert/crop/resize are separate tools rather than organizer actions; real browser/touch QA remains open |
 | Editor | Existing text edit, text insertion, image/shape/link placement, whiteout, annotations, full history | Partial; editor workstream remains open |
 | Forms | Create, fill, edit, and flatten supported AcroForm fields with appearance preservation | Partial; text, multiline, checkbox, dropdown, and radio field creation has serialization/round-trip tests and invalid-input checks. The merge workflow can flatten form widgets while retaining their page appearances; preserving interactive fields across merge, broader existing-field appearance QA, and browser QA remain open |
 | Signatures | Draw/type/upload appearance and cryptographic certificate signing | Not yet audited end-to-end |
