@@ -360,7 +360,7 @@ export default function Home(){
   let cancelled=false;
   (async()=>{try{
    const pdfjs=await loadPdfJs();
-   const pdf=await pdfjs.getDocument({data:await files[0].arrayBuffer()}).promise;
+   const pdf=await pdfjs.getDocument({data:await files[0].arrayBuffer(),isEvalSupported:false}).promise;
    const page=await pdf.getPage(editorPage);
    const content=await page.getTextContent();
    const viewport=page.getViewport({scale:1});
@@ -389,7 +389,7 @@ export default function Home(){
   (async()=>{
    try{
     const pdfjs=await loadPdfJs();
-    const loading=pdfjs.getDocument({data:await files[0].arrayBuffer()});
+    const loading=pdfjs.getDocument({data:await files[0].arrayBuffer(),isEvalSupported:false});
     const pdf=await loading.promise;
     const page=await pdf.getPage(editorPage);
     const content=await page.getTextContent();
