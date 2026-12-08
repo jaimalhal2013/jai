@@ -15,7 +15,7 @@ Open http://localhost:3000.
 ## Included tools
 - Compare PDF: creates a page-by-page visual report with Version A, Version B and a red-highlighted difference view side by side. Pixel differences are approximate; pages are paired by page number.
 - Find text in PDF: case-insensitive search across selectable text, with matching page numbers, match counts and excerpts. Scanned pages need OCR first.
-- Merge PDFs and JPG/PNG/WebP images with per-file page selection, optional cover page, clickable table of contents, source-file footer labels and top-level bookmarks
+- Merge PDFs and JPG/PNG/WebP images with natural A–Z file sorting, per-file page selection, optional cover page, clickable table of contents, source-file footer labels and top-level bookmarks
 - Split a PDF into page-range files (ZIP)
 - Split scanned two-page spreads into consecutive left/right or top/bottom pages (rasterized output)
 - Extract and delete pages
