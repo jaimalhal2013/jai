@@ -740,3 +740,5 @@ html[data-theme="dark"] .editor-inline-text-editor{caret-color:#8de6a8}
 .pdf-existing-object-hit.selected span{opacity:1;background:#168448}
 .pdf-existing-object-hit.graphic{border-color:rgba(171,111,24,.9);background:rgba(231,165,52,.08)}
 .pdf-existing-object-hit.graphic.selected{border:2px solid #b7791f;background:rgba(231,165,52,.18)}
+
+.editor-align-controls{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid var(--border,#d8dee8);border-radius:10px;margin:10px 0}.editor-align-controls>div{display:flex;flex-wrap:wrap;gap:6px}.editor-align-controls>b{font-size:13px}.editor-align-controls small{color:var(--muted,#64748b);font-size:11px}
