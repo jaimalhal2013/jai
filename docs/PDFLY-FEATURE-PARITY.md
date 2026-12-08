@@ -23,8 +23,9 @@ The current catalogue includes PDF organization, conversion, optimization, editi
 - `lib/pdf-page-labels.ts`
 - `lib/pdf-comment-tools.ts`
 - `lib/pdf-text-layout.ts`
+- `lib/pdf-editor-selection.ts`
 
-The app currently has dedicated tests for native text editing, annotations, page labels, and comments. Existing README limitations are part of the acceptance criteria and must not be silently removed.
+The app currently has dedicated tests for native text editing, annotations, page labels, comments, and page-scoped mixed editor selection/movement. Existing README limitations are part of the acceptance criteria and must not be silently removed.
 
 ## First editor improvements
 
