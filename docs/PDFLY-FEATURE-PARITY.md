@@ -31,7 +31,7 @@ The app currently has dedicated tests for native text editing, annotations, page
 - [x] Make saved graphic objects (images, signatures, rectangles, ellipses) editable in place instead of always creating a second object.
 - [x] Add independent undo/redo history for graphic-object add, edit, duplicate, and delete operations.
 - [x] Add direct canvas hit targets for saved text and graphic objects, with active-object highlighting and direct selection.
-- [x] Add same-type multi-select for saved text objects or saved graphic objects via Ctrl/Cmd-click or Shift-click on the canvas; group arrow-key movement, deletion, and page alignment are supported and undoable. Cross-type group selection remains open.
+- [x] Add mixed text-and-graphic multi-select via Ctrl/Cmd-click or Shift-click on the canvas; group arrow-key movement, deletion, and page alignment work across both object collections, with separate undo histories and a single-page selection constraint.
 - [x] Add undoable horizontal and vertical page alignment for one or more selected saved text objects or one or more selected graphic objects; selection is scoped to a single page.
 - [x] Add per-object front/back layer ordering controls for saved text, image, signature, and shape objects; ordering is scoped to the object's page and changes are undoable.
 - [x] Add keyboard arrow-key movement for the selected saved text or graphic object; Shift+Arrow moves in larger increments, and Delete/Backspace removes the selected object with undo history.
@@ -92,7 +92,7 @@ The app currently has dedicated tests for native text editing, annotations, page
 
 ## Immediate next sequence
 
-1. Extend multi-select to mixed text/graphic groups; then verify keyboard editing history, page-scoped layer ordering, group alignment, and exported PDF output.
+1. Verify mixed-group keyboard history, page-scoped layer ordering, group alignment, and exported PDF output on representative rotated/cropped pages.
 2. Audit every existing catalogue entry against its advertised behavior and repair incomplete tools.
 3. Expand conversion fidelity and form workflows.
 4. Add missing Sejda-equivalent tool categories in focused modules.
