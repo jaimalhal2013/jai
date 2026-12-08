@@ -3,6 +3,8 @@ import { pathToFileURL } from "node:url";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import ts from "typescript";
+import { PDFDocument, StandardFonts } from "pdf-lib";
+import createModule from "@soulehshaikh99/qpdf-wasm";
 
 const temporaryDirectory = await mkdtemp(join(process.cwd(), ".qpdf-linearize-test-"));
 try {
@@ -20,7 +22,32 @@ try {
   assert.equal(hasLinearizationDictionary(ordinary), false, "ordinary PDFs should not be reported as linearized");
   assert.equal(hasLinearizationDictionary(new Uint8Array()), false, "empty output must fail verification");
 
-  console.log("QPDF linearization tests passed: header marker detection.");
+  const sourcePdf = await PDFDocument.create();
+  const page = sourcePdf.addPage([612, 792]);
+  page.drawText("QPDF WEB OPTIMIZATION REGRESSION", {
+    x: 48, y: 720, size: 16, font: await sourcePdf.embedFont(StandardFonts.Helvetica),
+  });
+  const qpdf = await createModule({ noInitialRun: true });
+  try {
+    qpdf.FS.writeFile("/input.pdf", new Uint8Array(await sourcePdf.save()));
+    const exitCode = qpdf.callMain([
+      "/input.pdf", "--object-streams=generate", "--compress-streams=y",
+      "--recompress-flate", "--linearize", "/output.pdf",
+    ]);
+    assert.ok(exitCode === 0 || exitCode === 3, `qpdf should complete with success or warnings, received ${exitCode}`);
+    const output = qpdf.FS.readFile("/output.pdf").slice();
+    assert.equal(hasLinearizationDictionary(output), true, "QPDF output should contain a linearization dictionary");
+    const reopened = await PDFDocument.load(output);
+    assert.equal(reopened.getPageCount(), 1, "QPDF should preserve the source page count");
+    assert.equal(reopened.getPage(0).getWidth(), 612, "QPDF should preserve page dimensions");
+    qpdf.FS.unlink("/output.pdf");
+    qpdf.FS.unlink("/input.pdf");
+  } finally {
+    try { qpdf.FS.unlink("/output.pdf"); } catch {}
+    try { qpdf.FS.unlink("/input.pdf"); } catch {}
+  }
+
+  console.log("QPDF linearization tests passed: header verification and real WASM optimization round trip.");
 } finally {
   await rm(temporaryDirectory, { recursive: true, force: true });
 }
