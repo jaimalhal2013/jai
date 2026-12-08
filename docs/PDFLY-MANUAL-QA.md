@@ -32,6 +32,7 @@ Keep untouched copies of all fixtures for comparison.
 - [ ] Load the app and open each fixture in the visual editor.
 - [ ] On a wide desktop window, confirm the PDF page is horizontally centered in the viewer, uses the available workspace width without stretching beyond its page aspect ratio, and does not remain pinned to the left with a large unused blank area.
 - [ ] Use Zoom out and Zoom in at several levels; confirm the visible page size changes, the page remains centered when it fits, and horizontal/vertical scrolling remains available when zoomed beyond the viewer.
+- [ ] Use the **100%** control after changing zoom; confirm it returns the page and every overlay to the same baseline scale without changing the selected object's PDF coordinates.
 - [ ] Resize the browser from desktop to tablet and narrow mobile widths; confirm the page stays centered at fit width without clipping, and the editing/text-selection overlays remain aligned with the page.
 - [ ] Select text, image, signature, and shape objects directly from the rendered page; confirm the highlighted hit target matches the visible object.
 - [ ] Ctrl/Cmd-click and Shift-click objects on one page to build a mixed text/graphic selection.
@@ -49,6 +50,8 @@ Keep untouched copies of all fixtures for comparison.
 ## Android Chrome
 
 - [ ] Open the same PDFs on an Android device in Chrome.
+- [ ] At portrait and landscape device orientations, confirm the page is centered within the viewer and fits the available width without clipping or being pinned to one side.
+- [ ] Tap Zoom out, Zoom in, and **100%**; confirm the page and editing overlays scale together and the reset returns to baseline.
 - [ ] Tap text, images, signatures, and shapes; confirm hit targets are large enough to select without activating nearby objects.
 - [ ] Scroll and zoom the page; confirm object hit targets stay aligned with their objects.
 - [ ] Use available touch gestures to select and reposition objects; confirm controls remain usable and no accidental page scroll blocks interaction.
