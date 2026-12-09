@@ -128,7 +128,7 @@ Every item below must be audited against the actual code path and a real output 
 
 | Area | Required parity behavior | PDFly verification |
 |---|---|---|
-| Merge | Multiple PDFs and supported images, per-input page selection, ordering, optional bookmarks, clickable table of contents and source labels | Per-file page selection, cover page, source footers, top-level bookmarks and linked contents pages implemented; an explicit default-on option flattens source AcroForms before page copying so field appearances remain visible without broken widget references. Interactive fields become non-editable in the merged output; native AcroForm preservation and real-file QA remain open |
+| Merge | Multiple PDFs and supported images, per-input page selection, ordering, optional bookmarks, clickable table of contents and source labels | Per-file page selection, cover page, source footers, top-level bookmarks and linked contents pages implemented; an explicit default-on option flattens source AcroForms before page copying so field appearances remain visible without broken widget references. Ordinary web links are preserved, and direct internal page destinations are remapped to the corresponding copied output pages after flattening/page copying, with regression coverage for destination correctness. Interactive fields become non-editable in the merged output; real-file and independent-viewer QA remain open |
 | Alternate/mix | Interleave pages from multiple inputs with configurable front/back order | Partial; two-input page interleaving now supports choosing which file starts, preserves page order when input lengths differ, flattens AcroForms before copying, and has regression tests for both start choices, unequal lengths, empty inputs, and invalid counts. Real-file output and Android/desktop QA remain open |
 | Compare | Side-by-side or overlay comparison with useful difference output | Not yet audited end-to-end |
 | Repair | Structural cross-reference/object recovery, optional raster fallback for pages still readable | QPDF structural recovery plus explicit PDF.js raster fallback implemented; malformed-file real-fixture QA pending |
@@ -147,4 +147,3 @@ Every item below must be audited against the actual code path and a real output 
 ## Release gate
 
 PDFly must not be described as "100% Sejda-equivalent" until all in-scope rows have passed end-to-end tests and manual browser QA on Android Chrome and desktop browsers. Where browser-only processing cannot match a server-side or desktop workflow, the product must either implement a safe equivalent or clearly document the difference. No fake controls, silent fallbacks, or claims based only on a tool name in the catalogue.
-
