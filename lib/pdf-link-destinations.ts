@@ -19,7 +19,7 @@ export function remapCopiedPageInternalLinks(
     throw new Error("Source page indices and copied pages must have matching lengths.");
   }
 
-  const copiedPageRefs = new Map<string, ReturnType<PDFPage["ref"]["toString"]>>();
+  const copiedPageRefs = new Map<string, PDFPage["ref"]>();
   sourcePageIndices.forEach((sourceIndex, copiedIndex) => {
     const sourcePage = source.getPage(sourceIndex);
     const copiedPage = copiedPages[copiedIndex];
