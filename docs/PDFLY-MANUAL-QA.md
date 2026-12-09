@@ -21,6 +21,7 @@ Keep untouched copies of all fixtures for comparison.
 - [ ] In the page organizer, drag pages to reorder, rotate, duplicate and delete pages; use Undo and Redo repeatedly and confirm each operation restores the expected page order and rotation before exporting.
 - [ ] Merge multiple PDFs and images with per-file page ranges, then enable the optional cover page, source-file footers, source bookmarks, and linked table of contents.
 - [ ] Merge a PDF containing filled text, multiline, checkbox, dropdown, and radio fields with **Flatten interactive form fields before merging** enabled; verify values and widget appearances remain visible, fields are no longer interactive, and the output opens in two independent PDF viewers.
+- [ ] Include ordinary hyperlink annotations on the same pages as form widgets; after flattening and merging, verify the form widgets are gone but the original hyperlinks still open their intended destinations.
 - [ ] Alternate two PDFs with equal page counts, starting with each source in turn; verify the output begins with the selected source and alternates thereafter.
 - [ ] Repeat alternate/mix with the first source shorter and then the second source shorter; verify every remaining page from the longer source is appended in its original order.
 - [ ] Alternate PDFs containing filled AcroForm fields; verify field values remain visibly rendered after flattening and are no longer interactive.
