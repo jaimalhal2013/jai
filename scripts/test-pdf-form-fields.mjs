@@ -13,7 +13,7 @@ try {
   const modulePath = join(temporaryDirectory, "pdf-form-fields.cjs");
   await writeFile(modulePath, compiled, "utf8");
   const requireFromTemp = createRequire(join(temporaryDirectory, "test.cjs"));
-  const { PDFDocument } = requireFromTemp("pdf-lib");
+  const { PDFDocument, PDFName, PDFString } = requireFromTemp("pdf-lib");
   const { assertNoInteractiveFormFieldsForMerge, createPdfFormField, flattenPdfFormsForMerge } = requireFromTemp(modulePath);
 
   const document = await PDFDocument.create();
@@ -41,7 +41,18 @@ try {
     ["jai_field_1", "jai_field_2", "jai_field_3", "jai_field_4", "jai_field_5"],
     "field names should be deterministic and unique",
   );
-  assert.equal(page.node.Annots()?.size(), 7, "radio options should each have a widget annotation");
+  // A merge-time form flatten must not remove unrelated annotations such as links.
+  const linkAnnotation = document.context.obj({
+    Type: "Annot",
+    Subtype: "Link",
+    Rect: [20, 320, 140, 344],
+    Border: [0, 0, 0],
+    A: { Type: "Action", S: "URI", URI: PDFString.of("https://example.com/") },
+  });
+  const linkRef = document.context.register(linkAnnotation);
+  page.node.addAnnot(linkRef);
+
+  assert.equal(page.node.Annots()?.size(), 8, "radio widgets and the unrelated link should be present");
 
   const output = await document.save();
   const reopened = await PDFDocument.load(output);
@@ -69,7 +80,10 @@ try {
     "merge should flatten every source form field and report how many were changed",
   );
   assert.equal(reopened.getForm().getFields().length, 0, "flattening should remove the interactive field tree");
-  assert.equal(reopened.getPage(0).node.Annots()?.size() || 0, 0, "flattening should remove widget annotations");
+  const remainingAnnotations = reopened.getPage(0).node.Annots();
+  assert.equal(remainingAnnotations?.size() || 0, 1, "flattening should remove widgets but preserve unrelated annotations");
+  const retainedLink = reopened.context.lookup(remainingAnnotations.get(0));
+  assert.equal(retainedLink.get(PDFName.of("Subtype")).toString(), "/Link", "the original link annotation should remain");
   const merged = await PDFDocument.create();
   const copiedPages = await merged.copyPages(reopened, [0]);
   copiedPages.forEach((copiedPage) => merged.addPage(copiedPage));
@@ -78,6 +92,7 @@ try {
   assert.equal(mergedAgain.getPageCount(), 1, "flattened source pages should copy into a merged output");
   assert.equal(mergedAgain.getForm().getFields().length, 0, "merged output should not contain broken interactive field references");
   assert.ok(mergedAgain.getPage(0).node.Contents(), "flattened field appearances should remain as page content after merge");
+  assert.equal(mergedAgain.getPage(0).node.Annots()?.size(), 1, "the retained link should survive page copying");
   const plainDocument = await PDFDocument.create();
   plainDocument.addPage([300, 400]);
   assert.doesNotThrow(
