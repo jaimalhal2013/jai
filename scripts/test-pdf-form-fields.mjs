@@ -42,17 +42,20 @@ try {
     "field names should be deterministic and unique",
   );
   // A merge-time form flatten must not remove unrelated annotations such as links.
-  const linkAnnotation = document.context.obj({
-    Type: "Annot",
-    Subtype: "Link",
-    Rect: [20, 320, 140, 344],
-    Border: [0, 0, 0],
-    A: { Type: "Action", S: "URI", URI: PDFString.of("https://example.com/") },
-  });
-  const linkRef = document.context.register(linkAnnotation);
-  page.node.addAnnot(linkRef);
+  const addLink = (rect, uri) => {
+    const annotation = document.context.obj({
+      Type: "Annot",
+      Subtype: "Link",
+      Rect: rect,
+      Border: [0, 0, 0],
+      A: { Type: "Action", S: "URI", URI: PDFString.of(uri) },
+    });
+    page.node.addAnnot(document.context.register(annotation));
+  };
+  addLink([20, 320, 140, 344], "https://example.com/");
+  addLink([180, 320, 340, 344], "https://openai.com/");
 
-  assert.equal(page.node.Annots()?.size(), 8, "radio widgets and the unrelated link should be present");
+  assert.equal(page.node.Annots()?.size(), 9, "radio widgets and both unrelated links should be present");
 
   const output = await document.save();
   const reopened = await PDFDocument.load(output);
@@ -81,14 +84,26 @@ try {
   );
   assert.equal(reopened.getForm().getFields().length, 0, "flattening should remove the interactive field tree");
   const remainingAnnotations = reopened.getPage(0).node.Annots();
-  assert.equal(remainingAnnotations?.size() || 0, 1, "flattening should remove widgets but preserve unrelated annotations");
-  const retainedLink = reopened.context.lookup(remainingAnnotations.get(0));
-  assert.equal(retainedLink.get(PDFName.of("Subtype")).toString(), "/Link", "the original link annotation should remain");
-  const retainedAction = reopened.context.lookup(retainedLink.get(PDFName.of("A")));
-  assert.equal(
-    reopened.context.lookup(retainedAction.get(PDFName.of("URI"))).decodeText(),
-    "https://example.com/",
-    "the preserved link should retain its exact URI destination",
+  assert.equal(remainingAnnotations?.size() || 0, 2, "flattening should remove widgets but preserve both unrelated links");
+  const readLinks = (targetDocument, annotations) => Array.from(
+    { length: annotations?.size() || 0 },
+    (_, index) => {
+      const annotation = targetDocument.context.lookup(annotations.get(index));
+      assert.equal(annotation.get(PDFName.of("Subtype")).toString(), "/Link", "preserved annotations should remain links");
+      const action = targetDocument.context.lookup(annotation.get(PDFName.of("A")));
+      return {
+        uri: targetDocument.context.lookup(action.get(PDFName.of("URI"))).decodeText(),
+        rect: targetDocument.context.lookup(annotation.get(PDFName.of("Rect"))).asArray().map((value) => value.asNumber()),
+      };
+    },
+  );
+  assert.deepEqual(
+    readLinks(reopened, remainingAnnotations).sort((a, b) => a.uri.localeCompare(b.uri)),
+    [
+      { uri: "https://example.com/", rect: [20, 320, 140, 344] },
+      { uri: "https://openai.com/", rect: [180, 320, 340, 344] },
+    ],
+    "flattening should preserve each link's exact URI destination and clickable rectangle",
   );
   const merged = await PDFDocument.create();
   const copiedPages = await merged.copyPages(reopened, [0]);
@@ -99,13 +114,14 @@ try {
   assert.equal(mergedAgain.getForm().getFields().length, 0, "merged output should not contain broken interactive field references");
   assert.ok(mergedAgain.getPage(0).node.Contents(), "flattened field appearances should remain as page content after merge");
   const mergedAnnotations = mergedAgain.getPage(0).node.Annots();
-  assert.equal(mergedAnnotations?.size(), 1, "the retained link should survive page copying");
-  const mergedLink = mergedAgain.context.lookup(mergedAnnotations.get(0));
-  const mergedAction = mergedAgain.context.lookup(mergedLink.get(PDFName.of("A")));
-  assert.equal(
-    mergedAgain.context.lookup(mergedAction.get(PDFName.of("URI"))).decodeText(),
-    "https://example.com/",
-    "the merged link should still navigate to the original URI",
+  assert.equal(mergedAnnotations?.size(), 2, "both retained links should survive page copying");
+  assert.deepEqual(
+    readLinks(mergedAgain, mergedAnnotations).sort((a, b) => a.uri.localeCompare(b.uri)),
+    [
+      { uri: "https://example.com/", rect: [20, 320, 140, 344] },
+      { uri: "https://openai.com/", rect: [180, 320, 340, 344] },
+    ],
+    "the merged links should retain their exact destinations and clickable rectangles",
   );
   const plainDocument = await PDFDocument.create();
   plainDocument.addPage([300, 400]);
