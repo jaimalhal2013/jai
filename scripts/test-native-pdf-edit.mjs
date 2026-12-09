@@ -5,7 +5,7 @@ import { join } from "node:path";
 import ts from "typescript";
 
 const require = createRequire(import.meta.url);
-const { PDFDocument, StandardFonts, rgb } = require("pdf-lib");
+const { PDFDocument, PDFName, StandardFonts, rgb } = require("pdf-lib");
 
 const temporaryDirectory = await mkdtemp(join(process.cwd(), ".native-pdf-edit-test-"));
 try {
@@ -93,16 +93,71 @@ assert.equal(canLocatePdfTextShowOperand("BT /F1 7 Tf (OTHER) Tj ET", "DOCTORS F
   } finally {
     await parsed.destroy();
   }
+  const guardedSource = await PDFDocument.create();
+  const guardedPage = guardedSource.addPage([300, 200]);
+  const guardedFont = await guardedSource.embedFont(StandardFonts.Helvetica);
+  const guardedText = "ENCODING GUARD";
+  guardedPage.drawText(guardedText, { x: 24, y: 120, size: 12, font: guardedFont });
+  const guardedDocument = await PDFDocument.load(await guardedSource.save());
+  const guardedResources = guardedDocument.getPage(0).node.normalizedEntries().Resources;
+  const guardedFonts = guardedDocument.context.lookup(guardedResources.get(PDFName.of("Font")));
+  for (const key of guardedFonts.keys()) {
+    const fontDictionary = guardedDocument.context.lookup(guardedFonts.get(key));
+    if (fontDictionary.get(PDFName.of("BaseFont"))?.toString() === "/Helvetica") {
+      fontDictionary.delete(PDFName.of("Encoding"));
+    }
+  }
+  const guardedSelection = {
+    str: guardedText,
+    transform: [12, 0, 0, 12, 24, 120],
+    width: guardedFont.widthOfTextAtSize(guardedText, 12),
+    height: 12,
+  };
+  const guardedResult = await replaceNativePdfText(guardedDocument, 0, guardedSelection, "SHOULD NOT REWRITE");
+  assert.equal(guardedResult.ok, false, "a Type1 font without an explicit WinAnsi encoding must not be treated as WinAnsi");
+  const guardedBytes = await guardedDocument.save();
+  const guardedTask = pdfjs.getDocument({ data: guardedBytes, disableFontFace: true, useSystemFonts: true, isEvalSupported: false });
+  const guardedParsed = await guardedTask.promise;
+  try {
+    const guardedContent = await (await guardedParsed.getPage(1)).getTextContent();
+    const guardedExtracted = guardedContent.items.map(item => "str" in item ? item.str : "").join(" ");
+    assert.ok(guardedExtracted.includes(guardedText), "unsupported font encoding must leave original text unchanged");
+    assert.ok(!guardedExtracted.includes("SHOULD NOT REWRITE"), "unsupported font encoding must not insert replacement text");
+  } finally {
+    await guardedParsed.destroy();
+  }
+
   const formDocument = await PDFDocument.create();
   const formPage = formDocument.addPage([300, 200]);
   const form = formDocument.getForm();
+  const textField = form.createTextField("test_text_field");
+  textField.setText("Sample response");
+  textField.addToPage(formPage, { x: 30, y: 160, width: 180, height: 22, font: await formDocument.embedFont(StandardFonts.Helvetica) });
+  const multilineField = form.createTextField("test_multiline_field");
+  multilineField.enableMultiline();
+  multilineField.setText("First line\nSecond line");
+  multilineField.addToPage(formPage, { x: 30, y: 130, width: 180, height: 26, font: await formDocument.embedFont(StandardFonts.Helvetica) });
+  const checkbox = form.createCheckBox("test_checkbox");
+  checkbox.check();
+  checkbox.addToPage(formPage, { x: 230, y: 160, width: 16, height: 16 });
+  const dropdown = form.createDropdown("test_dropdown");
+  dropdown.addOptions(["Draft", "Review", "Approved"]);
+  dropdown.select("Review");
+  dropdown.addToPage(formPage, { x: 30, y: 90, width: 140, height: 22, font: await formDocument.embedFont(StandardFonts.Helvetica) });
   const radio = form.createRadioGroup("test_radio_group");
   radio.addOptionToPage("Yes", formPage, { x: 30, y: 130, width: 16, height: 16 });
   radio.addOptionToPage("No", formPage, { x: 30, y: 100, width: 16, height: 16 });
   radio.select("No");
   form.updateFieldAppearances();
   const savedForm = await PDFDocument.load(await formDocument.save());
-  const savedRadio = savedForm.getForm().getRadioGroup("test_radio_group");
+  const savedFields = savedForm.getForm();
+  assert.equal(savedFields.getTextField("test_text_field").getText(), "Sample response", "text field values should survive PDF serialization");
+  assert.equal(savedFields.getTextField("test_multiline_field").getText(), "First line\nSecond line", "multiline text field values should survive PDF serialization");
+  assert.equal(savedFields.getTextField("test_multiline_field").isMultiline(), true, "multiline field flags should survive PDF serialization");
+  assert.equal(savedFields.getCheckBox("test_checkbox").isChecked(), true, "checkbox state should survive PDF serialization");
+  assert.deepEqual(savedFields.getDropdown("test_dropdown").getOptions(), ["Draft", "Review", "Approved"], "dropdown choices should survive PDF serialization");
+  assert.deepEqual(savedFields.getDropdown("test_dropdown").getSelected(), ["Review"], "dropdown selection should survive PDF serialization");
+  const savedRadio = savedFields.getRadioGroup("test_radio_group");
   assert.deepEqual(savedRadio.getOptions(), ["Yes", "No"], "radio choices should survive PDF serialization");
   assert.equal(savedRadio.getSelected(), "No", "selected radio choice should survive PDF serialization");
 

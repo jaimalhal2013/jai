@@ -27,6 +27,15 @@ jobs:
       - run: npm run test:pdf-annotations
       - run: npm run test:pdf-page-labels
       - run: npm run test:pdf-comments
+      - run: npm run test:pdf-editor-selection
+      - run: npm run test:pdf-flip
+      - run: npm run test:qpdf-linearize
+      - run: npm run test:pdf-find-replace
+      - run: npm run test:pdf-merge-toc
+      - run: npm run test:pdf-form-fields
+      - run: npm run test:pdf-alternate-mix
+      - run: npm run test:pdf-split-bookmarks
+      - run: npm run test:pdf-split-size
       - run: npm run build
       - name: Upload static website
         uses: actions/upload-artifact@v4

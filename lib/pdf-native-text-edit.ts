@@ -347,7 +347,7 @@ function findCandidateInStream(
     if (distance > 3 || distance >= bestDistance) continue;
     const resourceName = fontMatch[1];
     const info = getFontInfo(document, page, resourceName);
-    if (!info || info.subtype !== "Type1" || !/^WinAnsiEncoding$/i.test(info.encoding || "WinAnsiEncoding")) continue;
+    if (!info || info.subtype !== "Type1" || !/^WinAnsiEncoding$/i.test(info.encoding)) continue;
     if (!/^(Helvetica|Helvetica-Bold|Helvetica-Oblique|Helvetica-BoldOblique|Times-Roman|Times-Bold|Times-Italic|Times-BoldItalic|Courier|Courier-Bold|Courier-Oblique|Courier-BoldOblique)$/i.test(info.baseFont)) continue;
 
     bestDistance = distance;
