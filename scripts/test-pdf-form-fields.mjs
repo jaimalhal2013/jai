@@ -71,8 +71,20 @@ try {
     Dest: [destinationPage.ref, PDFName.of("Fit")],
   });
   page.node.addAnnot(document.context.register(internalLink));
+  const goToActionLink = document.context.obj({
+    Type: "Annot",
+    Subtype: "Link",
+    Rect: [200, 280, 360, 304],
+    Border: [0, 0, 0],
+    A: {
+      Type: "Action",
+      S: "GoTo",
+      D: [page.ref, PDFName.of("Fit")],
+    },
+  });
+  page.node.addAnnot(document.context.register(goToActionLink));
 
-  assert.equal(page.node.Annots()?.size(), 10, "radio widgets and all three unrelated links should be present");
+  assert.equal(page.node.Annots()?.size(), 11, "radio widgets and all four unrelated links should be present");
 
   const output = await document.save();
   const reopened = await PDFDocument.load(output);
@@ -101,7 +113,7 @@ try {
   );
   assert.equal(reopened.getForm().getFields().length, 0, "flattening should remove the interactive field tree");
   const remainingAnnotations = reopened.getPage(0).node.Annots();
-  assert.equal(remainingAnnotations?.size() || 0, 3, "flattening should remove widgets but preserve all unrelated links");
+  assert.equal(remainingAnnotations?.size() || 0, 4, "flattening should remove widgets but preserve all unrelated links");
   const readLinks = (targetDocument, annotations) => Array.from(
     { length: annotations?.size() || 0 },
     (_, index) => {
@@ -116,7 +128,16 @@ try {
           rect,
         };
       }
-      const destination = targetDocument.context.lookup(annotation.get(PDFName.of("Dest")));
+      const directDestination = annotation.get(PDFName.of("Dest"));
+      if (directDestination) {
+        const destination = targetDocument.context.lookup(directDestination);
+        return {
+          destinationPage: destination.get(0).toString(),
+          rect,
+        };
+      }
+      const action = targetDocument.context.lookup(annotation.get(PDFName.of("A")));
+      const destination = targetDocument.context.lookup(action.get(PDFName.of("D")));
       return {
         destinationPage: destination.get(0).toString(),
         rect,
@@ -129,6 +150,7 @@ try {
       { uri: "https://example.com/", rect: [20, 320, 140, 344] },
       { uri: "https://openai.com/", rect: [180, 320, 340, 344] },
       { destinationPage: reopened.getPage(1).ref.toString(), rect: [20, 280, 180, 304] },
+      { destinationPage: reopened.getPage(0).ref.toString(), rect: [200, 280, 360, 304] },
     ].sort((a, b) => (a.uri || a.destinationPage).localeCompare(b.uri || b.destinationPage)),
     "flattening should preserve URI links and the internal destination page",
   );
@@ -136,8 +158,8 @@ try {
   const copiedPages = await merged.copyPages(reopened, [0, 1]);
   assert.equal(
     remapCopiedPageInternalLinks(reopened, merged, [0, 1], copiedPages),
-    1,
-    "the explicit internal link should be remapped to the copied destination page",
+    2,
+    "both direct destinations and GoTo action destinations should be remapped to copied pages",
   );
   copiedPages.forEach((copiedPage) => merged.addPage(copiedPage));
   const mergedBytes = await merged.save();
@@ -146,7 +168,7 @@ try {
   assert.equal(mergedAgain.getForm().getFields().length, 0, "merged output should not contain broken interactive field references");
   assert.ok(mergedAgain.getPage(0).node.Contents(), "flattened field appearances should remain as page content after merge");
   const mergedAnnotations = mergedAgain.getPage(0).node.Annots();
-  assert.equal(mergedAnnotations?.size(), 3, "all three retained links should survive page copying");
+  assert.equal(mergedAnnotations?.size(), 4, "all four retained links should survive page copying");
   const mergedLinks = readLinks(mergedAgain, mergedAnnotations);
   assert.deepEqual(
     mergedLinks.filter((link) => link.uri).sort((a, b) => a.uri.localeCompare(b.uri)),
@@ -157,9 +179,12 @@ try {
     "the merged URI links should retain their exact destinations and clickable rectangles",
   );
   assert.deepEqual(
-    mergedLinks.find((link) => link.destinationPage),
-    { destinationPage: mergedAgain.getPage(1).ref.toString(), rect: [20, 280, 180, 304] },
-    "the merged internal link should target the copied destination page, not the original document page",
+    mergedLinks.filter((link) => link.destinationPage).sort((a, b) => a.rect[0] - b.rect[0]),
+    [
+      { destinationPage: mergedAgain.getPage(1).ref.toString(), rect: [20, 280, 180, 304] },
+      { destinationPage: mergedAgain.getPage(0).ref.toString(), rect: [200, 280, 360, 304] },
+    ],
+    "both merged internal-link forms should target copied output pages, not detached source references",
   );
   const plainDocument = await PDFDocument.create();
   plainDocument.addPage([300, 400]);
