@@ -17,6 +17,7 @@ import { buildAlternatePageOrder, type AlternateStart } from "../lib/pdf-alterna
 import { buildPdfBookmarkSections } from "../lib/pdf-split-bookmarks";
 import { buildPdfSizeGroups } from "../lib/pdf-split-size";
 import { assertNoInteractiveFormFieldsForMerge, createPdfFormField, flattenPdfFormsForMerge } from "../lib/pdf-form-fields";
+import { remapCopiedPageInternalLinks } from "../lib/pdf-link-destinations";
 import { compressPdfPreservingContent, optimizePdfForWeb, repairPdfWithQpdf } from "../lib/qpdf-linearize";
 
 type ToolId = "workflow"|"find"|"compare"|"merge"|"split"|"compress"|"optimize-web"|"rotate"|"delete"|"extract"|"extract-images"|"watermark"|"page-numbers"|"images"|"reorder"|"metadata"|"flatten"|"info"|"edit"|"sign"|"crop"|"annotate"|"comment"|"organize"|"pdf-to-jpg"|"editor"|"fill"|"protect"|"unlock"|"ocr"|"pdf-to-word"|"pdf-to-excel"|"word-to-pdf"|"excel-to-pdf"|"redact"|"certificate-sign"|"pdf-to-text"|"split-half"|"split-pages"|"split-odd-even"|"alternate-mix"|"pdf-to-png"|"grayscale"|"flip"|"n-up"|"split-size"|"split-text"|"bates"|"remove-annotations"|"remove-links"|"extract-links"|"edit-links"|"replace-link-host"|"bookmarks"|"split-bookmarks"|"resize"|"header-footer"|"pdf-to-csv"|"rename"|"pdf-to-ppt"|"repair"|"html-to-pdf"|"pdf-to-tiff"|"pdf-to-webp"|"reverse-pages"|"insert-blank-pages"|"page-size"|"page-labels"|"split-spreads"|"pdf-fonts"|"text-positions"|"deskew";
@@ -985,6 +986,7 @@ if(!organizedPages.length)throw Error("Add a PDF and keep at least one page.");c
        const selectedRange=(mergePageRanges[key]||"").trim(),indices=selectedRange?parseRanges(selectedRange,source.getPageCount()):source.getPageIndices();
        if(!indices.length)throw Error("Choose at least one page from "+sourceFile.name+".");
        const copied=await out.copyPages(source,indices);
+       remapCopiedPageInternalLinks(source,out,indices,copied);
        for(const page of copied){
         if(mergeFileNames&&footerFont){const {width}=page.getSize(),label=sourceFile.name.length>70?sourceFile.name.slice(0,67)+"...":sourceFile.name;page.drawText(label,{x:24,y:12,size:8,font:footerFont,color:rgb(.38,.38,.38),maxWidth:width-48});}
         out.addPage(page);
