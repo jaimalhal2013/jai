@@ -84,6 +84,12 @@ try {
   assert.equal(remainingAnnotations?.size() || 0, 1, "flattening should remove widgets but preserve unrelated annotations");
   const retainedLink = reopened.context.lookup(remainingAnnotations.get(0));
   assert.equal(retainedLink.get(PDFName.of("Subtype")).toString(), "/Link", "the original link annotation should remain");
+  const retainedAction = reopened.context.lookup(retainedLink.get(PDFName.of("A")));
+  assert.equal(
+    reopened.context.lookup(retainedAction.get(PDFName.of("URI"))).decodeText(),
+    "https://example.com/",
+    "the preserved link should retain its exact URI destination",
+  );
   const merged = await PDFDocument.create();
   const copiedPages = await merged.copyPages(reopened, [0]);
   copiedPages.forEach((copiedPage) => merged.addPage(copiedPage));
@@ -92,7 +98,15 @@ try {
   assert.equal(mergedAgain.getPageCount(), 1, "flattened source pages should copy into a merged output");
   assert.equal(mergedAgain.getForm().getFields().length, 0, "merged output should not contain broken interactive field references");
   assert.ok(mergedAgain.getPage(0).node.Contents(), "flattened field appearances should remain as page content after merge");
-  assert.equal(mergedAgain.getPage(0).node.Annots()?.size(), 1, "the retained link should survive page copying");
+  const mergedAnnotations = mergedAgain.getPage(0).node.Annots();
+  assert.equal(mergedAnnotations?.size(), 1, "the retained link should survive page copying");
+  const mergedLink = mergedAgain.context.lookup(mergedAnnotations.get(0));
+  const mergedAction = mergedAgain.context.lookup(mergedLink.get(PDFName.of("A")));
+  assert.equal(
+    mergedAgain.context.lookup(mergedAction.get(PDFName.of("URI"))).decodeText(),
+    "https://example.com/",
+    "the merged link should still navigate to the original URI",
+  );
   const plainDocument = await PDFDocument.create();
   plainDocument.addPage([300, 400]);
   assert.doesNotThrow(
