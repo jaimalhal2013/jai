@@ -12,9 +12,16 @@ try {
   }).outputText;
   const modulePath = join(temporaryDirectory, "pdf-form-fields.cjs");
   await writeFile(modulePath, compiled, "utf8");
+  const linkSource = await readFile(join(process.cwd(), "lib/pdf-link-destinations.ts"), "utf8");
+  const linkCompiled = ts.transpileModule(linkSource, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2019 },
+  }).outputText;
+  const linkModulePath = join(temporaryDirectory, "pdf-link-destinations.cjs");
+  await writeFile(linkModulePath, linkCompiled, "utf8");
   const requireFromTemp = createRequire(join(temporaryDirectory, "test.cjs"));
   const { PDFDocument, PDFName, PDFString } = requireFromTemp("pdf-lib");
   const { assertNoInteractiveFormFieldsForMerge, createPdfFormField, flattenPdfFormsForMerge } = requireFromTemp(modulePath);
+  const { remapCopiedPageInternalLinks } = requireFromTemp(linkModulePath);
 
   const document = await PDFDocument.create();
   const page = document.addPage([400, 600]);
@@ -127,6 +134,11 @@ try {
   );
   const merged = await PDFDocument.create();
   const copiedPages = await merged.copyPages(reopened, [0, 1]);
+  assert.equal(
+    remapCopiedPageInternalLinks(reopened, merged, [0, 1], copiedPages),
+    1,
+    "the explicit internal link should be remapped to the copied destination page",
+  );
   copiedPages.forEach((copiedPage) => merged.addPage(copiedPage));
   const mergedBytes = await merged.save();
   const mergedAgain = await PDFDocument.load(mergedBytes);
