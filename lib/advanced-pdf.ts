@@ -8,6 +8,7 @@ import { Buffer } from "buffer";
 import { pdflibAddPlaceholder } from "@signpdf/placeholder-pdf-lib";
 import { P12Signer } from "@signpdf/signer-p12";
 import { SignPdf } from "@signpdf/signpdf";
+import { validatePdfRedactionRectangle } from "./pdf-redaction";
 
 type Progress=(value:number,message:string)=>void;
 const FONT_FILES:Record<string,string>={
@@ -113,6 +114,9 @@ export async function redactPdf(file:File,pageNumber:number,rectangle:{x:number;
  const source=await task.promise,output=await PDFDocument.create(),scale=2.25;
  try{
   if(pageNumber<1||pageNumber>source.numPages)throw new Error("Select a valid page for redaction.");
+  const selectedPage=await source.getPage(pageNumber);
+  validatePdfRedactionRectangle(rectangle,selectedPage.view as [number,number,number,number]);
+  selectedPage.cleanup();
   for(let number=1;number<=source.numPages;number++){
    progress?.((number-1)/source.numPages,"Burning redaction into page "+number);
    const sourcePage=await source.getPage(number),viewport=sourcePage.getViewport({scale});
