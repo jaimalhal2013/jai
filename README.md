@@ -54,7 +54,7 @@ Open http://localhost:3000.
 - Visual form builder: places fillable text fields, checkboxes, dropdowns and radio groups on a PDF page.
 - Split by size: creates page-preserving PDF parts with a serialized byte-size limit; if a single page exceeds the selected limit, the operation stops with an explicit error rather than emitting an oversized part.
 - Bates numbering: stamps sequential identifiers in the bottom-right of each page.
-- Remove annotations: remove all annotations or choose a category (text markup, comments, hyperlinks, form fields, drawings, stamps or other) while preserving unrelated annotation types.
+- Remove annotations: remove all annotations or choose a category (text markup, comments, hyperlinks, form fields, drawings, stamps or other) while preserving unrelated annotation types. Removing form fields flattens their current appearances so values stay visible.
 - Remove hyperlinks: removes only clickable link annotations while preserving comments, form widgets, stamps and other annotations.
 - Extract PDF hyperlinks to CSV with page numbers, web URLs and internal-link types.
 - Edit PDF hyperlinks: inspect existing website, email, phone and internal link annotations, then retarget the selected link while preserving its clickable area, border and unrelated annotation properties.
