@@ -57,7 +57,7 @@ Open http://localhost:3000.
 - Remove annotations: removes all page annotation dictionaries, including comments, links and form widgets.
 - Remove hyperlinks: removes only clickable link annotations while preserving comments, form widgets, stamps and other annotations.
 - Extract PDF hyperlinks to CSV with page numbers, web URLs and internal-link types.
-- Edit PDF hyperlinks: inspect existing web and internal link annotations, then update a selected web-link destination while preserving its clickable area and annotation styling.
+- Edit PDF hyperlinks: inspect existing website, email, phone and internal link annotations, then retarget the selected link while preserving its clickable area, border and unrelated annotation properties.
 
 - PDF to CSV: exports selectable text grouped into page and line rows; complex tables are not reconstructed.
 - PDF to Excel: groups positioned text into rows and heuristically separates columns using horizontal gaps. Review complex or irregular tables before relying on the worksheet.
