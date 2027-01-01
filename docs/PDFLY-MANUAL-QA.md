@@ -50,6 +50,15 @@ Keep untouched copies of all fixtures for comparison.
 - [ ] Test a PDF with a very large image page and a smaller text page; verify a single page that exceeds the target is never silently emitted as an oversized part.
 - [ ] Confirm progress advances while pages are measured and that a failed size check does not leave a partial download.
 
+## Freehand drawing
+
+- [ ] In the visual editor choose **Freehand draw**; draw multiple strokes with a mouse and verify the live vector preview follows the pointer without lag or offset.
+- [ ] Repeat with a touch screen and active stylus/pen; verify pointer capture keeps strokes continuous and does not scroll the page while drawing.
+- [ ] Change stroke color and width; confirm each new stroke reflects the selected settings and earlier strokes remain unchanged.
+- [ ] Clear strokes, draw again, export, and verify each stroke is a native `/Ink` annotation with the expected `InkList`, rectangle and border width in an independent viewer.
+- [ ] Repeat on rotated pages and non-zero MediaBox/CropBox origins; verify strokes align with the visible page and never export on the wrong page after page navigation.
+- [ ] Cancel a stroke mid-gesture; confirm the incomplete stroke is discarded and the finished strokes remain.
+
 ## Text and area highlighting
 
 - [ ] Use Highlight text to select an existing PDF text run; verify native text-markup annotation and viewer rendering.
