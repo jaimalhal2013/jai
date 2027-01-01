@@ -1,10 +1,12 @@
-import { PDFDict, PDFDocument, PDFHexString, PDFName, PDFString } from "pdf-lib";
+import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFString } from "pdf-lib";
+import { normalizePdfLinkUri, type PdfLinkTarget } from "./pdf-link-annotation";
 
 export type PdfHyperlink = {
   pageIndex: number;
   annotationIndex: number;
   url: string | null;
-  kind: "web" | "internal" | "other";
+  kind: "web" | "email" | "phone" | "internal" | "other";
+  destinationPageNumber: number | null;
 };
 
 /** Resolve link annotations without changing the source document. */
