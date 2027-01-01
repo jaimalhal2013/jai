@@ -56,6 +56,15 @@ Keep untouched copies of all fixtures for comparison.
 - [ ] Use Highlight area to draw a rectangle across text and/or an image; verify the vector area highlight covers only the selected bounds and does not require text selection.
 - [ ] Verify both modes remain independently selectable from the toolbar and export the intended result.
 
+## Existing hyperlink editing
+
+- [ ] Select an existing web link and retarget it; confirm the URL changes while rectangle, border, annotation flags and unrelated action keys remain unchanged.
+- [ ] Select an existing mailto link and retarget its email address; confirm the output stores a mailto URI.
+- [ ] Select an existing tel link and retarget its phone number; confirm the output stores a normalized tel URI.
+- [ ] Select a direct-destination internal link and a /GoTo action link; retarget each to another page and confirm navigation in an independent viewer.
+- [ ] Change an internal link to a website link and a website link to an internal page link; confirm incompatible action/destination keys are replaced without changing the clickable area.
+- [ ] Confirm unsupported action types remain visible but cannot be selected for editing.
+
 ## Editor hyperlinks
 
 - [ ] Add a website link and verify it opens the exact HTTPS destination in at least two independent PDF viewers.
