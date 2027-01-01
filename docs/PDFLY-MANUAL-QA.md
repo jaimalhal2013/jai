@@ -50,6 +50,15 @@ Keep untouched copies of all fixtures for comparison.
 - [ ] Test a PDF with a very large image page and a smaller text page; verify a single page that exceeds the target is never silently emitted as an oversized part.
 - [ ] Confirm progress advances while pages are measured and that a failed size check does not leave a partial download.
 
+## Editor hyperlinks
+
+- [ ] Add a website link and verify it opens the exact HTTPS destination in at least two independent PDF viewers.
+- [ ] Add an email link and verify the PDF annotation stores a mailto destination.
+- [ ] Add a phone link and verify the PDF annotation stores a normalized tel destination.
+- [ ] Add an internal page link and verify it navigates to the selected page in the same PDF.
+- [ ] Try invalid URLs, email addresses, phone numbers and out-of-range pages; confirm PDFly blocks export with an actionable message.
+- [ ] Verify link rectangles remain aligned after export on rotated and non-default CropBox pages, and test touch activation in Android Chrome.
+
 ## Text markup annotations
 
 - [ ] In the visual editor, choose Highlight text, select a visible PDF text run, and apply changes; confirm the output has a native /Highlight annotation with the expected QuadPoints and selected-text bounds.
