@@ -28,6 +28,7 @@ The current catalogue includes PDF organization, conversion, optimization, editi
 - `lib/pdf-ink-annotation.ts`
 - `lib/pdf-redaction.ts`
 - `lib/pdf-annotation-cleanup.ts`
+- `lib/pdf-compare.ts`
 - `lib/pdf-text-layout.ts`
 - `lib/pdf-editor-selection.ts`
 
@@ -142,7 +143,7 @@ Every item below must be audited against the actual code path and a real output 
 |---|---|---|
 | Merge | Multiple PDFs and supported images, per-input page selection, ordering, optional bookmarks, clickable table of contents and source labels | Per-file page selection, cover page, source footers, top-level bookmarks and linked contents pages implemented; an explicit default-on option flattens source AcroForms before page copying so field appearances remain visible without broken widget references. Ordinary web links are preserved, and direct internal page destinations are remapped to the corresponding copied output pages after flattening/page copying, with regression coverage for destination correctness. Interactive fields become non-editable in the merged output; real-file and independent-viewer QA remain open |
 | Alternate/mix | Interleave pages from multiple inputs with configurable front/back order | Partial; two-input page interleaving now supports choosing which file starts, preserves page order when input lengths differ, flattens AcroForms before copying, and has regression tests for both start choices, unequal lengths, empty inputs, and invalid counts. Real-file output and Android/desktop QA remain open |
-| Compare | Side-by-side or overlay comparison with useful difference output | Not yet audited end-to-end |
+| Compare | Side-by-side or overlay comparison with useful difference output | Implemented as a three-panel PDF report (Version A, Version B, red-highlighted difference) with missing-page labels, bounded per-page raster work, an RGB threshold and explicit percentage metrics. Pixel-difference logic is isolated in `lib/pdf-compare.ts` with regression coverage for identical files, threshold boundaries, changed pixels, alpha-only differences and invalid buffers. Differences are approximate visual/raster comparisons, not semantic text comparison; rotated/cropped real-file and independent-viewer QA remain open. |
 | Repair | Structural cross-reference/object recovery, optional raster fallback for pages still readable | QPDF structural recovery plus explicit PDF.js raster fallback implemented; malformed-file real-fixture QA pending |
 | Split | Ranges, each page, odd/even, size, text, bookmarks, and scanned spreads | Partial; range/page/odd-even/size/text/bookmark split paths exist. Bookmark destination grouping handles leading unbookmarked pages, duplicate destinations, and final-page boundaries. Split-by-size now measures serialized page groups and refuses any individual page that exceeds the chosen limit rather than silently emitting an oversized part. Real PDF fixture and Android/desktop QA remain open |
 | Page organizer | Drag ordering, rotate, duplicate, delete, insert, crop and resize | Partial; drag ordering, rotation, duplication, deletion, undo/redo history and export are implemented. Insert/crop/resize are separate tools rather than organizer actions; real browser/touch QA remains open |
