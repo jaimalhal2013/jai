@@ -40,7 +40,7 @@ export function removePdfAnnotationsByCategory(
 
   const selectedSubtypes = selection === "all"
     ? null
-    : new Set(selection.flatMap(category => [...CATEGORY_SUBTYPES[category]]));
+    : new Set(selection.reduce<string[]>((all, category) => all.concat(Array.from(CATEGORY_SUBTYPES[category])), []));
 
   let removed = 0;
   for (const page of document.getPages()) {
