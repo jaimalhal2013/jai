@@ -105,6 +105,54 @@ export function updatePdfHyperlink(
 }
 
 /**
+ * Retarget an existing link as a website, email, phone or in-document page link.
+ * Link rectangles, flags, borders and unrelated annotation properties are preserved.
+ */
+export function updatePdfHyperlinkTarget(
+  document: PDFDocument,
+  pageIndex: number,
+  annotationIndex: number,
+  target: PdfLinkTarget,
+): void {
+  if (!Number.isInteger(pageIndex) || pageIndex < 0 || pageIndex >= document.getPageCount()) {
+    throw new Error("The selected PDF page does not exist.");
+  }
+  const annotations = document.getPage(pageIndex).node.Annots();
+  if (!annotations || !Number.isInteger(annotationIndex) || annotationIndex < 0 || annotationIndex >= annotations.size()) {
+    throw new Error("The selected PDF link could not be found.");
+  }
+  const annotation = document.context.lookup(annotations.get(annotationIndex));
+  if (!(annotation instanceof PDFDict) || annotation.get(PDFName.of("Subtype"))?.toString() !== "/Link") {
+    throw new Error("The selected PDF annotation is not a hyperlink.");
+  }
+  if (target.kind === "page") {
+    if (!Number.isInteger(target.pageNumber) || target.pageNumber < 1 || target.pageNumber > document.getPageCount()) {
+      throw new Error("Choose an existing destination page in this PDF.");
+    }
+    annotation.delete(PDFName.of("A"));
+    annotation.set(PDFName.of("Dest"), document.context.obj([
+      document.getPage(target.pageNumber - 1).ref,
+      PDFName.of("Fit"),
+    ]));
+    return;
+  }
+
+  const uri = normalizePdfLinkUri(target);
+  const actionEntry = annotation.get(PDFName.of("A"));
+  const action = actionEntry ? document.context.lookup(actionEntry) : undefined;
+  if (action instanceof PDFDict && action.get(PDFName.of("S"))?.toString() === "/URI") {
+    action.set(PDFName.of("URI"), PDFString.of(uri));
+  } else {
+    annotation.delete(PDFName.of("Dest"));
+    annotation.set(PDFName.of("A"), document.context.obj({
+      Type: PDFName.of("Action"),
+      S: PDFName.of("URI"),
+      URI: PDFString.of(uri),
+    }));
+  }
+}
+
+/**
  * Remove only link annotations, preserving comments, form widgets, stamps,
  * highlights and other page annotations.
  */
