@@ -1,5 +1,5 @@
 import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFString } from "pdf-lib";
-import { normalizePdfLinkUri, type PdfLinkTarget } from "./pdf-link-annotation";
+import type { PdfLinkTarget } from "./pdf-link-annotation";
 
 export type PdfHyperlink = {
   pageIndex: number;
@@ -8,6 +8,31 @@ export type PdfHyperlink = {
   kind: "web" | "email" | "phone" | "internal" | "other";
   destinationPageNumber: number | null;
 };
+
+function normalizeEditableLinkUri(target: Exclude<PdfLinkTarget, { kind: "page" }>): string {
+  const value = target.value.trim();
+  if (!value) throw new Error("Enter a link destination.");
+  if (target.kind === "web") {
+    let url: URL;
+    try { url = new URL(value); } catch { throw new Error("Enter a valid website URL beginning with http:// or https://."); }
+    if (url.protocol !== "http:" && url.protocol !== "https:") {
+      throw new Error("Website links must use http:// or https://.");
+    }
+    return url.toString();
+  }
+  if (target.kind === "email") {
+    const address = value.replace(/^mailto:/i, "");
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(address)) {
+      throw new Error("Enter a valid email address for the link.");
+    }
+    return "mailto:" + address;
+  }
+  const phone = value.replace(/^tel:/i, "").replace(/[\\s().-]/g, "");
+  if (!/^\\+?\\d{5,15}$/.test(phone)) {
+    throw new Error("Enter a valid phone number with 5 to 15 digits, optionally starting with +.");
+  }
+  return "tel:" + phone;
+}
 
 /** Resolve link annotations without changing the source document. */
 export function listPdfHyperlinks(document: PDFDocument): PdfHyperlink[] {
@@ -137,7 +162,7 @@ export function updatePdfHyperlinkTarget(
     return;
   }
 
-  const uri = normalizePdfLinkUri(target);
+  const uri = normalizeEditableLinkUri(target);
   const actionEntry = annotation.get(PDFName.of("A"));
   const action = actionEntry ? document.context.lookup(actionEntry) : undefined;
   if (action instanceof PDFDict && action.get(PDFName.of("S"))?.toString() === "/URI") {
