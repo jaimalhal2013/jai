@@ -55,7 +55,7 @@ Keep untouched copies of all fixtures for comparison.
 - [ ] Remove text markup only; verify comments, links, form widgets, drawings and stamps remain.
 - [ ] Remove comments/sticky notes only; verify markup annotations and links remain.
 - [ ] Remove links only from the category selector; verify comments and form fields remain, matching the dedicated Remove Hyperlinks tool.
-- [ ] Remove form fields only; verify non-widget annotations remain.
+- [ ] Remove form fields only; verify non-widget annotations remain and filled widget appearances remain visible as static page content.
 - [ ] Remove drawings or stamps only; verify other categories remain.
 - [ ] Choose All annotations and verify the page annotation dictionaries are fully removed.
 - [ ] Test on a PDF with multiple annotation types on one page and with annotations spread across several pages.
