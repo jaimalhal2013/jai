@@ -24,7 +24,7 @@ const CATEGORY_SUBTYPES: Record<PdfAnnotationCategory, Set<string>> = {
   ]),
 };
 
-const KNOWN_SUBTYPES = new Set(Object.values(CATEGORY_SUBTYPES).flatMap(values => [...values]));
+const KNOWN_SUBTYPES = new Set(Object.values(CATEGORY_SUBTYPES).reduce<string[]>((all, values) => all.concat(Array.from(values)), []));
 
 export function removePdfAnnotationsByCategory(
   document: PDFDocument,
