@@ -45,6 +45,21 @@ try {
   assert.equal(annotation.lookup(PDFName.of("T"), PDFString).decodeText(), "PDFly QA");
 
   assert.throws(() => addPdfInkAnnotation(document, 3, points), /selected PDF page does not exist/);
+  const offsetDocument = await PDFDocument.create();
+  const offsetPage = offsetDocument.addPage([300, 400]);
+  offsetPage.setMediaBox(10, 20, 300, 400);
+  addPdfInkAnnotation(offsetDocument, 0, [{ x: 20, y: 30 }, { x: 30, y: 40 }], { width: 2 });
+  const offsetAgain = await PDFDocument.load(await offsetDocument.save());
+  const offsetAnnotation = offsetAgain.context.lookup(offsetAgain.getPage(0).node.Annots()!.get(0), PDFDict);
+  assert.deepEqual(
+    offsetAnnotation.lookup(PDFName.of("Rect"), PDFArray).asArray().map(value => value.asNumber()),
+    [19, 29, 31, 41],
+    "Ink bounds should respect a non-zero media-box origin",
+  );
+  assert.deepEqual(
+    validatePdfInkStroke([{ x: 10, y: 20 }, { x: 12, y: 22 }], 300, 400, 2, 10, 20),
+    [{ x: 10, y: 20 }, { x: 12, y: 22 }],
+  );
   assert.throws(() => addPdfInkAnnotation(document, 0, points, { color: "red" }), /six-digit drawing color/);
   assert.throws(() => addPdfInkAnnotation(document, 0, points, { width: 0 }), /Drawing width/);
   assert.throws(() => addPdfInkAnnotation(document, 0, points, { opacity: 2 }), /Drawing opacity/);
