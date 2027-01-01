@@ -1,4 +1,4 @@
-import { PDFDocument, PDFName, PDFString } from "pdf-lib";
+import { PDFDict, PDFDocument, PDFName, PDFString } from "pdf-lib";
 
 export type PdfLinkTarget =
   | { kind: "web"; value: string }
@@ -63,7 +63,7 @@ export function addPdfLinkAnnotation(
   const { width, height } = page.getSize();
   validateRect(rect, width, height);
 
-  let annotation: ReturnType<typeof document.context.obj>;
+  let annotation: PDFDict;
   if (target.kind === "page") {
     if (!Number.isInteger(target.pageNumber) || target.pageNumber < 1 || target.pageNumber > document.getPageCount()) {
       throw new Error("Choose an existing destination page in this PDF.");
