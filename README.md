@@ -38,7 +38,7 @@ Open http://localhost:3000.
 - PDF-to-Text export for selectable text layers
 - Split PDF into two equal page-count files
 - Alternate & Mix pages from two PDFs in alternating order
-- Visual PDF editor for click-to-place text and images, rectangles, circles, whiteout, replacement overlays, web, email, phone and same-document page links and fillable single-line / multiline text, checkbox, dropdown and radio-group fields; includes text-aware native PDF highlight, underline and strikeout annotations, separate rectangular area highlights, plus a mouse, touch and stylus signature pad that embeds a transparent PNG signature
+- Visual PDF editor for click-to-place text and images, rectangles, circles, whiteout, replacement overlays, web, email, phone and same-document page links and fillable single-line / multiline text, checkbox, dropdown and radio-group fields; includes text-aware native PDF highlight, underline and strikeout annotations, separate rectangular area highlights, native freehand drawing annotations, plus a mouse, touch and stylus signature pad that embeds a transparent PNG signature
 - Fill existing interactive PDF form text, checkbox, dropdown and radio fields
 - Add new text to a PDF page or all pages
 - Add a typed signature and date to a PDF page (not a certificate-based digital signature)
