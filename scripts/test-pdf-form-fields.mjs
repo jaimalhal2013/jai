@@ -123,8 +123,15 @@ try {
       const actionRef = annotation.get(PDFName.of("A"));
       if (actionRef) {
         const action = targetDocument.context.lookup(actionRef);
+        if (action.get(PDFName.of("S"))?.toString() === "/URI") {
+          return {
+            uri: targetDocument.context.lookup(action.get(PDFName.of("URI"))).decodeText(),
+            rect,
+          };
+        }
+        const destination = targetDocument.context.lookup(action.get(PDFName.of("D")));
         return {
-          uri: targetDocument.context.lookup(action.get(PDFName.of("URI"))).decodeText(),
+          destinationPage: destination.get(0).toString(),
           rect,
         };
       }
