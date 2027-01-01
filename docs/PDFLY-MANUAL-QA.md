@@ -50,6 +50,16 @@ Keep untouched copies of all fixtures for comparison.
 - [ ] Test a PDF with a very large image page and a smaller text page; verify a single page that exceeds the target is never silently emitted as an oversized part.
 - [ ] Confirm progress advances while pages are measured and that a failed size check does not leave a partial download.
 
+## Selective annotation removal
+
+- [ ] Remove text markup only; verify comments, links, form widgets, drawings and stamps remain.
+- [ ] Remove comments/sticky notes only; verify markup annotations and links remain.
+- [ ] Remove links only from the category selector; verify comments and form fields remain, matching the dedicated Remove Hyperlinks tool.
+- [ ] Remove form fields only; verify non-widget annotations remain.
+- [ ] Remove drawings or stamps only; verify other categories remain.
+- [ ] Choose All annotations and verify the page annotation dictionaries are fully removed.
+- [ ] Test on a PDF with multiple annotation types on one page and with annotations spread across several pages.
+
 ## Secure redaction
 
 - [ ] Select a redaction rectangle fully within the visible page; verify the export succeeds and the covered region is permanently black in the rasterized output.
