@@ -50,6 +50,15 @@ Keep untouched copies of all fixtures for comparison.
 - [ ] Test a PDF with a very large image page and a smaller text page; verify a single page that exceeds the target is never silently emitted as an oversized part.
 - [ ] Confirm progress advances while pages are measured and that a failed size check does not leave a partial download.
 
+## Text markup annotations
+
+- [ ] In the visual editor, choose Highlight text, select a visible PDF text run, and apply changes; confirm the output has a native /Highlight annotation with the expected QuadPoints and selected-text bounds.
+- [ ] Repeat with Underline text and Strikeout text; confirm /Underline and /StrikeOut annotations are written rather than decorative page rectangles/lines.
+- [ ] Change markup color and verify the color is visible in at least two independent PDF viewers; confirm highlight is translucent and underline/strikeout remain legible.
+- [ ] Select a text run near the page edges, on a rotated page and on a non-default CropBox page; verify markup stays over the intended text.
+- [ ] Click blank page space while a text-markup tool is active; confirm PDFly asks for a text selection rather than placing a stray mark.
+- [ ] Test a scanned page with no selectable text; confirm the user is directed to OCR first.
+
 ## Desktop Chrome
 
 - [ ] Load the app and open each fixture in the visual editor.
@@ -73,6 +82,7 @@ Keep untouched copies of all fixtures for comparison.
 ## Android Chrome
 
 - [ ] Open the same PDFs on an Android device in Chrome.
+- [ ] In the visual editor, tap a PDF text run with Highlight text, Underline text and Strikeout text; confirm the selected run is clear, the hit targets are usable with touch, and the downloaded annotations align with the source text.
 - [ ] At portrait and landscape device orientations, confirm the page is centered within the viewer and fits the available width without clipping or being pinned to one side.
 - [ ] Tap Zoom out, Zoom in, and **100%**; confirm the page and editing overlays scale together and the reset returns to baseline.
 - [ ] Tap text, images, signatures, and shapes; confirm hit targets are large enough to select without activating nearby objects.
