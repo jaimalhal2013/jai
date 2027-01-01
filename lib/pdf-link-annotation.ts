@@ -18,7 +18,7 @@ function validateRect(rect: PdfLinkRect, width: number, height: number): void {
   }
 }
 
-function createUri(target: Exclude<PdfLinkTarget, { kind: "page" }>): string {
+export function normalizePdfLinkUri(target: Exclude<PdfLinkTarget, { kind: "page" }>): string {
   const value = target.value.trim();
   if (!value) throw new Error("Enter a link destination.");
 
@@ -85,7 +85,7 @@ export function addPdfLinkAnnotation(
       A: {
         Type: PDFName.of("Action"),
         S: PDFName.of("URI"),
-        URI: PDFString.of(createUri(target)),
+        URI: PDFString.of(normalizePdfLinkUri(target)),
       },
     });
   }
