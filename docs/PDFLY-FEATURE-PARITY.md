@@ -49,7 +49,7 @@ The app currently has dedicated tests for native text editing, annotations, page
 - [x] Add editor hyperlink targets for websites, email addresses, phone numbers, and pages within the same PDF, with destination validation and annotation round-trip tests.
 - [x] Retarget existing website, email, phone and internal `/GoTo` links from the dedicated link editor. Existing clickable rectangles, border, annotation flags, and unrelated action metadata remain intact where the action type is unchanged.
 - [x] Add mouse/pen/touch freehand drawing to the visual editor using native PDF `/Ink` annotations, including color, stroke width, multi-stroke support, live vector preview, and media-box-aware coordinate validation; round-trip regression tests verify paths and appearance metadata.
-- [x] Add annotation removal by category (markup, comments, hyperlinks, form fields, drawings, stamps and other) while preserving unrelated annotations; the all-annotations mode remains available.
+- [x] Add annotation removal by category (markup, comments, hyperlinks, form fields, drawings, stamps and other) while preserving unrelated annotations; the all-annotations mode remains available. Removing form fields or all annotations first flattens AcroForms so filled values remain visible without leaving an orphaned `/AcroForm` tree.
 - [ ] Make undo/redo cover the full document editing session, not only pending placement or selected object collections.
 - [ ] Verify object coordinates and appearance on rotated pages and pages with non-default crop boxes.
 
