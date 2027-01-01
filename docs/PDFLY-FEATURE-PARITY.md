@@ -26,6 +26,7 @@ The current catalogue includes PDF organization, conversion, optimization, editi
 - `lib/pdf-link-annotation.ts`
 - `lib/pdf-area-highlight.ts`
 - `lib/pdf-ink-annotation.ts`
+- `lib/pdf-redaction.ts`
 - `lib/pdf-text-layout.ts`
 - `lib/pdf-editor-selection.ts`
 
@@ -58,7 +59,7 @@ The app currently has dedicated tests for native text editing, annotations, page
 - Shapes, highlights, underline/strikeout, freehand drawing, sticky notes, and comments.
 - Signature drawing, typed signatures, image signatures, and certificate-based digital signatures.
 - AcroForm field creation, editing, filling, flattening, and field appearance handling.
-- Secure redaction with verification that covered content is not recoverable.
+- Secure redaction with strict positive-size and visible-page bounds validation before a flattened raster export. Independent-viewer and content-recovery verification remains a manual release gate.
 
 ### 2. Organize
 - Merge with per-file page selection, drag ordering, rotate, delete, and bookmarks.
@@ -150,7 +151,7 @@ Every item below must be audited against the actual code path and a real output 
 | OCR | Searchable output, language packs, orientation handling, confidence/error reporting | Not yet audited end-to-end |
 | Compression | Content-preserving QPDF stream/object/JPEG optimization plus optional rasterized page compression; compare size and fidelity | Both modes implemented; real-file size/fidelity comparison pending |
 | Optimize for Web | QPDF linearization/Fast Web View, stream/object recompression, structural output verification | Implemented with browser-worker QPDF WASM; verification checks the complete first-object linearization dictionary (required numeric entries and hint array), with negative tests for comment-only, incomplete, and later-object markers plus a real WASM round-trip CI test. Browser-worker verification on deployed static hosting remains open |
-| Security | Password/permissions behavior, safe unlock, irreversible redaction, output verification | Not yet audited end-to-end |
+| Security | Password/permissions behavior, safe unlock, irreversible redaction, output verification | Partial; secure redaction rasterizes all pages and now rejects non-finite, zero/negative, or out-of-visible-page selections, including offset/negative CropBox origins. Manual checks that the covered text/objects are not recoverable in independent viewers remain open; password and permission behavior still needs broader audit. |
 | Reliability | Large-file handling, cancellation, progress, memory cleanup, malformed/encrypted inputs | Not yet audited end-to-end |
 
 ## Release gate
