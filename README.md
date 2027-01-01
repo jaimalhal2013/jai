@@ -38,7 +38,7 @@ Open http://localhost:3000.
 - PDF-to-Text export for selectable text layers
 - Split PDF into two equal page-count files
 - Alternate & Mix pages from two PDFs in alternating order
-- Visual PDF editor for click-to-place text and images, rectangles, circles, whiteout, replacement overlays, web links and fillable single-line / multiline text, checkbox, dropdown and radio-group fields; includes a mouse, touch and stylus signature pad that embeds a transparent PNG signature
+- Visual PDF editor for click-to-place text and images, rectangles, circles, whiteout, replacement overlays, web links and fillable single-line / multiline text, checkbox, dropdown and radio-group fields; includes text-aware native PDF highlight, underline and strikeout annotations plus a mouse, touch and stylus signature pad that embeds a transparent PNG signature
 - Fill existing interactive PDF form text, checkbox, dropdown and radio fields
 - Add new text to a PDF page or all pages
 - Add a typed signature and date to a PDF page (not a certificate-based digital signature)
@@ -85,7 +85,7 @@ The project uses Next.js static export (`out/`) and GitHub Pages. No application
 ## Privacy and limitations
 PDF operations are client-side. Files are processed in the browser and are not sent to an application server. The service worker caches the app shell and static assets so the interface can reopen offline after an initial online visit; user-selected PDFs and generated downloads are not stored for offline use. Avoid using shared or public devices for sensitive documents, and keep your own backups.
 
-The visual editor can cover text and add a replacement overlay, but this is not secure redaction because the original underlying text may remain in the PDF. It supports existing interactive AcroForm text, checkbox, dropdown and radio fields; scanned or flattened forms need manual overlays. The text tool adds new text overlays; the signature tool supports a drawn transparent PNG signature or typed visual signature, not a certificate-based digital signature. The editor undo/redo controls restore the selected placement point; they do not reverse an already downloaded PDF. Basic re-saving does not guarantee a smaller file. Some encrypted, malformed, or unusually complex PDFs may not be supported by pdf-lib.
+The visual editor can cover text and add a replacement overlay, but this is not secure redaction because the original underlying text may remain in the PDF. Text highlight, underline and strikeout apply native markup annotations to a selected PDF.js text item/run; arbitrary character-level range selection is not yet supported. It supports existing interactive AcroForm text, checkbox, dropdown and radio fields; scanned or flattened forms need manual overlays. The text tool adds new text overlays; the signature tool supports a drawn transparent PNG signature or typed visual signature, not a certificate-based digital signature. The editor undo/redo controls restore the selected placement point; they do not reverse an already downloaded PDF. Basic re-saving does not guarantee a smaller file. Some encrypted, malformed, or unusually complex PDFs may not be supported by pdf-lib.
 
 ## Verification
 GitHub Actions verifies the project with `npm install`, `npm run lint`, all configured PDF regression suites, and `npm run build`. Real-file desktop/Android browser checks remain a separate manual release gate.
