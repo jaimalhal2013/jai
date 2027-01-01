@@ -50,7 +50,9 @@ try {
   offsetPage.setMediaBox(10, 20, 300, 400);
   addPdfInkAnnotation(offsetDocument, 0, [{ x: 20, y: 30 }, { x: 30, y: 40 }], { width: 2 });
   const offsetAgain = await PDFDocument.load(await offsetDocument.save());
-  const offsetAnnotation = offsetAgain.context.lookup(offsetAgain.getPage(0).node.Annots()!.get(0), PDFDict);
+  const offsetAnnotations = offsetAgain.getPage(0).node.Annots();
+  assert.ok(offsetAnnotations, "offset page should contain a native Ink annotation");
+  const offsetAnnotation = offsetAgain.context.lookup(offsetAnnotations.get(0), PDFDict);
   assert.deepEqual(
     offsetAnnotation.lookup(PDFName.of("Rect"), PDFArray).asArray().map(value => value.asNumber()),
     [19, 29, 31, 41],
