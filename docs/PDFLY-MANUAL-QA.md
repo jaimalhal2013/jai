@@ -50,6 +50,16 @@ Keep untouched copies of all fixtures for comparison.
 - [ ] Test a PDF with a very large image page and a smaller text page; verify a single page that exceeds the target is never silently emitted as an oversized part.
 - [ ] Confirm progress advances while pages are measured and that a failed size check does not leave a partial download.
 
+## PDF comparison
+
+- [ ] Compare identical PDFs; verify every page shows no changed pixels and the output report renders all three panels (Version A, Version B, Difference).
+- [ ] Change one word, one image region and one annotation; verify each changed area appears red in the difference panel and unchanged Version A content appears grayscale.
+- [ ] Test a difference exactly at the configured RGB threshold and a difference just above it; confirm the threshold is strict and stable.
+- [ ] Compare PDFs with different page counts; verify missing pages are explicitly labelled and show as differences rather than silently disappearing.
+- [ ] Compare pages with different dimensions, rotation, CropBox origins and scanned images; verify rendering stays aligned and no page is skipped.
+- [ ] Compare large PDFs; verify page progress advances, raster dimensions remain bounded, temporary canvases are released, and source loading tasks are destroyed even if one input fails.
+- [ ] Open the comparison report in two independent PDF viewers and verify it contains selectable report labels and the embedded image panels.
+
 ## Selective annotation removal
 
 - [ ] Remove text markup only; verify comments, links, form widgets, drawings and stamps remain.
