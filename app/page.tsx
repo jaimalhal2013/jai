@@ -21,6 +21,7 @@ import { remapCopiedPageInternalLinks } from "../lib/pdf-link-destinations";
 import { addPdfTextMarkupAnnotation, type PdfTextMarkupKind } from "../lib/pdf-text-markup";
 import { addPdfLinkAnnotation } from "../lib/pdf-link-annotation";
 import { addPdfAreaHighlight } from "../lib/pdf-area-highlight";
+import { comparePdfPixelBuffers } from "../lib/pdf-compare";
 import { addPdfInkAnnotation, type PdfInkPoint } from "../lib/pdf-ink-annotation";
 import { removePdfAnnotationsByCategory, type PdfAnnotationCategory } from "../lib/pdf-annotation-cleanup";
 import { compressPdfPreservingContent, optimizePdfForWeb, repairPdfWithQpdf } from "../lib/qpdf-linearize";
@@ -780,13 +781,10 @@ export default function Home(){
       const ac=a.getContext("2d"),bc=b.getContext("2d"),dc=diff.getContext("2d");if(!ac||!bc||!dc)throw Error("Could not create comparison image buffers.");
       [ac,bc,dc].forEach(context=>{context.fillStyle="#fff";context.fillRect(0,0,width,height);});
       if(left)ac.drawImage(left,0,0);if(right)bc.drawImage(right,0,0);
-      const ad=ac.getImageData(0,0,width,height),bd=bc.getImageData(0,0,width,height),out=dc.createImageData(width,height);let changed=0;
-      for(let p=0;p<ad.data.length;p+=4){
-       const delta=Math.max(Math.abs(ad.data[p]-bd.data[p]),Math.abs(ad.data[p+1]-bd.data[p+1]),Math.abs(ad.data[p+2]-bd.data[p+2]));
-       if(delta>36){changed++;out.data[p]=220;out.data[p+1]=35;out.data[p+2]=55;out.data[p+3]=210;}
-       else{const gray=Math.round((ad.data[p]+ad.data[p+1]+ad.data[p+2])/3);out.data[p]=gray;out.data[p+1]=gray;out.data[p+2]=gray;out.data[p+3]=70;}
-      }
-      dc.putImageData(out,0,0);changedTotal+=changed;comparedTotal+=width*height;
+      const comparison=comparePdfPixelBuffers(ac.getImageData(0,0,width,height).data,bc.getImageData(0,0,width,height).data,36);
+      const out=dc.createImageData(width,height);out.data.set(comparison.pixels);
+      dc.putImageData(out,0,0);changedTotal+=comparison.changedPixels;comparedTotal+=comparison.totalPixels;
+      const changed=comparison.changedPixels;
       const encodePng=(canvas:HTMLCanvasElement)=>new Promise<ArrayBuffer>((resolve,reject)=>canvas.toBlob(blob=>blob?blob.arrayBuffer().then(resolve):reject(Error("Could not encode comparison image.")),"image/png"));
       const [aPng,bPng,diffPng]=await Promise.all([encodePng(a),encodePng(b),encodePng(diff)]);
       const images=await Promise.all([aPng,bPng,diffPng].map(png=>output.embedPng(png)));
