@@ -50,6 +50,15 @@ Keep untouched copies of all fixtures for comparison.
 - [ ] Test a PDF with a very large image page and a smaller text page; verify a single page that exceeds the target is never silently emitted as an oversized part.
 - [ ] Confirm progress advances while pages are measured and that a failed size check does not leave a partial download.
 
+## Secure redaction
+
+- [ ] Select a redaction rectangle fully within the visible page; verify the export succeeds and the covered region is permanently black in the rasterized output.
+- [ ] Try zero/negative width or height, a rectangle crossing each page edge, and an invalid page number; confirm export is blocked before a file is downloaded.
+- [ ] Repeat on rotated pages, pages with non-zero/negative CropBox origins, and pages whose CropBox is smaller than the MediaBox; verify the black region covers the exact selected visible area.
+- [ ] After export, copy text from the redacted region, search for the original words, select/copy objects, and inspect annotations/forms/links; confirm the source text and interactive objects are no longer present in the flattened output.
+- [ ] Open the result in at least two independent PDF viewers and verify the redaction remains visible after zooming, printing and re-saving.
+- [ ] Confirm the UI warns that every page is rasterized and selectable text, links, forms and vector elements are removed throughout the output.
+
 ## Freehand drawing
 
 - [ ] In the visual editor choose **Freehand draw**; draw multiple strokes with a mouse and verify the live vector preview follows the pointer without lag or offset.
