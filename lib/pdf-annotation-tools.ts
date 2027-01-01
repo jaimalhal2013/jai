@@ -32,11 +32,31 @@ export function listPdfHyperlinks(document: PDFDocument): PdfHyperlink[] {
         const url = uri instanceof PDFString || uri instanceof PDFHexString
           ? uri.decodeText()
           : null;
-        links.push({ pageIndex, annotationIndex, url, kind: "web" });
-      } else if (annotation.has(PDFName.of("Dest"))) {
-        links.push({ pageIndex, annotationIndex, url: null, kind: "internal" });
+        const normalized = (url || "").toLowerCase();
+        const kind = normalized.startsWith("mailto:")
+          ? "email"
+          : normalized.startsWith("tel:")
+            ? "phone"
+            : normalized.startsWith("http://") || normalized.startsWith("https://")
+              ? "web"
+              : "other";
+        links.push({ pageIndex, annotationIndex, url, kind, destinationPageNumber: null });
       } else {
-        links.push({ pageIndex, annotationIndex, url: null, kind: "other" });
+        const destinationEntry = annotation.get(PDFName.of("Dest")) ??
+          (actionType === "/GoTo" && action instanceof PDFDict ? action.get(PDFName.of("D")) : undefined);
+        if (destinationEntry) {
+          let destination: unknown;
+          try { destination = document.context.lookup(destinationEntry); } catch { destination = destinationEntry; }
+          let destinationPageNumber: number | null = null;
+          if (destination instanceof PDFArray && destination.size() > 0) {
+            const pageRef = destination.get(0);
+            const foundPage = pages.findIndex(candidate => candidate.ref.toString() === pageRef.toString());
+            destinationPageNumber = foundPage >= 0 ? foundPage + 1 : null;
+          }
+          links.push({ pageIndex, annotationIndex, url: null, kind: "internal", destinationPageNumber });
+        } else {
+          links.push({ pageIndex, annotationIndex, url: null, kind: "other", destinationPageNumber: null });
+        }
       }
     }
   }
