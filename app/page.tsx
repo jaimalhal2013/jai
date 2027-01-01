@@ -733,6 +733,7 @@ export default function Home(){
      }else if(step.action==="remove-annotations"){
       const categories:PdfAnnotationCategory[]=["markup","comments","links","forms","drawings","stamps","other"];
       const selection=step.value==="all"?"all":categories.includes(step.value as PdfAnnotationCategory)?[step.value as PdfAnnotationCategory]:"all";
+      if(selection==="all"||(Array.isArray(selection)&&selection.includes("forms")))flattenPdfFormsForMerge(doc,files[0].name);
       removePdfAnnotationsByCategory(doc,selection);
      }else if(step.action==="remove-links"){
       removePdfHyperlinks(doc);
@@ -1140,10 +1141,13 @@ if(!organizedPages.length)throw Error("Add a PDF and keep at least one page.");c
     const start=Math.max(1,Math.floor(Number(batesStart)||1));const prefix=batesPrefix.trim();if(!prefix)throw Error("Enter a Bates prefix.");const font=await doc.embedFont(StandardFonts.Helvetica);doc.getPages().forEach((p,i)=>{const {width}=p.getSize();const label=prefix+"-"+String(start+i).padStart(6,"0");p.drawText(label,{x:width-150,y:18,size:9,font,color:rgb(.2,.2,.2)});});await download(await doc.save(),name+"-bates-numbered.pdf");
    }
    else if(active==="remove-annotations"){
-    const removed=removePdfAnnotationsByCategory(doc,annotationRemovalCategory==="all"?"all":[annotationRemovalCategory]);
-    if(!removed)throw Error("No annotations of the selected type were found in this PDF.");
+    const selection=annotationRemovalCategory==="all"?"all":[annotationRemovalCategory];
+    const flattenedForms=selection==="all"||annotationRemovalCategory==="forms"?flattenPdfFormsForMerge(doc,files[0].name):0;
+    const removed=removePdfAnnotationsByCategory(doc,selection);
+    const totalRemoved=flattenedForms+removed;
+    if(!totalRemoved)throw Error("No annotations of the selected type were found in this PDF.");
     await download(await doc.save(),name+"-without-"+(annotationRemovalCategory==="all"?"all-annotations":annotationRemovalCategory+"-annotations")+".pdf");
-    setNotice("Removed "+removed+" "+(annotationRemovalCategory==="all"?"annotation(s)":annotationRemovalCategory+" annotation(s)")+". Other annotation categories were preserved.");
+    setNotice("Removed "+totalRemoved+" "+(annotationRemovalCategory==="all"?"annotation(s)":annotationRemovalCategory+" annotation(s)")+". Form field appearances remain visible as static page content; other annotation categories were preserved.");
    }
    else if(active==="remove-links"){
     const removed=removePdfHyperlinks(doc);
