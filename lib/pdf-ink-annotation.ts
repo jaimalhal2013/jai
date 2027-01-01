@@ -14,6 +14,8 @@ export function validatePdfInkStroke(
   pageWidth: number,
   pageHeight: number,
   width = 2,
+  pageOriginX = 0,
+  pageOriginY = 0,
 ): PdfInkPoint[] {
   if (!Number.isFinite(pageWidth) || !Number.isFinite(pageHeight) || pageWidth <= 0 || pageHeight <= 0) {
     throw new Error("PDF page dimensions must be positive finite numbers.");
@@ -30,7 +32,8 @@ export function validatePdfInkStroke(
     if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) {
       throw new Error("Drawing coordinates must be finite numbers.");
     }
-    if (point.x < 0 || point.y < 0 || point.x > pageWidth || point.y > pageHeight) {
+    if (point.x < pageOriginX || point.y < pageOriginY ||
+        point.x > pageOriginX + pageWidth || point.y > pageOriginY + pageHeight) {
       throw new Error("The drawing must stay inside the selected PDF page.");
     }
     return { x: point.x, y: point.y };
@@ -63,13 +66,17 @@ export function addPdfInkAnnotation(
   }
 
   const page = document.getPage(pageIndex);
-  const { width: pageWidth, height: pageHeight } = page.getSize();
-  const validated = validatePdfInkStroke(points, pageWidth, pageHeight, width);
+  const mediaBox = page.getMediaBox();
+  const pageWidth = mediaBox.width;
+  const pageHeight = mediaBox.height;
+  const pageOriginX = mediaBox.x;
+  const pageOriginY = mediaBox.y;
+  const validated = validatePdfInkStroke(points, pageWidth, pageHeight, width, pageOriginX, pageOriginY);
   const half = width / 2;
-  const left = Math.max(0, Math.min(...validated.map(point => point.x)) - half);
-  const bottom = Math.max(0, Math.min(...validated.map(point => point.y)) - half);
-  const right = Math.min(pageWidth, Math.max(...validated.map(point => point.x)) + half);
-  const top = Math.min(pageHeight, Math.max(...validated.map(point => point.y)) + half);
+  const left = Math.max(pageOriginX, Math.min(...validated.map(point => point.x)) - half);
+  const bottom = Math.max(pageOriginY, Math.min(...validated.map(point => point.y)) - half);
+  const right = Math.min(pageOriginX + pageWidth, Math.max(...validated.map(point => point.x)) + half);
+  const top = Math.min(pageOriginY + pageHeight, Math.max(...validated.map(point => point.y)) + half);
   const rgb = [
     parseInt(color.slice(1, 3), 16) / 255,
     parseInt(color.slice(3, 5), 16) / 255,
