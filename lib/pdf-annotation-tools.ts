@@ -22,13 +22,13 @@ function normalizeEditableLinkUri(target: Exclude<PdfLinkTarget, { kind: "page" 
   }
   if (target.kind === "email") {
     const address = value.replace(/^mailto:/i, "");
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(address)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
       throw new Error("Enter a valid email address for the link.");
     }
     return "mailto:" + address;
   }
-  const phone = value.replace(/^tel:/i, "").replace(/[\\s().-]/g, "");
-  if (!/^\\+?\\d{5,15}$/.test(phone)) {
+  const phone = value.replace(/^tel:/i, "").replace(/[\s().-]/g, "");
+  if (!/^\+?\d{5,15}$/.test(phone)) {
     throw new Error("Enter a valid phone number with 5 to 15 digits, optionally starting with +.");
   }
   return "tel:" + phone;
