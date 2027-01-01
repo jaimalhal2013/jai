@@ -33,6 +33,7 @@ jobs:
       - run: npm run test:pdf-ink-annotation
       - run: npm run test:pdf-redaction
       - run: npm run test:pdf-annotation-cleanup
+      - run: npm run test:pdf-compare
       - run: npm run test:pdf-editor-selection
       - run: npm run test:pdf-flip
       - run: npm run test:qpdf-linearize
