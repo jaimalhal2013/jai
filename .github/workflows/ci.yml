@@ -30,6 +30,7 @@ jobs:
       - run: npm run test:pdf-text-markup
       - run: npm run test:pdf-link-annotation
       - run: npm run test:pdf-area-highlight
+      - run: npm run test:pdf-ink-annotation
       - run: npm run test:pdf-editor-selection
       - run: npm run test:pdf-flip
       - run: npm run test:qpdf-linearize
