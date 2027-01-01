@@ -36,7 +36,7 @@ const thresholdB = new Uint8ClampedArray([
 const threshold = comparePdfPixelBuffers(thresholdA, thresholdB, 36);
 assert.equal(threshold.changedPixels, 2, "differences equal to the threshold should not count; greater values should");
 assert.equal(threshold.totalPixels, 3);
-assert.equal(threshold.changedPercentage, 200 / 3);
+assert.ok(Math.abs(threshold.changedPercentage - 200 / 3) < 1e-9, "changed percentage should be accurate within floating-point precision");
 assert.deepEqual(Array.from(threshold.pixels), [
   0, 0, 0, 70,
   220, 35, 55, 210,
