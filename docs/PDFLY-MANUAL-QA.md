@@ -50,6 +50,12 @@ Keep untouched copies of all fixtures for comparison.
 - [ ] Test a PDF with a very large image page and a smaller text page; verify a single page that exceeds the target is never silently emitted as an oversized part.
 - [ ] Confirm progress advances while pages are measured and that a failed size check does not leave a partial download.
 
+## Text and area highlighting
+
+- [ ] Use Highlight text to select an existing PDF text run; verify native text-markup annotation and viewer rendering.
+- [ ] Use Highlight area to draw a rectangle across text and/or an image; verify the vector area highlight covers only the selected bounds and does not require text selection.
+- [ ] Verify both modes remain independently selectable from the toolbar and export the intended result.
+
 ## Editor hyperlinks
 
 - [ ] Add a website link and verify it opens the exact HTTPS destination in at least two independent PDF viewers.
